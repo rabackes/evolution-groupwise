@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        0.11.3
+Version:        0.11.4
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -100,6 +100,13 @@ line tool.
 %endif
 
 %changelog
+* Sat Nov 28 2026 Rainer Backes <rbackes@bond.de> - 0.11.4-0
+- Invitations can be accepted, accepted tentatively, declined or declined
+  with a message right from the context menu of the message list.
+- The invitation view no longer picks the copy of a meeting in a proxy
+  calendar when the meeting is in one of your own calendars.
+- The delivery status shows the comment of an acceptance or a decline.
+
 * Thu Nov 19 2026 Rainer Backes <rbackes@bond.de> - 0.11.3-0
 - Reply to All no longer drops recipients who are in your GroupWise proxy
   list, even without a local proxy account configured for them (issue #3).

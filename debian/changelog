@@ -1,3 +1,13 @@
+evolution-groupwise (0.11.4) trixie; urgency=medium
+
+  * Invitations can be accepted, accepted tentatively, declined or declined
+    with a message right from the context menu of the message list.
+  * The invitation view no longer picks the copy of a meeting in a proxy
+    calendar when the meeting is in one of your own calendars.
+  * The delivery status shows the comment of an acceptance or a decline.
+
+ -- Rainer Backes <rbackes@bond.de>  Sat, 28 Nov 2026 15:00:00 +0100
+
 evolution-groupwise (0.11.3) trixie; urgency=medium
 
   * Reply to All no longer drops recipients who are in your GroupWise
