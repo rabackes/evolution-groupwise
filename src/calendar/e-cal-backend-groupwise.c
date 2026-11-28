@@ -105,6 +105,7 @@ struct _ECalBackendGroupwise {
 	/* The login of the account (user@host), shared by its proxy sessions */
 	gchar *account_key;
 	gboolean proxy_session;
+	gboolean own_meetings_waited;	/* get_object waited for the own calendars once */
 	gchar *user_name;	/* the owner of the mailbox (of a proxy session) */
 
 	/* Travel time of new meetings, for the own copy the next listing
@@ -983,6 +984,7 @@ filter_sent (GSList *infos,
  * as the GroupWise client shows such a meeting once (in the user's color).
  * The calendars of all accounts share one process. */
 static GMutex own_meetings_lock;
+static GCond own_meetings_cond;		/* signalled when a calendar publishes */
 static GHashTable *own_meetings;	/* account key -> (backend -> set of UIDs) */
 static GHashTable *proxy_watchers;	/* account key -> GPtrArray of GWeakRef */
 
@@ -1023,6 +1025,7 @@ own_meetings_publish (ECalBackendGroupwise *cbgw,
 			changed = !g_hash_table_contains (old, uid);
 	}
 	g_hash_table_insert (per_backend, cbgw, uids);
+	g_cond_broadcast (&own_meetings_cond);
 
 	watchers = changed && proxy_watchers ? g_hash_table_lookup (proxy_watchers, cbgw->account_key) : NULL;
 	for (ii = 0; watchers && ii < watchers->len; ii++) {
@@ -1086,6 +1089,27 @@ own_meetings_contains (ECalBackendGroupwise *cbgw,
 	g_mutex_unlock (&own_meetings_lock);
 
 	return found;
+}
+
+/* Waits (up to @timeout_us) until an own calendar of the account of @cbgw
+ * has published its meetings: Evolution opens the calendars side by side,
+ * and a proxy calendar asked before would answer for a meeting the user
+ * has in an own calendar */
+static void
+own_meetings_wait (ECalBackendGroupwise *cbgw,
+		   gint64 timeout_us)
+{
+	gint64 end = g_get_monotonic_time () + timeout_us;
+	GHashTable *per_backend;
+
+	g_mutex_lock (&own_meetings_lock);
+	for (;;) {
+		per_backend = own_meetings ? g_hash_table_lookup (own_meetings, cbgw->account_key) : NULL;
+		if ((per_backend && g_hash_table_size (per_backend) > 0) ||
+		    !g_cond_wait_until (&own_meetings_cond, &own_meetings_lock, end))
+			break;
+	}
+	g_mutex_unlock (&own_meetings_lock);
 }
 
 static void
@@ -3442,6 +3466,93 @@ receive_answer (ECalBackendGroupwise *cbgw,
 	return TRUE;
 }
 
+/* Whether the calendar shows another user's mailbox (a proxy calendar, or
+ * a calendar of a proxy account); known from the source before the first
+ * connection, which sets the account key too */
+static gboolean
+is_proxy_session (ECalBackendGroupwise *cbgw)
+{
+	ESource *source = e_backend_get_source (E_BACKEND (cbgw));
+	ESourceRegistry *registry = e_cal_backend_get_registry (E_CAL_BACKEND (cbgw));
+	CamelGroupwiseSettings *settings;
+	gboolean proxy = FALSE;
+	gchar *role_name = NULL, *folder_proxy = NULL, *account_proxy = NULL;
+
+	g_rec_mutex_lock (&cbgw->lock);
+	if (cbgw->cnc) {
+		proxy = cbgw->proxy_session && cbgw->account_key;
+		g_rec_mutex_unlock (&cbgw->lock);
+		return proxy;
+	}
+	g_rec_mutex_unlock (&cbgw->lock);
+
+	if (e_source_has_extension (source, E_SOURCE_EXTENSION_GROUPWISE_FOLDER)) {
+		ESourceGroupwiseFolder *extension = e_source_get_extension (source, E_SOURCE_EXTENSION_GROUPWISE_FOLDER);
+
+		role_name = e_source_groupwise_folder_dup_role (extension);
+		folder_proxy = e_source_groupwise_folder_dup_proxy (extension);
+	}
+	settings = registry ? e_gw_backend_ref_settings (registry, source) : NULL;
+	if (settings)
+		account_proxy = camel_groupwise_settings_dup_proxy (settings);
+	proxy = settings && ((role_from_name (role_name) == ROLE_PROXY && folder_proxy && *folder_proxy) ||
+		(account_proxy && *account_proxy));
+
+	g_rec_mutex_lock (&cbgw->lock);
+	if (proxy && !cbgw->account_key) {
+		gchar *user = camel_network_settings_dup_user (CAMEL_NETWORK_SETTINGS (settings));
+		gchar *host = camel_network_settings_dup_host (CAMEL_NETWORK_SETTINGS (settings));
+		gchar *key = g_strdup_printf ("%s@%s", user ? user : "", host ? host : "");
+
+		cbgw->account_key = g_ascii_strdown (key, -1);
+		g_free (key);
+		g_free (user);
+		g_free (host);
+	}
+	g_rec_mutex_unlock (&cbgw->lock);
+
+	g_clear_object (&settings);
+	g_free (role_name);
+	g_free (folder_proxy);
+	g_free (account_proxy);
+
+	return proxy;
+}
+
+/* A meeting the user has in an own calendar is not in a calendar of a proxy
+ * session (see list_existing), also not for a request of that one UID. The
+ * invitation view of Evolution asks every calendar for the UID of the
+ * invitation and takes the first that has it: a proxy calendar whose
+ * listing ran before the own calendar published (as after a start) would
+ * answer for the other mailbox's copy of the meeting. */
+static void
+ecb_groupwise_get_object_sync (ECalBackendSync *sync_backend,
+			       EDataCal *cal,
+			       GCancellable *cancellable,
+			       const gchar *uid,
+			       const gchar *rid,
+			       gchar **calobj,
+			       GError **error)
+{
+	ECalBackendGroupwise *cbgw = E_CAL_BACKEND_GROUPWISE (sync_backend);
+
+	if (uid && e_cal_backend_get_kind (E_CAL_BACKEND (cbgw)) == I_CAL_VEVENT_COMPONENT &&
+	    is_proxy_session (cbgw)) {
+		/* Once: without an own calendar opened, nothing will come */
+		if (!cbgw->own_meetings_waited) {
+			own_meetings_wait (cbgw, 5 * G_USEC_PER_SEC);
+			cbgw->own_meetings_waited = TRUE;
+		}
+		if (own_meetings_contains (cbgw, uid, FALSE)) {
+			g_propagate_error (error, e_cal_client_error_create (E_CAL_CLIENT_ERROR_OBJECT_NOT_FOUND, uid));
+			return;
+		}
+	}
+
+	E_CAL_BACKEND_SYNC_CLASS (e_cal_backend_groupwise_parent_class)->get_object_sync (sync_backend, cal,
+		cancellable, uid, rid, calobj, error);
+}
+
 static void
 ecb_groupwise_receive_objects_sync (ECalBackendSync *sync_backend,
 				   EDataCal *cal,
@@ -3578,6 +3689,7 @@ e_cal_backend_groupwise_class_init (ECalBackendGroupwiseClass *class)
 
 	cal_backend_class->impl_get_backend_property = ecb_groupwise_get_backend_property;
 	E_CAL_BACKEND_SYNC_CLASS (class)->get_free_busy_sync = ecb_groupwise_get_free_busy_sync;
+	E_CAL_BACKEND_SYNC_CLASS (class)->get_object_sync = ecb_groupwise_get_object_sync;
 	E_CAL_BACKEND_SYNC_CLASS (class)->receive_objects_sync = ecb_groupwise_receive_objects_sync;
 	E_CAL_BACKEND_SYNC_CLASS (class)->send_objects_sync = ecb_groupwise_send_objects_sync;
 }
