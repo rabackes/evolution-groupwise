@@ -490,8 +490,13 @@ created, renamed, moved and deleted. System folders such as the Mailbox or the T
 		you open them.</li>
 	<li><b>Moving and copying</b> within the account happens on the server: a copied message is, in
 		GroupWise, the same message in a further folder.</li>
-	<li><b>Invitations</b> in the Mailbox appear as messages; answer them in the message view or in the
-		calendar. Answered invitations disappear from the Mailbox, like in the GroupWise client.</li>
+	<li><b>Invitations</b> in the Mailbox appear as messages; answer them in the message view, in the
+		calendar or, like in the GroupWise client, right in the message list: the context menu of an
+		appointment, task or note has <span class="menu">Accept</span>, <span class="menu">Accept
+		Tentatively</span> (appointments only) and <span class="menu">Decline</span> at the top. They apply
+		to all selected invitations. <span class="menu">Accept</span> takes the availability the organizer
+		suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the
+		GroupWise client.</li>
 </ul>
 <p>Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only
 asks for the changes since the last time.</p>
@@ -1053,7 +1058,9 @@ these calendars.</p>
 		stays with the attendees. It remains in the <span class="menu">Sent Items</span> folder; there you
 		see the delivery status with the replies and can still retract it later. For meetings already in
 		the past, Evolution does not offer the notice.</li>
-	<li><b>Replying</b>: answer invitations in the message view (Accept, Tentative, Decline) or in the
+	<li><b>Replying</b>: answer invitations in the message view (Accept, Tentative, Decline), in the
+		message list via the context menu (<span class="menu">Accept</span>, <span class="menu">Accept
+		Tentatively</span>, <span class="menu">Decline</span>, see <a href="#mail-ordner">4.1</a>) or in the
 		calendar via the appointment’s context menu (<span class="menu">Send RSVP</span>). The reply goes
 		through GroupWise to the organizer. Unanswered invitations appear bold in the calendar, tentatively
 		accepted ones in italics, declined ones struck through.</li>
@@ -1361,7 +1368,8 @@ April 2026) and reflects the state of <b>version 0.11.3</b>; it is kept up to da
 		recurring appointments with an icon</td></tr>
 	<tr><td>Appointments and meetings: scheduling, accepting, declining, changing, canceling; Internet
 		invitations</td>
-		<td>yes (<a href="#kal-besprechungen">5.3</a>)</td></tr>
+		<td>yes (<a href="#kal-besprechungen">5.3</a>); accepting and declining also right from the context
+		menu of the message list (<a href="#mail-ordner">4.1</a>)</td></tr>
 	<tr><td>Free/busy search, alarms, time zones, resources, preparation and travel time</td>
 		<td>yes (<a href="#kal-reisezeit">5.7</a>)</td></tr>
 	<tr><td>Personal calendars (subcalendars), colors, moving appointments between calendars</td>

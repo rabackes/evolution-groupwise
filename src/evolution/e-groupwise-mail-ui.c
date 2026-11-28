@@ -45,6 +45,7 @@
 #include "e-groupwise-defaults.h"
 #include "e-groupwise-delete-dialog.h"
 #include "e-groupwise-events-port.h"
+#include "e-groupwise-invitation.h"
 #include "e-groupwise-phone-message.h"
 #include "e-groupwise-proxy-calendar.h"
 #include "e-groupwise-proxy-options.h"
@@ -80,6 +81,9 @@ static gboolean	selected_source_is_renamable	(EShellView *shell_view);
 #define RETRACT_ACTION "groupwise-mail-retract"
 #define STATUS_ACTION "groupwise-mail-status"
 #define RESEND_ACTION "groupwise-mail-resend"
+#define ACCEPT_ACTION "groupwise-invitation-accept"
+#define TENTATIVE_ACTION "groupwise-invitation-tentative"
+#define DECLINE_ACTION "groupwise-invitation-decline"
 
 typedef struct {
 	EExtension parent;
@@ -805,6 +809,51 @@ action_accept_share_cb (EUIAction *action,
 	g_free (uid);
 }
 
+/* Answering appointments, tasks and notes from the message list */
+static void
+answer_invitations (EShellView *shell_view,
+		    EGroupwiseInvitationAnswer answer)
+{
+	EMailReader *reader = ref_reader (shell_view);
+	CamelFolder *folder = reader ? ref_groupwise_folder (reader) : NULL;
+	ESource *account = folder ? e_groupwise_ui_ref_account_source (shell_view_get_registry (shell_view),
+		CAMEL_SERVICE (camel_folder_get_parent_store (folder))) : NULL;
+	GPtrArray *uids = account ? e_mail_reader_get_selected_uids (reader) : NULL;
+
+	if (uids && uids->len > 0)
+		e_groupwise_invitation_answer (shell_view, shell_view_get_registry (shell_view), account, folder,
+			uids, answer);
+
+	g_clear_pointer (&uids, g_ptr_array_unref);
+	g_clear_object (&account);
+	g_clear_object (&folder);
+	g_clear_object (&reader);
+}
+
+static void
+action_accept_cb (EUIAction *action,
+		  GVariant *parameter,
+		  gpointer user_data)
+{
+	answer_invitations (user_data, E_GROUPWISE_INVITATION_ACCEPT);
+}
+
+static void
+action_tentative_cb (EUIAction *action,
+		     GVariant *parameter,
+		     gpointer user_data)
+{
+	answer_invitations (user_data, E_GROUPWISE_INVITATION_TENTATIVE);
+}
+
+static void
+action_decline_cb (EUIAction *action,
+		   GVariant *parameter,
+		   gpointer user_data)
+{
+	answer_invitations (user_data, E_GROUPWISE_INVITATION_DECLINE);
+}
+
 static void
 set_visible (EUIActionGroup *action_group,
 	     const gchar *name,
@@ -920,6 +969,24 @@ update_actions_cb (EShellView *shell_view,
 	set_visible (action_group, BLOCK_ACTION, folder && !trash);
 	set_visible (action_group, TRUST_ACTION, folder && !trash);
 	set_visible (action_group, JUNK_SETTINGS_ACTION, folder && !trash);
+	/* Invitations among the selected messages (not in the Trash nor in
+	 * Sent Items; folder: only of a writable account) */
+	{
+		gboolean invitation = FALSE, appointment = FALSE;
+		guint ii;
+
+		for (ii = 0; folder && !trash && !sent && uids && ii < uids->len && !appointment; ii++) {
+			gboolean is_appointment = FALSE;
+
+			if (e_groupwise_invitation_is (folder, uids->pdata[ii], &is_appointment)) {
+				invitation = TRUE;
+				appointment = is_appointment;
+			}
+		}
+		set_visible (action_group, ACCEPT_ACTION, invitation);
+		set_visible (action_group, TENTATIVE_ACTION, appointment);
+		set_visible (action_group, DECLINE_ACTION, invitation);
+	}
 	/* Sent Items: what happened to a message, and taking messages back */
 	if (sent) {
 		GPtrArray *sent_uids = e_mail_reader_get_selected_uids (reader);
@@ -951,11 +1018,14 @@ copy_element_deep (EUIElement *elem)
 	return copy;
 }
 
-/* A merged item lands at the end of the menu; Restore belongs on top. The
- * parser has no way to insert elsewhere, so what was before it moves behind
- * it (as copies, children included). */
+/* Merged items land at the end of the menu; the answers to an invitation
+ * and Restore belong on top, as in the GroupWise client. The parser has no
+ * way to insert elsewhere, so what was before them moves behind them (as
+ * copies, children included). */
+#define TOP_ITEMS 5	/* Accept, Tentative, Decline, Restore, separator */
+
 static void
-move_restore_to_top (EUIManager *ui_manager)
+move_top_items (EUIManager *ui_manager)
 {
 	EUIElement *root = e_ui_parser_get_root (e_ui_manager_get_parser (ui_manager));
 	EUIElement *popup = root ? e_ui_element_get_child_by_id (root, "mail-message-popup") : NULL;
@@ -964,19 +1034,18 @@ move_restore_to_top (EUIManager *ui_manager)
 	guint n, ii;
 
 	n = popup ? e_ui_element_get_n_children (popup) : 0;
-	if (n < 3)
+	if (n <= TOP_ITEMS)
 		return;
 
-	/* The Restore item and its separator are the last two */
-	item = e_ui_element_get_child (popup, n - 2);
+	item = e_ui_element_get_child (popup, n - TOP_ITEMS);
 	if (e_ui_element_get_kind (item) != E_UI_ELEMENT_KIND_ITEM ||
-	    g_strcmp0 (e_ui_element_item_get_action (item), RESTORE_ACTION) != 0)
+	    g_strcmp0 (e_ui_element_item_get_action (item), ACCEPT_ACTION) != 0)
 		return;
 
 	before = g_ptr_array_new ();
-	for (ii = 0; ii < n - 2; ii++)
+	for (ii = 0; ii < n - TOP_ITEMS; ii++)
 		g_ptr_array_add (before, copy_element_deep (e_ui_element_get_child (popup, ii)));
-	for (ii = 0; ii < n - 2; ii++)
+	for (ii = 0; ii < n - TOP_ITEMS; ii++)
 		e_ui_element_remove_child (popup, e_ui_element_get_child (popup, 0));
 	for (ii = 0; ii < before->len; ii++)
 		e_ui_element_add_child (popup, before->pdata[ii]);
@@ -1518,6 +1587,9 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		    "</submenu>"
 		  "</menu>"
 		  "<menu id='mail-message-popup' is-popup='true'>"
+		    "<item action='" ACCEPT_ACTION "'/>"
+		    "<item action='" TENTATIVE_ACTION "'/>"
+		    "<item action='" DECLINE_ACTION "'/>"
 		    "<item action='" RESTORE_ACTION "'/>"
 		    "<separator/>"
 		  "</menu>"
@@ -1529,7 +1601,25 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		  N_("_Restore"),
 		  NULL,
 		  N_("Put the selected messages back into the folders they were deleted from"),
-		  action_restore_cb, NULL, NULL, NULL }
+		  action_restore_cb, NULL, NULL, NULL },
+		{ ACCEPT_ACTION,
+		  "emblem-ok",
+		  N_("_Accept"),
+		  NULL,
+		  N_("Accept the selected appointments, tasks and notes, as the organizer suggested them (busy, free …)"),
+		  action_accept_cb, NULL, NULL, NULL },
+		{ TENTATIVE_ACTION,
+		  NULL,
+		  N_("Accept _Tentatively"),
+		  NULL,
+		  N_("Accept the selected appointments tentatively"),
+		  action_tentative_cb, NULL, NULL, NULL },
+		{ DECLINE_ACTION,
+		  "process-stop",
+		  N_("_Decline"),
+		  NULL,
+		  N_("Decline the selected appointments, tasks and notes"),
+		  action_decline_cb, NULL, NULL, NULL }
 	};
 
 	static const gchar *more_eui =
@@ -1666,7 +1756,7 @@ e_groupwise_mail_ui_constructed (GObject *object)
 
 	e_ui_manager_add_actions_with_eui_data (e_shell_view_get_ui_manager (shell_view), "mail", GETTEXT_PACKAGE,
 		entries, G_N_ELEMENTS (entries), shell_view, eui);
-	move_restore_to_top (e_shell_view_get_ui_manager (shell_view));
+	move_top_items (e_shell_view_get_ui_manager (shell_view));
 
 	e_ui_manager_add_actions_with_eui_data (e_shell_view_get_ui_manager (shell_view), "mail", GETTEXT_PACKAGE,
 		more_entries, G_N_ELEMENTS (more_entries), shell_view, more_eui);

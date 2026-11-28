@@ -234,6 +234,7 @@ typedef struct {
 	gchar **categories;
 	gboolean calendar;
 	gboolean share_offer;
+	const gchar *invitation;	/* static */
 } ServerState;
 
 static void
@@ -263,6 +264,7 @@ collect_state_cb (xmlNode *item,
 	state->categories = e_gw_item_dup_categories (item);
 	state->calendar = camel_groupwise_item_is_calendar (item);
 	state->share_offer = camel_groupwise_item_is_share_offer (item);
+	state->invitation = camel_groupwise_item_get_invitation_type (item);
 	g_hash_table_replace (server, id, state);
 
 	return TRUE;
@@ -523,6 +525,15 @@ apply_server_state (CamelFolder *folder,
 
 				camel_message_info_set_user_tag (info, CAMEL_GROUPWISE_SHARE_TAG, "1");
 				/* Nothing to write back */
+				if (!was_flagged)
+					camel_message_info_set_folder_flagged (info, FALSE);
+				changed = TRUE;
+			}
+			/* Likewise invitations */
+			if (g_strcmp0 (state->invitation, camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG)) != 0) {
+				gboolean was_flagged = camel_message_info_get_folder_flagged (info);
+
+				camel_message_info_set_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG, state->invitation);
 				if (!was_flagged)
 					camel_message_info_set_folder_flagged (info, FALSE);
 				changed = TRUE;

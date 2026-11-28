@@ -21,6 +21,7 @@ src/evolution/e-groupwise-calendar-events.c
 src/evolution/e-groupwise-defaults.c
 src/evolution/e-groupwise-delete-dialog.c
 src/evolution/e-groupwise-events-port.c
+src/evolution/e-groupwise-invitation.c
 src/evolution/e-groupwise-junk-tab.c
 src/evolution/e-groupwise-mailbox-tab.c
 src/evolution/e-groupwise-mail-ui.c
@@ -30,6 +31,7 @@ src/evolution/e-groupwise-phone-message.c
 src/evolution/e-groupwise-proxy-calendar.c
 src/evolution/e-groupwise-proxy-options.c
 src/evolution/e-groupwise-proxy-tab.c
+src/evolution/e-groupwise-reply-fixup.c
 src/evolution/e-groupwise-rule-editor.c
 src/evolution/e-groupwise-rule-runner.c
 src/evolution/e-groupwise-rules-tab.c

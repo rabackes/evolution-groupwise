@@ -255,7 +255,7 @@ Evolution zeigt alle Ordner des GroupWise-Postfachs, wie der GroupWise-Client zu
 
 - **Verschieben und Kopieren** innerhalb des Kontos geschieht auf dem Server: Eine kopierte Nachricht ist in GroupWise dieselbe Nachricht in einem weiteren Ordner.
 
-- **Einladungen** in der Mailbox erscheinen als Nachrichten; beantworten Sie sie in der Nachrichtenansicht oder im Kalender. Beantwortete Einladungen verschwinden wie im GroupWise-Client aus der Mailbox.
+- **Einladungen** in der Mailbox erscheinen als Nachrichten; beantworten Sie sie in der Nachrichtenansicht, im Kalender oder wie im GroupWise-Client direkt in der Nachrichtenliste: Ganz oben im Kontextmenü eines Termins, einer Aufgabe oder einer Notiz stehen `Akzeptieren`, `Vorläufig akzeptieren` (nur bei Terminen) und `Ablehnen`. Sie gelten für alle markierten Einladungen. `Akzeptieren` übernimmt die Verfügbarkeit, die der Organisator vorgeschlagen hat (etwa „Beschäftigt“ oder „Frei“). Beantwortete Einladungen verschwinden wie im GroupWise-Client aus der Mailbox.
 
 Evolution prüft regelmäßig auf neue Nachrichten. Zwischen zwei vollständigen Abgleichen (höchstens alle 15 Minuten) fragt es nur die Änderungen seit dem letzten Mal ab.
 
@@ -593,7 +593,7 @@ Besprechungen verschickt und beantwortet GroupWise selbst. Evolution sendet für
 
 - **Löschen und Zurückziehen**: Löschen Sie eine Besprechung, die Sie selbst angesetzt haben, fragt Evolution wie der GroupWise-Client nach. Im Feld `Löschungsgrund` können Sie einen Kommentar zum Zurückziehen eingeben. `Löschen und benachrichtigen` zieht die Besprechung auch aus den Postfächern der Teilnehmer im GroupWise-System zurück; wer sie schon geöffnet oder angenommen hatte, erhält von GroupWise eine Mitteilung mit Ihrem Kommentar. `Nur für mich löschen` (bei anderen Konten heißt der Knopf „Ohne Benachrichtigung löschen“) entfernt sie nur aus Ihrem Kalender, wie „nur eigene Mailbox“ im GroupWise-Client: Sie nehmen nicht mehr teil, bei den Teilnehmern bleibt die Besprechung stehen. Sie liegt weiter im Ordner `Gesendete Objekte`; dort sehen Sie den Zustellstatus mit den Antworten und können sie später noch zurückziehen. Bei Besprechungen, die schon vorbei sind, bietet Evolution die Benachrichtigung nicht an.
 
-- **Antworten**: Einladungen beantworten Sie in der Nachrichtenansicht (Annehmen, Vorläufig, Ablehnen) oder im Kalender über das Kontextmenü des Termins (`UAwg senden`). Die Antwort geht über GroupWise an den Organisator. Unbeantwortete Einladungen erscheinen im Kalender fett, vorläufig angenommene kursiv, abgelehnte durchgestrichen.
+- **Antworten**: Einladungen beantworten Sie in der Nachrichtenansicht (Annehmen, Vorläufig, Ablehnen), in der Nachrichtenliste über das Kontextmenü (`Akzeptieren`, `Vorläufig akzeptieren`, `Ablehnen`, siehe [4.1](#mail-ordner)) oder im Kalender über das Kontextmenü des Termins (`UAwg senden`). Die Antwort geht über GroupWise an den Organisator. Unbeantwortete Einladungen erscheinen im Kalender fett, vorläufig angenommene kursiv, abgelehnte durchgestrichen.
 
 - **Teilnehmer in der Kurzinfo**: Fahren Sie mit der Maus über eine Besprechung, listet die Kurzinfo unter „Kommentare“ die Teilnehmer mit ihrer Antwort (angenommen, abgelehnt, vorläufig, noch keine Antwort). Bei mehr als acht Teilnehmern stehen dort nur die Benutzer, für die Sie als Proxy arbeiten; „… (+5)“ am Ende sagt, wie viele weitere Teilnehmer es gibt.
 
@@ -789,7 +789,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 | Papierkorb: Wiederherstellen, Leeren | ja ([4.3](#mail-papierkorb)) |
 | Suchergebnisordner | werden angezeigt, mit einem Teil der Treffer; angelegt werden sie im Client ([4.6](#mail-suche)) |
 | Serientermine: als Serie anzeigen; diese Nachricht, alle Nachrichten, von dieser an vorwärts ändern und löschen | ja, für Serien mit Regel ([5.2](#kal-termine)); Evolution kennzeichnet Serientermine zusätzlich mit einem Symbol |
-| Termine und Besprechungen: planen, annehmen, ablehnen, ändern, absagen; Internet-Einladungen | ja ([5.3](#kal-besprechungen)) |
+| Termine und Besprechungen: planen, annehmen, ablehnen, ändern, absagen; Internet-Einladungen | ja ([5.3](#kal-besprechungen)); annehmen und ablehnen auch direkt im Kontextmenü der Nachrichtenliste ([4.1](#mail-ordner)) |
 | Belegt-Suche, Alarme, Zeitzonen, Ressourcen, Vorbereitungs- und Reisezeit | ja ([5.7](#kal-reisezeit)) |
 | Persönliche Kalender (Unterkalender), Farben, Termine zwischen Kalendern verschieben | ja, auch anlegen, umbenennen und löschen ([5.1](#kal-liste), [5.6](#kal-anlegen)) |
 | Aufgaben (auch zugewiesene) und Erinnerungsnotizen | ja ([Kapitel 6](#aufgaben)) |

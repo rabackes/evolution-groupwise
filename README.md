@@ -84,7 +84,11 @@ certificate, for mail and for the address books and calendars of the account.
   three sources. What the user sent to others lives in the Sent Items and is read from there.
 - GroupWise sends and answers meetings itself (sendItem, accept, decline, retract); Evolution sends no
   iTIP mail for these calendars. Answering an invitation in Evolution (in the message, or with
-  *Send RSVP* in the calendar's context menu) becomes accept/decline. A changed meeting is sent again to
+  *Send RSVP* in the calendar's context menu) becomes accept/decline. As in the GroupWise client, the
+  message list answers invitations without opening them: *Accept*, *Accept Tentatively* and *Decline* at
+  the top of the context menu of a received appointment, task or note (the provider tags such messages
+  with the user tag `groupwise-invitation`; Accept takes the `acceptLevel` the organizer suggested). The
+  POA tells the organizer and takes the item out of the Mailbox. A changed meeting is sent again to
   the attendees. Deleting an own meeting asks (capability `retract-supported`) for a reason and whether
   the attendees are told: with notice the meeting comes as a CANCEL to `send_objects` and is retracted
   from all mailboxes with the reason as retraction comment; without, it only leaves the user's mailbox.

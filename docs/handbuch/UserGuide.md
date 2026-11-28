@@ -255,7 +255,7 @@ Evolution shows all folders of the GroupWise mailbox, like the GroupWise client,
 
 - **Moving and copying** within the account happens on the server: a copied message is, in GroupWise, the same message in a further folder.
 
-- **Invitations** in the Mailbox appear as messages; answer them in the message view or in the calendar. Answered invitations disappear from the Mailbox, like in the GroupWise client.
+- **Invitations** in the Mailbox appear as messages; answer them in the message view, in the calendar or, like in the GroupWise client, right in the message list: the context menu of an appointment, task or note has `Accept`, `Accept Tentatively` (appointments only) and `Decline` at the top. They apply to all selected invitations. `Accept` takes the availability the organizer suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the GroupWise client.
 
 Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only asks for the changes since the last time.
 
@@ -593,7 +593,7 @@ GroupWise itself sends and answers meetings. Evolution does not send invitation 
 
 - **Deleting and retracting**: if you delete a meeting you scheduled yourself, Evolution asks, as the GroupWise client does. In the `Deletion Reason` field, you can enter a comment for the retraction. `Delete and Notify` also retracts the meeting from the mailboxes of the attendees in the GroupWise system; whoever had already opened or accepted it gets a notice from GroupWise with your comment. `Delete Only for Me` (on other accounts, the button reads “Delete Without Sending Notice”) removes it only from your calendar, like “my mailbox only” in the GroupWise client: you no longer take part, and the meeting stays with the attendees. It remains in the `Sent Items` folder; there you see the delivery status with the replies and can still retract it later. For meetings already in the past, Evolution does not offer the notice.
 
-- **Replying**: answer invitations in the message view (Accept, Tentative, Decline) or in the calendar via the appointment’s context menu (`Send RSVP`). The reply goes through GroupWise to the organizer. Unanswered invitations appear bold in the calendar, tentatively accepted ones in italics, declined ones struck through.
+- **Replying**: answer invitations in the message view (Accept, Tentative, Decline), in the message list via the context menu (`Accept`, `Accept Tentatively`, `Decline`, see [4.1](#mail-ordner)) or in the calendar via the appointment’s context menu (`Send RSVP`). The reply goes through GroupWise to the organizer. Unanswered invitations appear bold in the calendar, tentatively accepted ones in italics, declined ones struck through.
 
 - **Attendees in the tooltip**: hover over a meeting, and the tooltip lists the attendees with their reply under “Comments” (accepted, declined, tentative, no reply yet). With more than eight attendees, only the users you work as a proxy for are listed there; “… (+5)” at the end says how many further attendees there are.
 
@@ -789,7 +789,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 | Trash: restoring, emptying | yes ([4.3](#mail-papierkorb)) |
 | Search result folders | shown, with part of the hits; created in the client ([4.6](#mail-suche)) |
 | Recurring appointments: shown as a series; this message, all messages, from this one forward changing and deleting | yes, for series with a rule ([5.2](#kal-termine)); Evolution additionally marks recurring appointments with an icon |
-| Appointments and meetings: scheduling, accepting, declining, changing, canceling; Internet invitations | yes ([5.3](#kal-besprechungen)) |
+| Appointments and meetings: scheduling, accepting, declining, changing, canceling; Internet invitations | yes ([5.3](#kal-besprechungen)); accepting and declining also right from the context menu of the message list ([4.1](#mail-ordner)) |
 | Free/busy search, alarms, time zones, resources, preparation and travel time | yes ([5.7](#kal-reisezeit)) |
 | Personal calendars (subcalendars), colors, moving appointments between calendars | yes, also creating, renaming and deleting ([5.1](#kal-liste), [5.6](#kal-anlegen)) |
 | Tasks (including assigned ones) and reminder notes | yes ([chapter 6](#aufgaben)) |

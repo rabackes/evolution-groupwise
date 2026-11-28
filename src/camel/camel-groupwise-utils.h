@@ -29,7 +29,7 @@ G_BEGIN_DECLS
  * gives that subject only when originalSubject is asked for as well, else
  * the original one). "category" gives <categories>. "peek" in every view:
  * looking at an item must not mark it opened or read. */
-#define CAMEL_GROUPWISE_FLAGS_VIEW "id modified status subject originalSubject category subType peek"
+#define CAMEL_GROUPWISE_FLAGS_VIEW "id modified status source subject originalSubject category subType peek"
 
 /* Everything the message list shows. No Message-ID: the POA gives the
  * message's own one only with "default" in the view, which triples the
@@ -53,6 +53,13 @@ gint64		camel_groupwise_parse_time	(const gchar *iso8601);
  * ...@37:... The UID stays the one of the mail in either case. */
 #define CAMEL_GROUPWISE_SHARE_TAG "groupwise-share"
 gboolean	camel_groupwise_item_is_share_offer
+						(xmlNode *item);
+
+/* The user tag of a received appointment, task or note (in the Mailbox an
+ * invitation that is not answered yet): "Appointment", "Task" or "Note".
+ * Not on the user's own items (sent, posted, drafts). */
+#define CAMEL_GROUPWISE_INVITATION_TAG "groupwise-invitation"
+const gchar *	camel_groupwise_item_get_invitation_type
 						(xmlNode *item);
 CamelMessageInfo *
 		camel_groupwise_message_info_new_from_item

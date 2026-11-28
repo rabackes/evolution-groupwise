@@ -71,6 +71,29 @@ camel_groupwise_item_is_share_offer (xmlNode *item)
 	return offer;
 }
 
+const gchar *
+camel_groupwise_item_get_invitation_type (xmlNode *item)
+{
+	static const gchar *types[] = { "Appointment", "Task", "Note" };
+	gchar *type = e_gw_xml_dup_attr (item, "type");
+	gchar *source = e_gw_xml_dup_text (item, "source");
+	const gchar *found = NULL;
+	guint ii;
+
+	/* No <source>: not in the view, the item is taken as received */
+	for (ii = 0; type && ii < G_N_ELEMENTS (types) && !found; ii++) {
+		if (g_str_has_suffix (type, types[ii]))
+			found = types[ii];
+	}
+	if (found && source && *source && g_strcmp0 (source, "received") != 0)
+		found = NULL;
+
+	g_free (source);
+	g_free (type);
+
+	return found;
+}
+
 /* An unread item comes without <status> at all */
 guint32
 camel_groupwise_item_get_flags (xmlNode *item)
@@ -165,6 +188,8 @@ camel_groupwise_message_info_new_from_item (CamelFolderSummary *summary,
 	camel_message_info_set_uid (info, id);
 	if (camel_groupwise_item_is_share_offer (item))
 		camel_message_info_set_user_tag (info, CAMEL_GROUPWISE_SHARE_TAG, "1");
+	camel_message_info_set_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG,
+		camel_groupwise_item_get_invitation_type (item));
 
 	text = e_gw_xml_dup_text (item, "subject");
 	camel_message_info_set_subject (info, text);

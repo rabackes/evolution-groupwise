@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-10-13 14:23+0200\n"
+"POT-Creation-Date: 2026-11-28 13:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,37 +17,37 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/addressbook/e-book-backend-groupwise.c:143
+#: src/addressbook/e-book-backend-groupwise.c:144
 msgid "The address book is not set up for GroupWise"
 msgstr ""
 
-#: src/addressbook/e-book-backend-groupwise.c:263
-#: src/addressbook/e-book-backend-groupwise.c:298
-#: src/addressbook/e-book-backend-groupwise.c:344
-#: src/addressbook/e-book-backend-groupwise.c:401
+#: src/addressbook/e-book-backend-groupwise.c:264
+#: src/addressbook/e-book-backend-groupwise.c:299
+#: src/addressbook/e-book-backend-groupwise.c:345
+#: src/addressbook/e-book-backend-groupwise.c:402
 #: src/calendar/e-cal-backend-groupwise.c:142
 msgid "Not connected"
 msgstr ""
 
-#: src/addressbook/e-book-backend-groupwise.c:312
+#: src/addressbook/e-book-backend-groupwise.c:313
 #, c-format
 msgid "Contact %s not found"
 msgstr ""
 
-#: src/addressbook/e-book-backend-groupwise.c:338
-#: src/addressbook/e-book-backend-groupwise.c:395
+#: src/addressbook/e-book-backend-groupwise.c:339
+#: src/addressbook/e-book-backend-groupwise.c:396
 msgid "The GroupWise Address Book of the system cannot be changed"
 msgstr ""
 
-#: src/addressbook/e-gw-contact.c:594 src/addressbook/e-gw-contact.c:702
+#: src/addressbook/e-gw-contact.c:595 src/addressbook/e-gw-contact.c:703
 msgid "Contact lists cannot be stored in GroupWise address books"
 msgstr ""
 
-#: src/addressbook/e-gw-contact.c:601
+#: src/addressbook/e-gw-contact.c:602
 msgid "A contact needs a name"
 msgstr ""
 
-#: src/addressbook/e-gw-contact.c:709
+#: src/addressbook/e-gw-contact.c:710
 msgid "Not a contact"
 msgstr ""
 
@@ -126,142 +126,142 @@ msgid ""
 "the calendar of the account that received it."
 msgstr ""
 
-#: src/calendar/e-gw-calendar.c:1112
+#: src/calendar/e-gw-calendar.c:1113
 msgid "An appointment needs a start"
 msgstr ""
 
-#: src/calendar/e-gw-calendar.c:1235
+#: src/calendar/e-gw-calendar.c:1236
 msgid "Only appointments, tasks and memos can be stored in GroupWise"
 msgstr ""
 
-#: src/calendar/e-gw-calendar.c:1400
+#: src/calendar/e-gw-calendar.c:1401
 msgid "GroupWise does not support this kind of recurrence"
 msgstr ""
 
-#: src/calendar/e-gw-calendar.c:1638
+#: src/calendar/e-gw-calendar.c:1639
 msgid "The item on the server is of another kind"
 msgstr ""
 
-#: src/calendar/e-gw-calendar.c:1653
+#: src/calendar/e-gw-calendar.c:1654
 msgid "Cannot read the item on the server"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:148
+#: src/camel/camel-groupwise-folder.c:151
 #, c-format
 msgid ""
 "The folder “%s” is shared with you without the right to add: nothing can be "
 "moved or copied into it."
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:153
+#: src/camel/camel-groupwise-folder.c:156
 #, c-format
 msgid ""
 "The folder “%s” is shared with you without the right to delete: its messages "
 "can neither be deleted nor moved away."
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:158
+#: src/camel/camel-groupwise-folder.c:161
 #, c-format
 msgid ""
 "The folder “%s” is shared with you without the right to change its messages."
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:175
+#: src/camel/camel-groupwise-folder.c:178
 msgid "The folder has no store"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:1724
+#: src/camel/camel-groupwise-folder.c:1772
 msgid "The Mailbox folder is not known"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2018
-#: src/camel/camel-groupwise-folder.c:2145
-#: src/camel/camel-groupwise-store.c:721
-#: src/camel/camel-groupwise-transport.c:264
+#: src/camel/camel-groupwise-folder.c:2066
+#: src/camel/camel-groupwise-folder.c:2193
+#: src/camel/camel-groupwise-store.c:722
+#: src/camel/camel-groupwise-transport.c:343
 msgid "The account is read-only"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2027
+#: src/camel/camel-groupwise-folder.c:2075
 msgid ""
 "A search result folder shows messages of other folders; nothing can be moved "
 "or copied into it"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2151
+#: src/camel/camel-groupwise-folder.c:2199
 msgid ""
 "GroupWise can only store drafts this way. Messages can be moved or copied "
 "between GroupWise folders."
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2178
+#: src/camel/camel-groupwise-folder.c:2226
 msgid "The server returned no ID for the draft"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2351
+#: src/camel/camel-groupwise-folder.c:2393
 msgid "Telephoned"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2352
+#: src/camel/camel-groupwise-folder.c:2394
 msgid "Please call"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2353
+#: src/camel/camel-groupwise-folder.c:2395
 msgid "Will call again"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2354
+#: src/camel/camel-groupwise-folder.c:2396
 msgid "Returned your call"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2355
+#: src/camel/camel-groupwise-folder.c:2397
 msgid "Wants to see you"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2356
+#: src/camel/camel-groupwise-folder.c:2398
 msgid "Came to see you"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2357
+#: src/camel/camel-groupwise-folder.c:2399
 msgid "Urgent"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2362
+#: src/camel/camel-groupwise-folder.c:2404
 msgid "Caller:"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2363
+#: src/camel/camel-groupwise-folder.c:2405
 msgid "Company:"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2364
+#: src/camel/camel-groupwise-folder.c:2406
 msgid "Phone:"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2384
+#: src/camel/camel-groupwise-folder.c:2426
 msgid "While you were out"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2384
+#: src/camel/camel-groupwise-folder.c:2426
 #: src/evolution/e-groupwise-phone-message.c:319
 msgid "Phone Message"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2531
-#: src/camel/camel-groupwise-folder.c:2812
+#: src/camel/camel-groupwise-folder.c:2573
+#: src/camel/camel-groupwise-folder.c:2851
 #, c-format
 msgid "Cannot get the message %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2858
+#: src/camel/camel-groupwise-folder.c:2914
 msgid "This message is not available in offline mode."
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:2868
+#: src/camel/camel-groupwise-folder.c:2924
 #, c-format
 msgid "Cannot read the message %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-folder.c:3096
+#: src/camel/camel-groupwise-folder.c:3163
 #, c-format
 msgid "Cannot create folder cache %s: %s"
 msgstr ""
@@ -272,132 +272,132 @@ msgid ""
 "message for the recipients itself. Send it without signature and encryption."
 msgstr ""
 
-#: src/camel/camel-groupwise-mime.c:445
+#: src/camel/camel-groupwise-mime.c:446
 msgid "The message has no recipients"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:26
+#: src/camel/camel-groupwise-provider.c:27
 msgid "Checking for New Mail"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:28
+#: src/camel/camel-groupwise-provider.c:29
 msgid "_Apply filters and the junk test to new messages in the Mailbox"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:30
+#: src/camel/camel-groupwise-provider.c:31
 #, c-format
 msgid "Ask the server for _changes of the mailbox every %s seconds"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:32
+#: src/camel/camel-groupwise-provider.c:33
 #, c-format
 msgid "Let the server tell at _once, on port %s of this computer"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:34
+#: src/camel/camel-groupwise-provider.c:35
 msgid "Options"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:36
+#: src/camel/camel-groupwise-provider.c:37
 msgid "Copy folder content locally for _offline operation"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:38
+#: src/camel/camel-groupwise-provider.c:39
 msgid "_Read-only: never change anything on the server"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:40
+#: src/camel/camel-groupwise-provider.c:41
 msgid "GroupWise Rules"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:42
+#: src/camel/camel-groupwise-provider.c:43
 msgid "Run the rules for _startup and exit when Evolution starts and quits"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:44
+#: src/camel/camel-groupwise-provider.c:45
 msgid "Run the rules for opening and closing _folders"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:50
+#: src/camel/camel-groupwise-provider.c:51
 msgid "Default GroupWise SOAP port"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:56
+#: src/camel/camel-groupwise-provider.c:57
 msgid "GroupWise"
 msgstr ""
 
-#: src/camel/camel-groupwise-provider.c:58
+#: src/camel/camel-groupwise-provider.c:59
 msgid ""
 "For accessing GroupWise mailboxes through the SOAP interface of the Post "
 "Office Agent."
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:63
+#: src/camel/camel-groupwise-store.c:64
 msgid "Password"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:64
+#: src/camel/camel-groupwise-store.c:65
 msgid ""
 "This option will connect to the GroupWise server using a plaintext password."
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:294
+#: src/camel/camel-groupwise-store.c:295
 msgid "You must be working online to complete this operation"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:337
-#: src/camel/camel-groupwise-transport.c:126
+#: src/camel/camel-groupwise-store.c:338
+#: src/camel/camel-groupwise-transport.c:127
 #, c-format
 msgid "GroupWise server %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:339
+#: src/camel/camel-groupwise-store.c:340
 #, c-format
 msgid "GroupWise mail of %s as proxy of %s on %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:341
+#: src/camel/camel-groupwise-store.c:342
 #, c-format
 msgid "GroupWise mail for %s on %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:415
+#: src/camel/camel-groupwise-store.c:416
 #: src/registry/module-groupwise-backend.c:790
 msgid "The GroupWise account is not connected"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:501
+#: src/camel/camel-groupwise-store.c:502
 #, c-format
 msgid "%s has not granted you the right to read mail"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:583 src/camel/camel-groupwise-store.c:615
-#: src/camel/camel-groupwise-store.c:736 src/camel/camel-groupwise-store.c:797
-#: src/camel/camel-groupwise-store.c:887
+#: src/camel/camel-groupwise-store.c:584 src/camel/camel-groupwise-store.c:616
+#: src/camel/camel-groupwise-store.c:737 src/camel/camel-groupwise-store.c:798
+#: src/camel/camel-groupwise-store.c:888
 #, c-format
 msgid "No such folder: %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:643
+#: src/camel/camel-groupwise-store.c:644
 msgid "The mailbox has no Mailbox folder"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:664
+#: src/camel/camel-groupwise-store.c:665
 msgid "The mailbox has no Trash folder"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:688
+#: src/camel/camel-groupwise-store.c:689
 msgid ""
 "The mailbox has no Junk Mail folder; switch on the junk mail handling of "
 "GroupWise"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:742
+#: src/camel/camel-groupwise-store.c:743
 #, c-format
 msgid "%s is a system folder of GroupWise"
 msgstr ""
 
-#: src/camel/camel-groupwise-store.c:791
+#: src/camel/camel-groupwise-store.c:792
 msgid "A folder name must not contain \"/\""
 msgstr ""
 
@@ -454,30 +454,30 @@ msgstr ""
 msgid "Documents"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:90
+#: src/camel/camel-groupwise-transport.c:91
 msgid "No session"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:113
+#: src/camel/camel-groupwise-transport.c:114
 msgid "The GroupWise account for sending was not found"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:127
+#: src/camel/camel-groupwise-transport.c:128
 #, c-format
 msgid "GroupWise mail delivery via %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:282
+#: src/camel/camel-groupwise-transport.c:361
 #, c-format
 msgid "%s has not granted you the right to write mail"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:288
+#: src/camel/camel-groupwise-transport.c:367
 #, c-format
 msgid "Sending as %s failed: %s"
 msgstr ""
 
-#: src/camel/camel-groupwise-transport.c:323
+#: src/camel/camel-groupwise-transport.c:407
 #, c-format
 msgid "Sending through GroupWise failed: %s"
 msgstr ""
@@ -509,7 +509,7 @@ msgstr ""
 #: src/evolution/e-groupwise-access-tab.c:157
 #: src/evolution/e-groupwise-junk-tab.c:70
 #: src/evolution/e-groupwise-mailbox-tab.c:302
-#: src/evolution/e-groupwise-mail-ui.c:532
+#: src/evolution/e-groupwise-mail-ui.c:537
 #: src/evolution/e-groupwise-phone-message.c:320
 #: src/evolution/e-groupwise-proxy-calendar.c:205
 #: src/evolution/e-groupwise-rule-editor.c:1336
@@ -656,6 +656,14 @@ msgstr ""
 
 #: src/evolution/e-groupwise-events-port.c:216
 msgid "_Open the Port"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:150
+msgid "declining the invitation"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:151
+msgid "accepting the invitation"
 msgstr ""
 
 #: src/evolution/e-groupwise-junk-tab.c:68
@@ -892,220 +900,246 @@ msgstr ""
 msgid "Mailbox and Password"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:169
+#: src/evolution/e-groupwise-mail-ui.c:174
 msgid "restoring messages"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:298
+#: src/evolution/e-groupwise-mail-ui.c:303
 msgid "_Phone Message"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:300
+#: src/evolution/e-groupwise-mail-ui.c:305
 msgid "Write a GroupWise phone message: who called, and what the caller wants"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:477
+#: src/evolution/e-groupwise-mail-ui.c:482
 msgid "updating the junk mail lists"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:504
+#: src/evolution/e-groupwise-mail-ui.c:509
 msgid "Junk the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:504
+#: src/evolution/e-groupwise-mail-ui.c:509
 msgid ""
 "Future mail goes into the Junk Mail folder; this message goes there now."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:504
+#: src/evolution/e-groupwise-mail-ui.c:509
 msgid "_Junk"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:505
+#: src/evolution/e-groupwise-mail-ui.c:510
 msgid "Block the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:505
+#: src/evolution/e-groupwise-mail-ui.c:510
 msgid ""
 "Future mail is not delivered; this message goes into the Junk Mail folder."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:505
+#: src/evolution/e-groupwise-mail-ui.c:510
 msgid "_Block"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:506
+#: src/evolution/e-groupwise-mail-ui.c:511
 msgid "Trust the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:506
+#: src/evolution/e-groupwise-mail-ui.c:511
 msgid ""
 "Mail from the sender is never junk; this message goes back into the Mailbox."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:506
+#: src/evolution/e-groupwise-mail-ui.c:511
 msgid "_Trust"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:546
+#: src/evolution/e-groupwise-mail-ui.c:551
 #, c-format
 msgid "Only the _address %s"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:548
+#: src/evolution/e-groupwise-mail-ui.c:553
 #, c-format
 msgid "Only the _addresses of the %u senders"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:552
+#: src/evolution/e-groupwise-mail-ui.c:557
 #, c-format
 msgid "The whole _domain %s (with its subdomains)"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:554
+#: src/evolution/e-groupwise-mail-ui.c:559
 msgid "Their whole _domains (with their subdomains)"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:560
+#: src/evolution/e-groupwise-mail-ui.c:565
 msgid ""
 "This applies to Internet mail only; the lists are in the GroupWise Settings "
 "of the account."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1432
-#: src/evolution/e-groupwise-mail-ui.c:1472
-#: src/evolution/e-groupwise-mail-ui.c:1577
+#: src/evolution/e-groupwise-mail-ui.c:1502
+#: src/evolution/e-groupwise-mail-ui.c:1542
+#: src/evolution/e-groupwise-mail-ui.c:1668
 msgid "S_haring…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1434
+#: src/evolution/e-groupwise-mail-ui.c:1504
 msgid "Share the address book with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1438
-#: src/evolution/e-groupwise-mail-ui.c:1478
+#: src/evolution/e-groupwise-mail-ui.c:1508
+#: src/evolution/e-groupwise-mail-ui.c:1548
 msgid "_Rename…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1440
+#: src/evolution/e-groupwise-mail-ui.c:1510
 msgid "Rename the address book, in GroupWise as well"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1466
+#: src/evolution/e-groupwise-mail-ui.c:1536
 msgid "Add Pro_xy Calendar…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1468
+#: src/evolution/e-groupwise-mail-ui.c:1538
 msgid ""
 "Show the calendar of a user who granted you proxy rights below this account"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1474
+#: src/evolution/e-groupwise-mail-ui.c:1544
 msgid "Share the calendar with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1480
+#: src/evolution/e-groupwise-mail-ui.c:1550
 msgid "Rename the calendar, in GroupWise as well"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1489
+#: src/evolution/e-groupwise-mail-ui.c:1559
 msgid "Delete This _Occurrence…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1490
+#: src/evolution/e-groupwise-mail-ui.c:1560
 msgid "Delete All Occ_urrences…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1528
+#: src/evolution/e-groupwise-mail-ui.c:1601
 msgid "_Restore"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1530
+#: src/evolution/e-groupwise-mail-ui.c:1603
 msgid "Put the selected messages back into the folders they were deleted from"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1571
+#: src/evolution/e-groupwise-mail-ui.c:1607
+msgid "_Accept"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1609
+msgid ""
+"Accept the selected appointments, tasks and notes, as the organizer "
+"suggested them (busy, free …)"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1613
+msgid "Accept _Tentatively"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1615
+msgid "Accept the selected appointments tentatively"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1619
+msgid "_Decline"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1621
+msgid "Decline the selected appointments, tasks and notes"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1662
 msgid "GroupWise _Settings…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1573
+#: src/evolution/e-groupwise-mail-ui.c:1664
 msgid ""
 "Settings the GroupWise server keeps for the account: junk mail handling and "
 "more"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1579
+#: src/evolution/e-groupwise-mail-ui.c:1670
 msgid "Share the folder with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1581
+#: src/evolution/e-groupwise-mail-ui.c:1672
 msgid "GroupWise _Junk Mail"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1584
+#: src/evolution/e-groupwise-mail-ui.c:1675
 msgid "Junk Mail _Settings…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1586
+#: src/evolution/e-groupwise-mail-ui.c:1677
 msgid "The junk mail handling of GroupWise: settings and lists"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1590
+#: src/evolution/e-groupwise-mail-ui.c:1681
 msgid "_Junk the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1592
+#: src/evolution/e-groupwise-mail-ui.c:1683
 msgid "Put the sender or the sender's domain onto the junk list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1596
+#: src/evolution/e-groupwise-mail-ui.c:1687
 msgid "_Block the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1598
+#: src/evolution/e-groupwise-mail-ui.c:1689
 msgid "Put the sender or the sender's domain onto the block list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1602
+#: src/evolution/e-groupwise-mail-ui.c:1693
 msgid "_Trust the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1604
+#: src/evolution/e-groupwise-mail-ui.c:1695
 msgid "Put the sender or the sender's domain onto the trust list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1608
+#: src/evolution/e-groupwise-mail-ui.c:1699
 msgid "Delivery _Status…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1610
+#: src/evolution/e-groupwise-mail-ui.c:1701
 msgid ""
 "What happened to the message at each recipient: delivered, opened, deleted …"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1614
+#: src/evolution/e-groupwise-mail-ui.c:1705
 msgid "Resen_d…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1616
+#: src/evolution/e-groupwise-mail-ui.c:1707
 msgid ""
 "Open the message to change it and send it anew; sending asks whether the "
 "original is retracted"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1620
+#: src/evolution/e-groupwise-mail-ui.c:1711
 msgid "Re_tract…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1622
+#: src/evolution/e-groupwise-mail-ui.c:1713
 msgid "Take the selected messages back from the recipients' mailboxes"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1641
+#: src/evolution/e-groupwise-mail-ui.c:1732
 msgid "Install Shared _Folder…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1643
+#: src/evolution/e-groupwise-mail-ui.c:1734
 msgid ""
 "Accept the folder this notification offers: it is added to the folder list"
 msgstr ""
@@ -2775,23 +2809,23 @@ msgstr ""
 msgid "Out of Office"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:119
+#: src/evolution/module-groupwise-configuration.c:120
 msgid "Configuration"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:136
+#: src/evolution/module-groupwise-configuration.c:137
 msgid "_Server (POA):"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:142
+#: src/evolution/module-groupwise-configuration.c:143
 msgid "SOAP _port:"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:148
+#: src/evolution/module-groupwise-configuration.c:149
 msgid "User_name:"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:152
+#: src/evolution/module-groupwise-configuration.c:153
 msgid ""
 "The connection is encrypted (TLS) when the post office offers it. A "
 "certificate of an internal certificate authority is trusted once it is "
@@ -2799,11 +2833,11 @@ msgid ""
 "groupwise/ca/."
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:222
+#: src/evolution/module-groupwise-configuration.c:223
 msgid "Server cannot be empty"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:224
+#: src/evolution/module-groupwise-configuration.c:225
 msgid "User name cannot be empty"
 msgstr ""
 

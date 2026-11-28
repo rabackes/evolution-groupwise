@@ -117,6 +117,8 @@ test_invitation_date (void)
 
 	g_assert_cmpint (camel_message_info_get_date_sent (info), ==, 1791532800);	/* 2026-10-09T08:00:00Z */
 	g_assert_cmpint (camel_message_info_get_date_received (info), ==, 1790521506);	/* 2026-09-27T15:05:06Z */
+	/* It can be answered from the message list */
+	g_assert_cmpstr (camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG), ==, "Appointment");
 	g_object_unref (info);
 
 	/* A task by its start day */
@@ -124,12 +126,25 @@ test_invitation_date (void)
 		"<item xsi:type=\"Task\" xmlns:xsi=\"x\"><id>T1@3:F</id><delivered>2026-09-27T15:05:06Z</delivered>"
 		"<startDate>2026-10-09</startDate></item>");
 	g_assert_cmpint (camel_message_info_get_date_sent (info), ==, 1791504000);	/* 2026-10-09T00:00:00Z */
+	/* No <source> in the view: taken as received */
+	g_assert_cmpstr (camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG), ==, "Task");
+	g_object_unref (info);
+
+	/* The user's own appointments are no invitations */
+	info = info_from_xml (
+		"<item xsi:type=\"Appointment\" xmlns:xsi=\"x\"><id>A2@4:F</id><source>sent</source></item>");
+	g_assert_null (camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG));
+	g_object_unref (info);
+	info = info_from_xml (
+		"<item xsi:type=\"Note\" xmlns:xsi=\"x\"><id>N1@5:F</id><source>personal</source></item>");
+	g_assert_null (camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG));
 	g_object_unref (info);
 
 	/* Mail keeps its delivery */
 	info = info_from_xml ("<item xsi:type=\"Mail\" xmlns:xsi=\"x\"><id>M1@1:F</id>"
 		"<delivered>2026-09-27T15:05:06Z</delivered><startDate>2026-10-09T08:00:00Z</startDate></item>");
 	g_assert_cmpint (camel_message_info_get_date_sent (info), ==, 1790521506);
+	g_assert_null (camel_message_info_get_user_tag (info, CAMEL_GROUPWISE_INVITATION_TAG));
 	g_object_unref (info);
 }
 
