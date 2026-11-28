@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 pkgname=evolution-groupwise
-pkgver=0.11.3
+pkgver=0.11.4
 pkgrel=1
 pkgdesc='GroupWise mail, contacts and calendars in Evolution'
 arch=('x86_64')
@@ -13,9 +13,9 @@ depends=('evolution>=3.52' 'evolution-data-server>=3.52' 'glib2' 'glibc'
 makedepends=('cmake' 'gettext' 'pkgconf' 'python')
 checkdepends=('openssl')
 # Pin to the tagged release commit, rather than applying packaging patches.
-_commit=c3e860e997d30f4543db37b8cd0f4af04e813ffa
+_commit=43f4afac9eaa472765b1b1b530b56fb8e9f8eec0
 source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
-sha256sums=('aea8cb6f173086544e7efef697b6ee3658f283c9a0f44d9a50a27316163bee1f')
+sha256sums=('5d70625347aaecb738571e110c4f25d0c3a3fe8926115ce7b4f227a89ea930f7')
 
 build() {
   cmake -S "$pkgname-$_commit" -B build \
