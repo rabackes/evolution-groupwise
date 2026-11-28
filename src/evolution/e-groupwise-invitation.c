@@ -183,7 +183,7 @@ ask_message (GtkWindow *parent,
 	gtk_container_set_border_width (GTK_CONTAINER (content), 12);
 	gtk_box_set_spacing (GTK_BOX (content), 6);
 
-	label = gtk_label_new_with_mnemonic (ngettext (
+	label = gtk_label_new_with_mnemonic (g_dngettext (GETTEXT_PACKAGE,
 		"_Message to the organizer, why you decline:",
 		"_Message to the organizers, why you decline:", count));
 	gtk_label_set_xalign (GTK_LABEL (label), 0.0);

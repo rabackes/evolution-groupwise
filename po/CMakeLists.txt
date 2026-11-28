@@ -19,7 +19,7 @@ add_custom_target(translations ALL DEPENDS ${_mo_files})
 if(XGETTEXT AND MSGMERGE)
 	add_custom_target(update-po
 		COMMAND find src -name "*.c" | sort > po/POTFILES
-		COMMAND "${XGETTEXT}" --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 -kNC_:1c,2 --package-name=${GETTEXT_PACKAGE}
+		COMMAND "${XGETTEXT}" --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 -kNC_:1c,2 -kg_dngettext:2,3 --package-name=${GETTEXT_PACKAGE}
 			--msgid-bugs-address=rbackes@bond.de -o po/${GETTEXT_PACKAGE}.pot -f po/POTFILES
 		COMMAND sh -c "for l in $(cat po/LINGUAS); do msgmerge --update --backup=none po/$l.po po/${GETTEXT_PACKAGE}.pot; done"
 		WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
