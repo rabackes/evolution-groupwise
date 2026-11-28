@@ -20,7 +20,9 @@
  * The GroupWise client accepts or declines an appointment, task or note
  * right from the context menu of the item list, without opening it. The
  * same here: acceptRequest or declineRequest for each selected item, with
- * the availability the organizer suggested (or Tentative). The POA does the
+ * the availability the organizer suggested (or Tentative); declining can
+ * take a message to the organizer, the comment the GroupWise client asks
+ * for with "Decline with Options". The POA does the
  * rest, as for the client: it tells the organizer (by iTIP for Internet
  * invitations), puts an accepted item into the calendar and takes the item
  * out of the Mailbox.
@@ -48,6 +50,7 @@ typedef struct {
 	CamelFolder *folder;
 	GPtrArray *uids;	/* the invitations among the selected messages */
 	EGroupwiseInvitationAnswer answer;
+	gchar *comment;		/* to the organizer; NULL: none */
 } AnswerData;
 
 static void
@@ -60,6 +63,7 @@ answer_data_free (gpointer ptr)
 	g_clear_object (&data->account);
 	g_clear_object (&data->folder);
 	g_clear_pointer (&data->uids, g_ptr_array_unref);
+	g_free (data->comment);
 	g_free (data);
 }
 
@@ -119,7 +123,7 @@ answer_thread (GTask *task,
 		const gchar *id = data->uids->pdata[ii];
 
 		if (data->answer == E_GROUPWISE_INVITATION_DECLINE) {
-			e_gw_connection_decline_sync (cnc, id, NULL, cancellable, &error);
+			e_gw_connection_decline_sync (cnc, id, data->comment, cancellable, &error);
 		} else {
 			gchar *level = data->answer == E_GROUPWISE_INVITATION_TENTATIVE ? g_strdup ("Tentative") :
 				dup_accept_level (cnc, id, cancellable);
@@ -157,6 +161,57 @@ answer_done_cb (GObject *source_object,
 	camel_folder_refresh_info (data->folder, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
 }
 
+/* The message to the organizer: NULL when the user cancels */
+static gchar *
+ask_message (GtkWindow *parent,
+	     guint count)
+{
+	GtkWidget *dialog, *content, *label, *scrolled, *text_view;
+	GtkTextBuffer *buffer;
+	GtkTextIter start, end;
+	gchar *message = NULL;
+
+	dialog = gtk_dialog_new_with_buttons (_("Decline with Message"), parent,
+		GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR,
+		_("_Cancel"), GTK_RESPONSE_CANCEL,
+		_("_Decline"), GTK_RESPONSE_OK,
+		NULL);
+	gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_OK);
+	gtk_window_set_default_size (GTK_WINDOW (dialog), 420, 220);
+
+	content = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+	gtk_container_set_border_width (GTK_CONTAINER (content), 12);
+	gtk_box_set_spacing (GTK_BOX (content), 6);
+
+	label = gtk_label_new_with_mnemonic (ngettext (
+		"_Message to the organizer, why you decline:",
+		"_Message to the organizers, why you decline:", count));
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_box_pack_start (GTK_BOX (content), label, FALSE, FALSE, 0);
+
+	scrolled = gtk_scrolled_window_new (NULL, NULL);
+	gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (scrolled), GTK_SHADOW_IN);
+	gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+	gtk_box_pack_start (GTK_BOX (content), scrolled, TRUE, TRUE, 0);
+
+	text_view = gtk_text_view_new ();
+	gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (text_view), GTK_WRAP_WORD_CHAR);
+	gtk_container_add (GTK_CONTAINER (scrolled), text_view);
+	gtk_label_set_mnemonic_widget (GTK_LABEL (label), text_view);
+
+	gtk_widget_show_all (content);
+	gtk_widget_grab_focus (text_view);
+
+	if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_OK) {
+		buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (text_view));
+		gtk_text_buffer_get_bounds (buffer, &start, &end);
+		message = g_strstrip (gtk_text_buffer_get_text (buffer, &start, &end, FALSE));
+	}
+	gtk_widget_destroy (dialog);
+
+	return message;
+}
+
 void
 e_groupwise_invitation_answer (EShellView *shell_view,
 			       ESourceRegistry *registry,
@@ -187,6 +242,18 @@ e_groupwise_invitation_answer (EShellView *shell_view,
 	if (!data->uids->len) {
 		answer_data_free (data);
 		return;
+	}
+
+	if (answer == E_GROUPWISE_INVITATION_DECLINE_WITH_MESSAGE) {
+		data->comment = ask_message (GTK_WINDOW (e_shell_view_get_shell_window (shell_view)), data->uids->len);
+		if (!data->comment) {
+			answer_data_free (data);
+			return;
+		}
+		/* An empty message is a plain decline */
+		if (!*data->comment)
+			g_clear_pointer (&data->comment, g_free);
+		answer = E_GROUPWISE_INVITATION_DECLINE;
 	}
 
 	data->shell_view = g_object_ref (shell_view);

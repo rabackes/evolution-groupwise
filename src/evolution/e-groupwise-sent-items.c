@@ -178,13 +178,16 @@ fill_status (GtkTreeStore *store,
 			label = event_label ((const gchar *) event->name);
 			if (!label)
 				continue;
-			/* The time, or the comment of an answer */
-			comment = e_gw_xml_dup_text (event, "comment");
+			/* The time, or the comment of an answer; the POA gives the
+			 * comment of an acceptance or a decline as an attribute,
+			 * next to the time (<declined comment="…">time</declined>) */
+			comment = e_gw_xml_find (event, "comment") ? e_gw_xml_dup_text (event, "comment") : NULL;
 			if (comment) {
 				when = g_strdup ("");
 			} else {
 				xmlChar *content = xmlNodeGetContent (event);
 
+				comment = e_gw_xml_dup_attr (event, "comment");
 				when = format_time ((const gchar *) content);
 				xmlFree (content);
 			}

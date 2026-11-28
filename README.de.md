@@ -89,7 +89,9 @@ Zertifikat, für die Mail und für Adressbücher und Kalender des Kontos.
   Evolution schickt für diese Kalender keine iTIP-Mails. Eine Antwort in Evolution (in der Nachricht
   oder im Kontextmenü des Kalenders mit *UAwg senden*) wird zu accept/decline. Wie im GroupWise-Client
   beantwortet die Nachrichtenliste Einladungen, ohne sie zu öffnen: *Akzeptieren*, *Vorläufig
-  akzeptieren* und *Ablehnen* ganz oben im Kontextmenü eines erhaltenen Termins, einer Aufgabe oder
+  akzeptieren*, *Ablehnen* und *Ablehnen mit Nachricht …* (der `comment` von declineRequest; der POA
+  führt ihn als Attribut `comment` von `<declined>` im `recipientStatus` des Organisators) ganz oben
+  im Kontextmenü eines erhaltenen Termins, einer Aufgabe oder
   Notiz (der Provider kennzeichnet solche Nachrichten mit dem Benutzer-Tag `groupwise-invitation`;
   Akzeptieren übernimmt den vom Organisator vorgeschlagenen `acceptLevel`). Der POA benachrichtigt den
   Organisator und nimmt das Objekt aus der Mailbox. Eine geänderte

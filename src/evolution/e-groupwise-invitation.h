@@ -27,7 +27,8 @@ G_BEGIN_DECLS
 typedef enum {
 	E_GROUPWISE_INVITATION_ACCEPT,
 	E_GROUPWISE_INVITATION_TENTATIVE,
-	E_GROUPWISE_INVITATION_DECLINE
+	E_GROUPWISE_INVITATION_DECLINE,
+	E_GROUPWISE_INVITATION_DECLINE_WITH_MESSAGE	/* asks for a message to the organizer first */
 } EGroupwiseInvitationAnswer;
 
 /* Whether the message @uid of @folder is a received appointment, task or

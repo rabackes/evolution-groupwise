@@ -255,7 +255,7 @@ Evolution shows all folders of the GroupWise mailbox, like the GroupWise client,
 
 - **Moving and copying** within the account happens on the server: a copied message is, in GroupWise, the same message in a further folder.
 
-- **Invitations** in the Mailbox appear as messages; answer them in the message view, in the calendar or, like in the GroupWise client, right in the message list: the context menu of an appointment, task or note has `Accept`, `Accept Tentatively` (appointments only) and `Decline` at the top. They apply to all selected invitations. `Accept` takes the availability the organizer suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the GroupWise client.
+- **Invitations** in the Mailbox appear as messages; answer them in the message view, in the calendar or, like in the GroupWise client, right in the message list: the context menu of an appointment, task or note has `Accept`, `Accept Tentatively` (appointments only), `Decline` and `Decline with Message…` at the top. They apply to all selected invitations. With `Decline with Message…` you tell the organizer why you decline; like in the GroupWise client, the organizer sees the text in the meeting’s delivery status. With a return notification for declines set in the send options, the organizer also gets a message. `Accept` takes the availability the organizer suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the GroupWise client.
 
 Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only asks for the changes since the last time.
 

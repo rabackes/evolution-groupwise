@@ -84,6 +84,7 @@ static gboolean	selected_source_is_renamable	(EShellView *shell_view);
 #define ACCEPT_ACTION "groupwise-invitation-accept"
 #define TENTATIVE_ACTION "groupwise-invitation-tentative"
 #define DECLINE_ACTION "groupwise-invitation-decline"
+#define DECLINE_MESSAGE_ACTION "groupwise-invitation-decline-message"
 
 typedef struct {
 	EExtension parent;
@@ -855,6 +856,14 @@ action_decline_cb (EUIAction *action,
 }
 
 static void
+action_decline_message_cb (EUIAction *action,
+			   GVariant *parameter,
+			   gpointer user_data)
+{
+	answer_invitations (user_data, E_GROUPWISE_INVITATION_DECLINE_WITH_MESSAGE);
+}
+
+static void
 set_visible (EUIActionGroup *action_group,
 	     const gchar *name,
 	     gboolean visible)
@@ -986,6 +995,7 @@ update_actions_cb (EShellView *shell_view,
 		set_visible (action_group, ACCEPT_ACTION, invitation);
 		set_visible (action_group, TENTATIVE_ACTION, appointment);
 		set_visible (action_group, DECLINE_ACTION, invitation);
+		set_visible (action_group, DECLINE_MESSAGE_ACTION, invitation);
 	}
 	/* Sent Items: what happened to a message, and taking messages back */
 	if (sent) {
@@ -1022,7 +1032,7 @@ copy_element_deep (EUIElement *elem)
  * and Restore belong on top, as in the GroupWise client. The parser has no
  * way to insert elsewhere, so what was before them moves behind them (as
  * copies, children included). */
-#define TOP_ITEMS 5	/* Accept, Tentative, Decline, Restore, separator */
+#define TOP_ITEMS 6	/* Accept, Tentative, Decline, Decline with Message, Restore, separator */
 
 static void
 move_top_items (EUIManager *ui_manager)
@@ -1590,6 +1600,7 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		    "<item action='" ACCEPT_ACTION "'/>"
 		    "<item action='" TENTATIVE_ACTION "'/>"
 		    "<item action='" DECLINE_ACTION "'/>"
+		    "<item action='" DECLINE_MESSAGE_ACTION "'/>"
 		    "<item action='" RESTORE_ACTION "'/>"
 		    "<separator/>"
 		  "</menu>"
@@ -1619,7 +1630,13 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		  N_("_Decline"),
 		  NULL,
 		  N_("Decline the selected appointments, tasks and notes"),
-		  action_decline_cb, NULL, NULL, NULL }
+		  action_decline_cb, NULL, NULL, NULL },
+		{ DECLINE_MESSAGE_ACTION,
+		  NULL,
+		  N_("Decline with _Message…"),
+		  NULL,
+		  N_("Decline the selected appointments, tasks and notes and tell the organizer why"),
+		  action_decline_message_cb, NULL, NULL, NULL }
 	};
 
 	static const gchar *more_eui =

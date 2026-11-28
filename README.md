@@ -85,8 +85,9 @@ certificate, for mail and for the address books and calendars of the account.
 - GroupWise sends and answers meetings itself (sendItem, accept, decline, retract); Evolution sends no
   iTIP mail for these calendars. Answering an invitation in Evolution (in the message, or with
   *Send RSVP* in the calendar's context menu) becomes accept/decline. As in the GroupWise client, the
-  message list answers invitations without opening them: *Accept*, *Accept Tentatively* and *Decline* at
-  the top of the context menu of a received appointment, task or note (the provider tags such messages
+  message list answers invitations without opening them: *Accept*, *Accept Tentatively*, *Decline* and
+  *Decline with Message…* (the `comment` of declineRequest, which the POA keeps as the attribute
+  `comment` of `<declined>` in the organizer's `recipientStatus`) at the top of the context menu of a received appointment, task or note (the provider tags such messages
   with the user tag `groupwise-invitation`; Accept takes the `acceptLevel` the organizer suggested). The
   POA tells the organizer and takes the item out of the Mailbox. A changed meeting is sent again to
   the attendees. Deleting an own meeting asks (capability `retract-supported`) for a reason and whether
