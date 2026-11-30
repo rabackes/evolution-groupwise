@@ -93,6 +93,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#abwesenheit">Out of Office</a></li>
 				<li><a href="#regeln">Rules</a></li>
 				<li><a href="#proxy-zugriff">Proxy Access to Your Mailbox</a></li>
+				<li><a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;Mail</a>
 			<ol>
@@ -463,6 +464,23 @@ button only appears for your own account.</p>
 against a directory service (LDAP), change the password there; GroupWise then refuses the change here, and
 the dialog shows the server’s message.</div>
 
+<h2 id="gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</h2>
+<p>Some of Evolution’s defaults differ from what you are used to in the GroupWise client. They apply to all
+accounts in Evolution, not only to GroupWise; that is why the plugin does not change them itself. Change
+them under <span class="menu">Edit → Preferences → Composer Preferences</span>:</p>
+<table>
+	<tr><th style="width:34%">Setting</th><th style="width:14%">Recommended</th><th>Why</th></tr>
+	<tr><td>Format message in</td><td><b>HTML</b></td><td>Otherwise Evolution writes plain text. With
+		HTML, Evolution inserts your GroupWise signatures with formatting and images, the way GroupWise
+		stores them (see <a href="#mail-senden">4.2</a>, “Signatures”).</td></tr>
+	<tr><td>Keep signature above the original message</td><td><b>on</b></td><td>When you reply or
+		forward, GroupWise puts the signature directly below your own text, above the quoted message.
+		Without this setting, Evolution puts it at the end of the whole message, below the quote, where it
+		is easy to miss.</td></tr>
+	<tr><td>Start typing at the bottom</td><td><b>off</b> (default)</td><td>As in the GroupWise client,
+		you write your reply above the quoted message.</td></tr>
+</table>
+
 <!-- ============================================================ -->
 <h1 id="mail">4&nbsp;&nbsp;Mail</h1>
 
@@ -577,8 +595,8 @@ for you, it lies in Sent Items. At least one recipient and either the caller or 
 <h3>Signatures</h3>
 <p>Your signatures from GroupWise are available in Evolution: in the <span class="menu">Signature:</span>
 field of the message editor, and under <span class="menu">Edit → Preferences → Composer Preferences →
-Signatures</span>, with images. Evolution inserts GroupWise’s default signature into new messages of the
-account, even if GroupWise is set to ask before sending; in the editor, choose another one or “None”. The
+Signatures</span>, with images. Evolution inserts GroupWise’s default signature into new messages, replies
+and forwards of the account, even if GroupWise is set to ask before sending; in the editor, choose another one or “None”. The
 signatures of a proxy account carry the account’s name, e.g. “Karl – Karl Napp (Proxy)”.</p>
 <p>Edit signatures in the <b>GroupWise Settings</b> window, <b>Signatures</b> tab:</p>
 <figure><img src="Einstellungen-Signaturen.png" alt="GroupWise Settings, Signatures tab" style="width: 13cm"><figcaption>GroupWise Settings, Signatures tab (the screenshot still shows the German interface)</figcaption></figure>
@@ -599,11 +617,14 @@ GroupWise untouched.</p>
 GroupWise client, it uses its own, extended text format dating back to GroupWise’s early days. Evolution
 cannot process this format; a plain-text message in Evolution is therefore really just text. The HTML
 format, today’s standard for e-mail, makes more sense. Under <span class="menu">Edit → Preferences →
-Composer Preferences</span>, set <span class="menu">Format messages in</span> to <b>HTML</b>. Then
+Composer Preferences</span>, set <span class="menu">Format message in</span> to <b>HTML</b>. Then
 Evolution inserts the signature with formatting and images, the way GroupWise stores it. If you write in
 “Plain Text” format instead, Evolution inserts the text version of the signature, and it stays plain text
 even if you switch the format to HTML afterwards in the choice above the message text; only choosing the
 signature again (for example “None” and then the signature once more) fetches the HTML version.</div>
+<p>To have the signature in replies above the quoted message, as in GroupWise, and not at the very
+bottom, turn on <span class="menu">Keep signature above the original message</span> (see
+<a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a>).</p>
 
 <div class="note"><b>Note:</b> Signed or encrypted messages (S/MIME, PGP) cannot be sent through GroupWise,
 because the POA assembles the message for the recipients itself. Evolution reports this when sending.</div>
@@ -1358,7 +1379,8 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>Sent items: delivery status, retracting, resending</td>
 		<td>yes (<a href="#mail-senden">4.2</a>)</td></tr>
-	<tr><td>Signatures</td><td>yes, synced with GroupWise</td></tr>
+	<tr><td>Signatures</td><td>yes, synced with GroupWise; placement in replies as in GroupWise after one
+		setting (<a href="#gw-gewohnheiten">chapter 3</a>)</td></tr>
 	<tr><td>Categories; follow-up flag and Tasklist</td>
 		<td>yes, as labels and categories respectively (<a href="#mail-beschriftungen">4.4</a>)</td></tr>
 	<tr><td>Junk mail: lists, blocking, trusting, settings</td><td>yes (<a href="#mail-junk">4.5</a>)</td></tr>

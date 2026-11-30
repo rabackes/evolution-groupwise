@@ -93,6 +93,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#abwesenheit">Abwesenheit</a></li>
 				<li><a href="#regeln">Regeln</a></li>
 				<li><a href="#proxy-zugriff">Proxy-Zugriff auf Ihr Postfach</a></li>
+				<li><a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;E-Mail</a>
 			<ol>
@@ -477,6 +478,23 @@ Web, Mobilgeräte), brauchen es ebenfalls. Den Knopf gibt es nur bei Ihrem eigen
 gegen einen Verzeichnisdienst (LDAP), ändern Sie das Passwort dort; GroupWise lehnt die Änderung hier dann
 ab, und der Dialog zeigt die Meldung des Servers.</div>
 
+<h2 id="gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</h2>
+<p>Einige Vorgaben von Evolution weichen von dem ab, was Sie aus dem GroupWise-Client gewohnt sind. Sie
+gelten für alle Konten in Evolution, nicht nur für GroupWise; deshalb ändert das Plugin sie nicht selbst.
+Stellen Sie sie unter <span class="menu">Bearbeiten → Einstellungen → Editoreinstellungen</span> um:</p>
+<table>
+	<tr><th style="width:34%">Einstellung</th><th style="width:14%">Empfohlen</th><th>Warum</th></tr>
+	<tr><td>Nachricht formatieren als</td><td><b>HTML</b></td><td>Evolution schreibt sonst reinen Text.
+		Mit HTML fügt Evolution Ihre GroupWise-Signaturen mit Formatierung und Bildern ein, so wie GroupWise
+		sie speichert (siehe <a href="#mail-senden">4.2</a>, „Signaturen“).</td></tr>
+	<tr><td>Signatur über der Original-Nachricht behalten</td><td><b>an</b></td><td>Beim Antworten und
+		Weiterleiten setzt GroupWise die Signatur direkt unter Ihren eigenen Text, über die zitierte
+		Nachricht. Evolution setzt sie ohne diese Einstellung ans Ende der ganzen Nachricht, unter das
+		Zitat, wo man sie leicht übersieht.</td></tr>
+	<tr><td>Unten mit dem Schreiben beginnen</td><td><b>aus</b> (Vorgabe)</td><td>Wie im
+		GroupWise-Client schreiben Sie Ihre Antwort über die zitierte Nachricht.</td></tr>
+</table>
+
 <!-- ============================================================ -->
 <h1 id="mail">4&nbsp;&nbsp;E-Mail</h1>
 
@@ -599,8 +617,8 @@ Empfänger und der Anrufer oder ein Text.</p>
 <h3>Signaturen</h3>
 <p>Ihre Signaturen aus GroupWise stehen in Evolution zur Verfügung: im Feld <span class="menu">Signatur:</span>
 des Nachrichten-Editors und unter <span class="menu">Bearbeiten → Einstellungen → Editoreinstellungen →
-Signaturen</span>, mit Bildern. Die Standardsignatur von GroupWise fügt Evolution in neue Nachrichten des
-Kontos ein, auch wenn GroupWise vor dem Senden fragen soll; im Editor wählen Sie eine andere oder „Keine“.
+Signaturen</span>, mit Bildern. Die Standardsignatur von GroupWise fügt Evolution in neue Nachrichten, Antworten und
+Weiterleitungen des Kontos ein, auch wenn GroupWise vor dem Senden fragen soll; im Editor wählen Sie eine andere oder „Keine“.
 Die Signaturen eines Proxy-Kontos tragen den Namen des Kontos, etwa „Karl – Karl Napp (Proxy)“.</p>
 <p>Signaturen bearbeiten Sie im Fenster <b>GroupWise-Einstellungen</b>, Registerkarte <b>Signaturen</b>:</p>
 <figure><img src="Einstellungen-Signaturen.png" alt="GroupWise-Einstellungen, Registerkarte Signaturen" style="width: 13cm"><figcaption>GroupWise-Einstellungen, Registerkarte Signaturen</figcaption></figure>
@@ -621,11 +639,14 @@ einfache Nachricht, verwendet er ein eigenes, erweitertes Textformat, das noch a
 stammt. Dieses Format kann Evolution nicht verarbeiten; eine Nur-Text-Nachricht ist bei Evolution daher
 wirklich nur Text. Sinnvoller ist das HTML-Format, der heutige Standard für E-Mail. Stellen Sie unter
 <span class="menu">Bearbeiten → Einstellungen → Editoreinstellungen</span> die Auswahl
-<span class="menu">Nachrichten formatieren als</span> auf <b>HTML</b>. Dann fügt Evolution die Signatur mit
+<span class="menu">Nachricht formatieren als</span> auf <b>HTML</b>. Dann fügt Evolution die Signatur mit
 Formatierung und Bildern ein, so wie GroupWise sie speichert. Schreiben Sie dagegen im Format „Einfacher
 Text“, fügt Evolution die Textfassung der Signatur ein, und die bleibt auch dann reiner Text, wenn Sie das
 Format in der Auswahl über dem Nachrichtentext nachträglich auf HTML umschalten; erst eine erneute
 Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) holt die HTML-Fassung.</div>
+<p>Damit die Signatur in Antworten wie bei GroupWise über der zitierten Nachricht steht und nicht ganz
+unten, schalten Sie <span class="menu">Signatur über der Original-Nachricht behalten</span> ein (siehe
+<a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a>).</p>
 
 <div class="note"><b>Hinweis:</b> Signierte oder verschlüsselte Nachrichten (S/MIME, PGP) können nicht über
 GroupWise versendet werden, weil der POA die Nachricht für die Empfänger selbst zusammenbaut. Evolution
@@ -1422,7 +1443,8 @@ fortgeschrieben.</p>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>Gesendete Objekte: Zustellstatus, Zurückziehen, Erneut senden</td>
 		<td>ja (<a href="#mail-senden">4.2</a>)</td></tr>
-	<tr><td>Signaturen</td><td>ja, mit GroupWise abgeglichen</td></tr>
+	<tr><td>Signaturen</td><td>ja, mit GroupWise abgeglichen; Platz in Antworten wie bei GroupWise nach einer
+		Einstellung (<a href="#gw-gewohnheiten">Kapitel 3</a>)</td></tr>
 	<tr><td>Kategorien; Folgenachricht und Jobliste</td>
 		<td>ja, als Beschriftungen bzw. Kategorien (<a href="#mail-beschriftungen">4.4</a>)</td></tr>
 	<tr><td>Junk-Mail: Listen, Sperren, Vertrauen, Einstellungen</td><td>ja (<a href="#mail-junk">4.5</a>)</td></tr>

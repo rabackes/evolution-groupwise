@@ -237,6 +237,16 @@ The figures are the state when the window was opened. For a proxy account, they 
 
 > **Passwords from a directory service:** If your GroupWise system checks passwords against a directory service (LDAP), change the password there; GroupWise then refuses the change here, and the dialog shows the server’s message.
 
+## Setting Up Evolution Like the GroupWise Client
+
+Some of Evolution’s defaults differ from what you are used to in the GroupWise client. They apply to all accounts in Evolution, not only to GroupWise; that is why the plugin does not change them itself. Change them under `Edit → Preferences → Composer Preferences`:
+
+| Setting | Recommended | Why |
+|---|---|---|
+| Format message in | **HTML** | Otherwise Evolution writes plain text. With HTML, Evolution inserts your GroupWise signatures with formatting and images, the way GroupWise stores them (see [4.2](#mail-senden), “Signatures”). |
+| Keep signature above the original message | **on** | When you reply or forward, GroupWise puts the signature directly below your own text, above the quoted message. Without this setting, Evolution puts it at the end of the whole message, below the quote, where it is easy to miss. |
+| Start typing at the bottom | **off** (default) | As in the GroupWise client, you write your reply above the quoted message. |
+
 # 4 Mail
 
 ## 4.1 Folders and Messages
@@ -307,7 +317,7 @@ A phone message records, for someone, who called while they were away. Choose `F
 
 ### Signatures
 
-Your signatures from GroupWise are available in Evolution: in the `Signature:` field of the message editor, and under `Edit → Preferences → Composer Preferences → Signatures`, with images. Evolution inserts GroupWise’s default signature into new messages of the account, even if GroupWise is set to ask before sending; in the editor, choose another one or “None”. The signatures of a proxy account carry the account’s name, e.g. “Karl – Karl Napp (Proxy)”.
+Your signatures from GroupWise are available in Evolution: in the `Signature:` field of the message editor, and under `Edit → Preferences → Composer Preferences → Signatures`, with images. Evolution inserts GroupWise’s default signature into new messages, replies and forwards of the account, even if GroupWise is set to ask before sending; in the editor, choose another one or “None”. The signatures of a proxy account carry the account’s name, e.g. “Karl – Karl Napp (Proxy)”.
 
 Edit signatures in the **GroupWise Settings** window, **Signatures** tab:
 
@@ -321,7 +331,9 @@ Edit signatures in the **GroupWise Settings** window, **Signatures** tab:
 
 Changes and deletions under `Composer Preferences → Signatures` are also sent to GroupWise by Evolution. New signatures you create there with `Add`, however, stay in Evolution only, because they are not tied to an account. Changes made in the GroupWise client are taken over by Evolution the next time the account connects. Removing a whole account leaves its signatures in GroupWise untouched.
 
-> **Recommendation: write messages in HTML.** If you write a plain message in the GroupWise client, it uses its own, extended text format dating back to GroupWise’s early days. Evolution cannot process this format; a plain-text message in Evolution is therefore really just text. The HTML format, today’s standard for e-mail, makes more sense. Under `Edit → Preferences → Composer Preferences`, set `Format messages in` to **HTML**. Then Evolution inserts the signature with formatting and images, the way GroupWise stores it. If you write in “Plain Text” format instead, Evolution inserts the text version of the signature, and it stays plain text even if you switch the format to HTML afterwards in the choice above the message text; only choosing the signature again (for example “None” and then the signature once more) fetches the HTML version.
+> **Recommendation: write messages in HTML.** If you write a plain message in the GroupWise client, it uses its own, extended text format dating back to GroupWise’s early days. Evolution cannot process this format; a plain-text message in Evolution is therefore really just text. The HTML format, today’s standard for e-mail, makes more sense. Under `Edit → Preferences → Composer Preferences`, set `Format message in` to **HTML**. Then Evolution inserts the signature with formatting and images, the way GroupWise stores it. If you write in “Plain Text” format instead, Evolution inserts the text version of the signature, and it stays plain text even if you switch the format to HTML afterwards in the choice above the message text; only choosing the signature again (for example “None” and then the signature once more) fetches the HTML version.
+
+To have the signature in replies above the quoted message, as in GroupWise, and not at the very bottom, turn on `Keep signature above the original message` (see [Setting Up Evolution Like the GroupWise Client](#gw-gewohnheiten)).
 
 > **Note:** Signed or encrypted messages (S/MIME, PGP) cannot be sent through GroupWise, because the POA assembles the message for the recipients itself. Evolution reports this when sending.
 
@@ -783,7 +795,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
 | Sent items: delivery status, retracting, resending | yes ([4.2](#mail-senden)) |
-| Signatures | yes, synced with GroupWise |
+| Signatures | yes, synced with GroupWise; placement in replies as in GroupWise after one setting ([chapter 3](#gw-gewohnheiten)) |
 | Categories; follow-up flag and Tasklist | yes, as labels and categories respectively ([4.4](#mail-beschriftungen)) |
 | Junk mail: lists, blocking, trusting, settings | yes ([4.5](#mail-junk)) |
 | Trash: restoring, emptying | yes ([4.3](#mail-papierkorb)) |

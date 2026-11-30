@@ -237,6 +237,16 @@ Die Zahlen sind der Stand beim Öffnen des Fensters. Bei einem Proxy-Konto besch
 
 > **Passwörter aus einem Verzeichnisdienst:** Prüft Ihr GroupWise-System die Passwörter gegen einen Verzeichnisdienst (LDAP), ändern Sie das Passwort dort; GroupWise lehnt die Änderung hier dann ab, und der Dialog zeigt die Meldung des Servers.
 
+## Evolution wie den GroupWise-Client einstellen
+
+Einige Vorgaben von Evolution weichen von dem ab, was Sie aus dem GroupWise-Client gewohnt sind. Sie gelten für alle Konten in Evolution, nicht nur für GroupWise; deshalb ändert das Plugin sie nicht selbst. Stellen Sie sie unter `Bearbeiten → Einstellungen → Editoreinstellungen` um:
+
+| Einstellung | Empfohlen | Warum |
+|---|---|---|
+| Nachricht formatieren als | **HTML** | Evolution schreibt sonst reinen Text. Mit HTML fügt Evolution Ihre GroupWise-Signaturen mit Formatierung und Bildern ein, so wie GroupWise sie speichert (siehe [4.2](#mail-senden), „Signaturen“). |
+| Signatur über der Original-Nachricht behalten | **an** | Beim Antworten und Weiterleiten setzt GroupWise die Signatur direkt unter Ihren eigenen Text, über die zitierte Nachricht. Evolution setzt sie ohne diese Einstellung ans Ende der ganzen Nachricht, unter das Zitat, wo man sie leicht übersieht. |
+| Unten mit dem Schreiben beginnen | **aus** (Vorgabe) | Wie im GroupWise-Client schreiben Sie Ihre Antwort über die zitierte Nachricht. |
+
 # 4 E-Mail
 
 ## 4.1 Ordner und Nachrichten
@@ -307,7 +317,7 @@ Eine Telefonnachricht hält für jemanden fest, wer in seiner Abwesenheit angeru
 
 ### Signaturen
 
-Ihre Signaturen aus GroupWise stehen in Evolution zur Verfügung: im Feld `Signatur:` des Nachrichten-Editors und unter `Bearbeiten → Einstellungen → Editoreinstellungen → Signaturen`, mit Bildern. Die Standardsignatur von GroupWise fügt Evolution in neue Nachrichten des Kontos ein, auch wenn GroupWise vor dem Senden fragen soll; im Editor wählen Sie eine andere oder „Keine“. Die Signaturen eines Proxy-Kontos tragen den Namen des Kontos, etwa „Karl – Karl Napp (Proxy)“.
+Ihre Signaturen aus GroupWise stehen in Evolution zur Verfügung: im Feld `Signatur:` des Nachrichten-Editors und unter `Bearbeiten → Einstellungen → Editoreinstellungen → Signaturen`, mit Bildern. Die Standardsignatur von GroupWise fügt Evolution in neue Nachrichten, Antworten und Weiterleitungen des Kontos ein, auch wenn GroupWise vor dem Senden fragen soll; im Editor wählen Sie eine andere oder „Keine“. Die Signaturen eines Proxy-Kontos tragen den Namen des Kontos, etwa „Karl – Karl Napp (Proxy)“.
 
 Signaturen bearbeiten Sie im Fenster **GroupWise-Einstellungen**, Registerkarte **Signaturen**:
 
@@ -321,7 +331,9 @@ Signaturen bearbeiten Sie im Fenster **GroupWise-Einstellungen**, Registerkarte 
 
 Auch Änderungen und Löschungen unter `Editoreinstellungen → Signaturen` überträgt Evolution an GroupWise. Neue Signaturen, die Sie dort mit `Hinzufügen` anlegen, bleiben dagegen nur in Evolution, weil sie keinem Konto zugeordnet sind. Änderungen im GroupWise-Client übernimmt Evolution beim nächsten Verbinden des Kontos. Entfernen Sie ein ganzes Konto, bleiben seine Signaturen in GroupWise erhalten.
 
-> **Empfehlung: Nachrichten in HTML schreiben.** Schreiben Sie im GroupWise-Client eine einfache Nachricht, verwendet er ein eigenes, erweitertes Textformat, das noch aus den Anfängen von GroupWise stammt. Dieses Format kann Evolution nicht verarbeiten; eine Nur-Text-Nachricht ist bei Evolution daher wirklich nur Text. Sinnvoller ist das HTML-Format, der heutige Standard für E-Mail. Stellen Sie unter `Bearbeiten → Einstellungen → Editoreinstellungen` die Auswahl `Nachrichten formatieren als` auf **HTML**. Dann fügt Evolution die Signatur mit Formatierung und Bildern ein, so wie GroupWise sie speichert. Schreiben Sie dagegen im Format „Einfacher Text“, fügt Evolution die Textfassung der Signatur ein, und die bleibt auch dann reiner Text, wenn Sie das Format in der Auswahl über dem Nachrichtentext nachträglich auf HTML umschalten; erst eine erneute Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) holt die HTML-Fassung.
+> **Empfehlung: Nachrichten in HTML schreiben.** Schreiben Sie im GroupWise-Client eine einfache Nachricht, verwendet er ein eigenes, erweitertes Textformat, das noch aus den Anfängen von GroupWise stammt. Dieses Format kann Evolution nicht verarbeiten; eine Nur-Text-Nachricht ist bei Evolution daher wirklich nur Text. Sinnvoller ist das HTML-Format, der heutige Standard für E-Mail. Stellen Sie unter `Bearbeiten → Einstellungen → Editoreinstellungen` die Auswahl `Nachricht formatieren als` auf **HTML**. Dann fügt Evolution die Signatur mit Formatierung und Bildern ein, so wie GroupWise sie speichert. Schreiben Sie dagegen im Format „Einfacher Text“, fügt Evolution die Textfassung der Signatur ein, und die bleibt auch dann reiner Text, wenn Sie das Format in der Auswahl über dem Nachrichtentext nachträglich auf HTML umschalten; erst eine erneute Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) holt die HTML-Fassung.
+
+Damit die Signatur in Antworten wie bei GroupWise über der zitierten Nachricht steht und nicht ganz unten, schalten Sie `Signatur über der Original-Nachricht behalten` ein (siehe [Evolution wie den GroupWise-Client einstellen](#gw-gewohnheiten)).
 
 > **Hinweis:** Signierte oder verschlüsselte Nachrichten (S/MIME, PGP) können nicht über GroupWise versendet werden, weil der POA die Nachricht für die Empfänger selbst zusammenbaut. Evolution meldet das beim Senden.
 
@@ -783,7 +795,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
 | Gesendete Objekte: Zustellstatus, Zurückziehen, Erneut senden | ja ([4.2](#mail-senden)) |
-| Signaturen | ja, mit GroupWise abgeglichen |
+| Signaturen | ja, mit GroupWise abgeglichen; Platz in Antworten wie bei GroupWise nach einer Einstellung ([Kapitel 3](#gw-gewohnheiten)) |
 | Kategorien; Folgenachricht und Jobliste | ja, als Beschriftungen bzw. Kategorien ([4.4](#mail-beschriftungen)) |
 | Junk-Mail: Listen, Sperren, Vertrauen, Einstellungen | ja ([4.5](#mail-junk)) |
 | Papierkorb: Wiederherstellen, Leeren | ja ([4.3](#mail-papierkorb)) |
