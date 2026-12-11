@@ -1,0 +1,56 @@
+{
+	"id": "org.gnome.Evolution.Extension.evolution-groupwise",
+	"runtime": "org.gnome.Evolution",
+	"branch": "stable",
+	"runtime-version": "stable",
+	"sdk": "org.gnome.Sdk//51",
+	"build-extension": true,
+	"separate-locales": false,
+	"appstream-compose": false,
+	"finish-args": [],
+	"build-options": {
+		"prefix": "/app/evolution/extensions/evolution-groupwise",
+		"prepend-path": "/app/evolution/extensions/evolution-groupwise/bin",
+		"cflags": "-O2 -g -Wno-deprecated-declarations"
+	},
+	"cleanup": [
+		"/include",
+		"/lib/pkgconfig",
+		"*.la",
+		"*.a"
+	],
+	"modules": [
+		{
+			"name": "evolution-groupwise",
+			"buildsystem": "cmake-ninja",
+			"config-opts": [
+				"-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+				"-DWITH_EVOLUTION_UI=ON"
+			],
+			"sources": [
+				{
+					"type": "archive",
+					"path": "evolution-groupwise.tar.gz"
+				}
+			]
+		},
+		{
+			"name": "metainfo",
+			"buildsystem": "simple",
+			"build-commands": [
+				"install -Dm644 -t $FLATPAK_DEST/share/metainfo org.gnome.Evolution.Extension.evolution-groupwise.metainfo.xml",
+				"install -Dm755 evolution-groupwise-open-port.sh $FLATPAK_DEST/share/evolution-groupwise/evolution-groupwise-open-port.sh"
+			],
+			"sources": [
+				{
+					"type": "file",
+					"path": "org.gnome.Evolution.Extension.evolution-groupwise.metainfo.xml"
+				},
+				{
+					"type": "file",
+					"path": "evolution-groupwise-open-port.sh"
+				}
+			]
+		}
+	]
+}

@@ -19,10 +19,12 @@
 #include "gw-camel-compat.h"
 #include <glib/gi18n-lib.h>
 
+#include "e-gw-category.h"
 #include "e-gw-connection.h"
 #include "e-gw-proxy.h"
 #include "e-gw-xml.h"
 
+#include "camel-groupwise-labels.h"
 #include "camel-groupwise-mime.h"
 #include "camel-groupwise-settings.h"
 #include "camel-groupwise-store.h"
@@ -318,6 +320,84 @@ dup_proxy_sender (CamelGroupwiseStore *store,
 	return found;
 }
 
+/* As dup_category_ids() for a mailbox whose labels Evolution does not
+ * know: only the labels that stand for the four categories every mailbox
+ * has, by their type */
+static GPtrArray *
+dup_builtin_category_ids (EGwConnection *cnc,
+			  CamelMimeMessage *message,
+			  GCancellable *cancellable)
+{
+	gchar **tags = camel_groupwise_send_options_dup_labels (message);
+	GPtrArray *categories = NULL, *ids = NULL;
+	guint ii, jj;
+
+	for (ii = 0; tags[ii]; ii++) {
+		EGwCategoryType type = camel_groupwise_labels_tag_type (tags[ii]);
+
+		if (type == E_GW_CATEGORY_NORMAL)
+			continue;
+		if (!categories) {
+			categories = e_gw_connection_get_categories_sync (cnc, cancellable, NULL);
+			if (!categories)
+				break;
+		}
+		for (jj = 0; jj < categories->len; jj++) {
+			EGwCategory *category = categories->pdata[jj];
+
+			if (category->type == type) {
+				if (!ids)
+					ids = g_ptr_array_new_with_free_func (g_free);
+				g_ptr_array_add (ids, g_strdup (category->id));
+				break;
+			}
+		}
+	}
+	g_strfreev (tags);
+	if (categories)
+		g_ptr_array_unref (categories);
+
+	if (ids)
+		g_ptr_array_add (ids, NULL);
+
+	return ids;
+}
+
+/* The category IDs for the labels the send options chose, NULL without;
+ * a label GroupWise does not know yet becomes a category. A label that
+ * fails is left out rather than the message. */
+static GPtrArray *
+dup_category_ids (CamelGroupwiseStore *store,
+		  EGwConnection *cnc,
+		  CamelMimeMessage *message,
+		  GCancellable *cancellable)
+{
+	CamelGroupwiseLabels *labels = camel_groupwise_store_get_labels (store);
+	gchar **tags = camel_groupwise_send_options_dup_labels (message);
+	GPtrArray *ids = NULL;
+	guint ii;
+
+	for (ii = 0; labels && tags[ii]; ii++) {
+		GError *local_error = NULL;
+		gchar *id = camel_groupwise_labels_dup_category_sync (labels, tags[ii], cnc, cancellable, &local_error);
+
+		if (id) {
+			if (!ids)
+				ids = g_ptr_array_new_with_free_func (g_free);
+			g_ptr_array_add (ids, id);
+		} else {
+			g_debug ("send: no category for %s: %s", tags[ii], local_error ? local_error->message : "?");
+			g_clear_error (&local_error);
+		}
+	}
+	g_strfreev (tags);
+
+	if (ids)
+		g_ptr_array_add (ids, NULL);
+
+	return ids;
+}
+
 static gboolean
 groupwise_transport_send_to_sync (CamelTransport *transport,
 				  CamelMimeMessage *message,
@@ -333,6 +413,7 @@ groupwise_transport_send_to_sync (CamelTransport *transport,
 	GError *local_error = NULL;
 	gboolean read_only;
 	gchar *item, *sender, *link = NULL;
+	GPtrArray *category_ids = NULL;
 
 	store = transport_ref_store (CAMEL_SERVICE (transport), error);
 	if (!store)
@@ -374,14 +455,22 @@ groupwise_transport_send_to_sync (CamelTransport *transport,
 		g_debug ("send: as proxy of %s", sender);
 		g_object_unref (cnc);
 		cnc = proxy_cnc;
+		/* Of the categories only the four every mailbox has */
+		category_ids = dup_builtin_category_ids (cnc, message, cancellable);
 	} else {
 		/* The message replied to is one of this mailbox only when
 		 * sending from it */
 		link = dup_reply_link (store, cnc, message, cancellable);
+		/* The categories of the send options, from the labels; the
+		 * categories are this mailbox's, so not as another sender */
+		category_ids = dup_category_ids (store, cnc, message, cancellable);
 	}
 
-	item = camel_groupwise_item_from_message (message, recipients, FALSE, link, embed_item, cnc, cancellable, error);
+	item = camel_groupwise_item_from_message_full (message, recipients, FALSE, link,
+		category_ids ? (const gchar * const *) category_ids->pdata : NULL, embed_item, cnc, cancellable, error);
 	g_free (link);
+	if (category_ids)
+		g_ptr_array_unref (category_ids);
 	if (!item) {
 		if (sender)
 			e_gw_connection_logout_sync (cnc, cancellable);

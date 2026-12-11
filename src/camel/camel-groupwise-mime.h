@@ -54,6 +54,18 @@ gchar *		camel_groupwise_item_from_message
 						 gpointer embed_data,
 						 GCancellable *cancellable,
 						 GError **error);
+gchar *		camel_groupwise_item_from_message_full
+						(CamelMimeMessage *message,
+						 CamelAddress *recipients,
+						 gboolean draft,
+						 const gchar *link_xml,
+						 const gchar * const *category_ids,
+						 CamelGroupwiseEmbedFunc embed_func,
+						 gpointer embed_data,
+						 GCancellable *cancellable,
+						 GError **error);
+gchar **	camel_groupwise_send_options_dup_labels
+						(CamelMimeMessage *message);
 
 G_END_DECLS
 

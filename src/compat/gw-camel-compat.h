@@ -12,6 +12,7 @@
 #define camel_folder_summary_get_changed camel_folder_summary_dup_changed
 #define camel_folder_get_uids camel_folder_dup_uids
 #define camel_folder_free_uids(folder, uids) g_ptr_array_unref (uids)
+#define camel_folder_get_uncached_uids camel_folder_dup_uncached_uids
 #define camel_folder_search_free(folder, uids) g_ptr_array_unref (uids)
 #define camel_folder_search_util_hash_message_id camel_search_util_hash_message_id
 #define camel_db_delete_folder camel_store_db_delete_folder

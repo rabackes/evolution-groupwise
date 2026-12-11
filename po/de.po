@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-11-28 14:07+0100\n"
+"POT-Creation-Date: 2026-12-11 17:18+0100\n"
 "PO-Revision-Date: 2026-09-27 18:27+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -203,8 +203,8 @@ msgstr "Der Ordner Mailbox ist nicht bekannt"
 
 #: src/camel/camel-groupwise-folder.c:2066
 #: src/camel/camel-groupwise-folder.c:2193
-#: src/camel/camel-groupwise-store.c:722
-#: src/camel/camel-groupwise-transport.c:343
+#: src/camel/camel-groupwise-store.c:723
+#: src/camel/camel-groupwise-transport.c:424
 msgid "The account is read-only"
 msgstr "Das Konto ist schreibgeschützt"
 
@@ -228,71 +228,125 @@ msgstr ""
 msgid "The server returned no ID for the draft"
 msgstr "Der Server hat keine ID für den Entwurf geliefert"
 
-#: src/camel/camel-groupwise-folder.c:2393
+#: src/camel/camel-groupwise-folder.c:2389
 msgid "Telephoned"
 msgstr "Hat angerufen"
 
-#: src/camel/camel-groupwise-folder.c:2394
+#: src/camel/camel-groupwise-folder.c:2390
 msgid "Please call"
 msgstr "Bitte zurückrufen"
 
-#: src/camel/camel-groupwise-folder.c:2395
+#: src/camel/camel-groupwise-folder.c:2391
 msgid "Will call again"
 msgstr "Ruft wieder an"
 
-#: src/camel/camel-groupwise-folder.c:2396
+#: src/camel/camel-groupwise-folder.c:2392
 msgid "Returned your call"
 msgstr "Hat zurückgerufen"
 
-#: src/camel/camel-groupwise-folder.c:2397
+#: src/camel/camel-groupwise-folder.c:2393
 msgid "Wants to see you"
 msgstr "Möchte Sie sprechen"
 
-#: src/camel/camel-groupwise-folder.c:2398
+#: src/camel/camel-groupwise-folder.c:2394
 msgid "Came to see you"
 msgstr "War hier"
 
-#: src/camel/camel-groupwise-folder.c:2399
+#: src/camel/camel-groupwise-folder.c:2395
 msgid "Urgent"
 msgstr "Dringend"
 
-#: src/camel/camel-groupwise-folder.c:2404
+#: src/camel/camel-groupwise-folder.c:2400
 msgid "Caller:"
 msgstr "Anrufer:"
 
-#: src/camel/camel-groupwise-folder.c:2405
+#: src/camel/camel-groupwise-folder.c:2401
 msgid "Company:"
 msgstr "Firma:"
 
-#: src/camel/camel-groupwise-folder.c:2406
+#: src/camel/camel-groupwise-folder.c:2402
 msgid "Phone:"
 msgstr "Telefon:"
 
-#: src/camel/camel-groupwise-folder.c:2426
+#: src/camel/camel-groupwise-folder.c:2410
 msgid "While you were out"
 msgstr "Während Sie weg waren"
 
-#: src/camel/camel-groupwise-folder.c:2426
+#: src/camel/camel-groupwise-folder.c:2410
 #: src/evolution/e-groupwise-phone-message.c:319
 msgid "Phone Message"
 msgstr "Telefonnachricht"
 
-#: src/camel/camel-groupwise-folder.c:2573
-#: src/camel/camel-groupwise-folder.c:2851
+#: src/camel/camel-groupwise-folder.c:2470
+#: src/evolution/e-groupwise-send-options.c:64
+msgid "Proprietary"
+msgstr "Firmeneigen"
+
+#: src/camel/camel-groupwise-folder.c:2471
+#: src/evolution/e-groupwise-send-options.c:65
+msgid "Confidential"
+msgstr "Vertraulich"
+
+#: src/camel/camel-groupwise-folder.c:2472
+#: src/evolution/e-groupwise-send-options.c:66
+msgid "Secret"
+msgstr "Geheim"
+
+#: src/camel/camel-groupwise-folder.c:2473
+#: src/evolution/e-groupwise-send-options.c:67
+msgid "Top Secret"
+msgstr "Streng geheim"
+
+#: src/camel/camel-groupwise-folder.c:2474
+#: src/evolution/e-groupwise-send-options.c:68
+msgid "For Your Eyes Only"
+msgstr "Nur für Sie persönlich"
+
+#: src/camel/camel-groupwise-folder.c:2481
+#: src/evolution/e-groupwise-rule-editor.c:99
+msgid "Private"
+msgstr "Privat"
+
+#: src/camel/camel-groupwise-folder.c:2487
+#, c-format
+msgid "Classification: %s\n"
+msgstr "Klassifizierung: %s\n"
+
+#: src/camel/camel-groupwise-folder.c:2494
+#, c-format
+msgid "Reply requested by %s\n"
+msgstr "Antwort angefordert bis %s\n"
+
+#: src/camel/camel-groupwise-folder.c:2496
+msgid "Reply requested when convenient"
+msgstr "Antwort angefordert, sobald möglich"
+
+#: src/camel/camel-groupwise-folder.c:2502
+#, c-format
+msgid "Expires on %s\n"
+msgstr "Verfällt am %s\n"
+
+#: src/camel/camel-groupwise-folder.c:2507
+#, c-format
+msgid "Delivery delayed until %s\n"
+msgstr "Zustellung verzögert bis %s\n"
+
+#: src/camel/camel-groupwise-folder.c:2668
+#: src/camel/camel-groupwise-folder.c:2949
 #, c-format
 msgid "Cannot get the message %s"
 msgstr "Die Nachricht %s kann nicht abgerufen werden"
 
-#: src/camel/camel-groupwise-folder.c:2914
+#: src/camel/camel-groupwise-folder.c:3012
 msgid "This message is not available in offline mode."
 msgstr "Diese Nachricht ist offline nicht verfügbar."
 
-#: src/camel/camel-groupwise-folder.c:2924
+#: src/camel/camel-groupwise-folder.c:3022
 #, c-format
 msgid "Cannot read the message %s"
 msgstr "Die Nachricht %s kann nicht gelesen werden"
 
-#: src/camel/camel-groupwise-folder.c:3163
+#: src/camel/camel-groupwise-folder.c:3261
 #, c-format
 msgid "Cannot create folder cache %s: %s"
 msgstr "Der Ordner-Cache %s kann nicht angelegt werden: %s"
@@ -306,7 +360,7 @@ msgstr ""
 "Server baut die Nachricht für die Empfänger selbst zusammen. Senden Sie sie "
 "ohne Signatur und Verschlüsselung."
 
-#: src/camel/camel-groupwise-mime.c:446
+#: src/camel/camel-groupwise-mime.c:611
 msgid "The message has no recipients"
 msgstr "Die Nachricht hat keine Empfänger"
 
@@ -369,63 +423,63 @@ msgstr ""
 "Für den Zugriff auf GroupWise-Postfächer über die SOAP-Schnittstelle des "
 "Post Office Agent."
 
-#: src/camel/camel-groupwise-store.c:64
+#: src/camel/camel-groupwise-store.c:65
 msgid "Password"
 msgstr "Passwort"
 
-#: src/camel/camel-groupwise-store.c:65
+#: src/camel/camel-groupwise-store.c:66
 msgid ""
 "This option will connect to the GroupWise server using a plaintext password."
 msgstr ""
 "Mit dieser Option meldet sich Evolution mit einem Klartext-Passwort am "
 "GroupWise-Server an."
 
-#: src/camel/camel-groupwise-store.c:295
+#: src/camel/camel-groupwise-store.c:296
 msgid "You must be working online to complete this operation"
 msgstr "Für diesen Vorgang müssen Sie online arbeiten"
 
-#: src/camel/camel-groupwise-store.c:338
-#: src/camel/camel-groupwise-transport.c:127
+#: src/camel/camel-groupwise-store.c:339
+#: src/camel/camel-groupwise-transport.c:129
 #, c-format
 msgid "GroupWise server %s"
 msgstr "GroupWise-Server %s"
 
-#: src/camel/camel-groupwise-store.c:340
+#: src/camel/camel-groupwise-store.c:341
 #, c-format
 msgid "GroupWise mail of %s as proxy of %s on %s"
 msgstr "GroupWise-Mail von %s (Proxy-Zugriff als %s) auf %s"
 
-#: src/camel/camel-groupwise-store.c:342
+#: src/camel/camel-groupwise-store.c:343
 #, c-format
 msgid "GroupWise mail for %s on %s"
 msgstr "GroupWise-Mail für %s auf %s"
 
-#: src/camel/camel-groupwise-store.c:416
+#: src/camel/camel-groupwise-store.c:417
 #: src/registry/module-groupwise-backend.c:790
 msgid "The GroupWise account is not connected"
 msgstr "Das GroupWise-Konto ist nicht verbunden"
 
-#: src/camel/camel-groupwise-store.c:502
+#: src/camel/camel-groupwise-store.c:503
 #, c-format
 msgid "%s has not granted you the right to read mail"
 msgstr "%s hat Ihnen kein Recht zum Lesen von Mail gegeben"
 
-#: src/camel/camel-groupwise-store.c:584 src/camel/camel-groupwise-store.c:616
-#: src/camel/camel-groupwise-store.c:737 src/camel/camel-groupwise-store.c:798
-#: src/camel/camel-groupwise-store.c:888
+#: src/camel/camel-groupwise-store.c:585 src/camel/camel-groupwise-store.c:617
+#: src/camel/camel-groupwise-store.c:738 src/camel/camel-groupwise-store.c:799
+#: src/camel/camel-groupwise-store.c:889
 #, c-format
 msgid "No such folder: %s"
 msgstr "Ordner nicht vorhanden: %s"
 
-#: src/camel/camel-groupwise-store.c:644
+#: src/camel/camel-groupwise-store.c:645
 msgid "The mailbox has no Mailbox folder"
 msgstr "Das Postfach hat keinen Mailbox-Ordner"
 
-#: src/camel/camel-groupwise-store.c:665
+#: src/camel/camel-groupwise-store.c:666
 msgid "The mailbox has no Trash folder"
 msgstr "Das Postfach hat keinen Papierkorb"
 
-#: src/camel/camel-groupwise-store.c:689
+#: src/camel/camel-groupwise-store.c:690
 msgid ""
 "The mailbox has no Junk Mail folder; switch on the junk mail handling of "
 "GroupWise"
@@ -433,12 +487,12 @@ msgstr ""
 "Das Postfach hat keinen Ordner „Junk Mail“; schalten Sie die Junk-Mail-"
 "Verwaltung von GroupWise ein"
 
-#: src/camel/camel-groupwise-store.c:743
+#: src/camel/camel-groupwise-store.c:744
 #, c-format
 msgid "%s is a system folder of GroupWise"
 msgstr "%s ist ein Systemordner von GroupWise"
 
-#: src/camel/camel-groupwise-store.c:792
+#: src/camel/camel-groupwise-store.c:793
 msgid "A folder name must not contain \"/\""
 msgstr "Ein Ordnername darf kein „/“ enthalten"
 
@@ -495,30 +549,30 @@ msgstr "Kontakte"
 msgid "Documents"
 msgstr "Dokumente"
 
-#: src/camel/camel-groupwise-transport.c:91
+#: src/camel/camel-groupwise-transport.c:93
 msgid "No session"
 msgstr "Keine Sitzung"
 
-#: src/camel/camel-groupwise-transport.c:114
+#: src/camel/camel-groupwise-transport.c:116
 msgid "The GroupWise account for sending was not found"
 msgstr "Das GroupWise-Konto zum Senden wurde nicht gefunden"
 
-#: src/camel/camel-groupwise-transport.c:128
+#: src/camel/camel-groupwise-transport.c:130
 #, c-format
 msgid "GroupWise mail delivery via %s"
 msgstr "GroupWise-Mailversand über %s"
 
-#: src/camel/camel-groupwise-transport.c:361
+#: src/camel/camel-groupwise-transport.c:442
 #, c-format
 msgid "%s has not granted you the right to write mail"
 msgstr "%s hat Ihnen kein Recht zum Schreiben von Mail gegeben"
 
-#: src/camel/camel-groupwise-transport.c:367
+#: src/camel/camel-groupwise-transport.c:448
 #, c-format
 msgid "Sending as %s failed: %s"
 msgstr "Senden als %s fehlgeschlagen: %s"
 
-#: src/camel/camel-groupwise-transport.c:407
+#: src/camel/camel-groupwise-transport.c:496
 #, c-format
 msgid "Sending through GroupWise failed: %s"
 msgstr "Senden über GroupWise fehlgeschlagen: %s"
@@ -551,14 +605,17 @@ msgstr "Proxy-Zugriff gewähren"
 #: src/evolution/e-groupwise-invitation.c:176
 #: src/evolution/e-groupwise-junk-tab.c:70
 #: src/evolution/e-groupwise-mailbox-tab.c:302
-#: src/evolution/e-groupwise-mail-ui.c:538
+#: src/evolution/e-groupwise-mail-ui.c:524
+#: src/evolution/e-groupwise-mail-ui.c:703
+#: src/evolution/e-groupwise-offline-prep.c:691
 #: src/evolution/e-groupwise-phone-message.c:320
 #: src/evolution/e-groupwise-proxy-calendar.c:205
 #: src/evolution/e-groupwise-rule-editor.c:1336
 #: src/evolution/e-groupwise-rules-tab.c:351
+#: src/evolution/e-groupwise-send-options.c:374
 #: src/evolution/e-groupwise-sent-items.c:460
 #: src/evolution/e-groupwise-sent-items.c:511
-#: src/evolution/e-groupwise-settings-window.c:376
+#: src/evolution/e-groupwise-settings-window.c:377
 #: src/evolution/e-groupwise-share-accept.c:326
 #: src/evolution/e-groupwise-share-accept.c:338
 #: src/evolution/e-groupwise-share-tab.c:815
@@ -660,13 +717,14 @@ msgstr ""
 "Besprechung, und sie bleibt in Ihren gesendeten Objekten, von wo sie sich "
 "weiterhin zurückziehen lässt."
 
-#: src/evolution/e-groupwise-events-port.c:126
-#: src/evolution/e-groupwise-events-port.c:158
+#: src/evolution/e-groupwise-events-port.c:145
+#: src/evolution/e-groupwise-events-port.c:177
 #, c-format
 msgid "TCP port %u could not be opened in the firewall"
 msgstr "TCP-Port %u konnte in der Firewall nicht geöffnet werden"
 
-#: src/evolution/e-groupwise-events-port.c:189
+#: src/evolution/e-groupwise-events-port.c:226
+#: src/evolution/e-groupwise-events-tab.c:208
 #, c-format
 msgid ""
 "This computer has no firewalld (firewall-cmd). Let TCP port %u in with the "
@@ -675,16 +733,63 @@ msgstr ""
 "Auf diesem Rechner gibt es kein firewalld (firewall-cmd). Geben Sie TCP-Port "
 "%u in der verwendeten Firewall frei."
 
-#: src/evolution/e-groupwise-events-port.c:192
+#: src/evolution/e-groupwise-events-port.c:229
 msgid "Evolution cannot open the port itself"
 msgstr "Evolution kann den Port nicht selbst öffnen"
 
-#: src/evolution/e-groupwise-events-port.c:207
+#: src/evolution/e-groupwise-events-port.c:241
+msgid "Copied"
+msgstr "Kopiert"
+
+#: src/evolution/e-groupwise-events-port.c:266
+msgid "Co_py"
+msgstr "_Kopieren"
+
+#: src/evolution/e-groupwise-events-port.c:269
+msgid "Copy the commands to the clipboard"
+msgstr "Die Befehle in die Zwischenablage kopieren"
+
+#: src/evolution/e-groupwise-events-port.c:287
+#: src/evolution/e-groupwise-events-port.c:330
 #, c-format
 msgid "The GroupWise server does not reach this computer on port %u"
 msgstr "Der GroupWise-Server erreicht diesen Rechner auf Port %u nicht"
 
-#: src/evolution/e-groupwise-events-port.c:209
+#: src/evolution/e-groupwise-events-port.c:289
+#, c-format
+msgid ""
+"The server is to tell at once when something changes in your mailbox, but "
+"its messages do not arrive: most likely the firewall of this computer does "
+"not let them in. The changes still show, after the interval set for the "
+"account.\n"
+"\n"
+"Evolution runs as a Flatpak here and cannot change the firewall itself. Open "
+"TCP port %u as the administrator, in a terminal of this computer: with the "
+"script evolution-groupwise-open-port.sh from the release page of evolution-"
+"groupwise, or with firewalld directly:"
+msgstr ""
+"Der Server soll sofort melden, wenn sich in Ihrem Postfach etwas ändert, "
+"aber seine Meldungen kommen nicht an: Wahrscheinlich lässt die Firewall "
+"dieses Rechners sie nicht herein. Die Änderungen erscheinen trotzdem, nach "
+"dem für das Konto eingestellten Abstand.\n"
+"\n"
+"Evolution läuft hier als Flatpak und kann die Firewall nicht selbst ändern. "
+"Öffnen Sie TCP-Port %u als Administrator, in einem Terminal dieses Rechners: "
+"mit dem Skript evolution-groupwise-open-port.sh von der Release-Seite von "
+"evolution-groupwise oder direkt mit firewalld:"
+
+#: src/evolution/e-groupwise-events-port.c:309
+#: src/evolution/e-groupwise-events-port.c:337
+msgid "Do Not Ask _Again"
+msgstr "Nicht _mehr fragen"
+
+#: src/evolution/e-groupwise-events-port.c:310
+#: src/evolution/e-groupwise-sent-items.c:290
+#: src/evolution/e-groupwise-share-tab.c:1638
+msgid "_Close"
+msgstr "S_chließen"
+
+#: src/evolution/e-groupwise-events-port.c:332
 #, c-format
 msgid ""
 "The server is to tell at once when something changes in your mailbox, but "
@@ -703,17 +808,209 @@ msgstr ""
 "Evolution kann TCP-Port %u in der Firewall öffnen; das System fragt dann "
 "nach dem Administrator-Passwort."
 
-#: src/evolution/e-groupwise-events-port.c:214
-msgid "Do Not Ask _Again"
-msgstr "Nicht _mehr fragen"
-
-#: src/evolution/e-groupwise-events-port.c:215
+#: src/evolution/e-groupwise-events-port.c:338
 msgid "_Not Now"
 msgstr "_Nicht jetzt"
 
-#: src/evolution/e-groupwise-events-port.c:216
+#: src/evolution/e-groupwise-events-port.c:339
 msgid "_Open the Port"
 msgstr "Port ö_ffnen"
+
+#: src/evolution/e-groupwise-events-tab.c:119
+#, c-format
+msgid "today, %s"
+msgstr "heute, %s"
+
+#: src/evolution/e-groupwise-events-tab.c:178
+msgid "Firewall"
+msgstr "Firewall"
+
+#: src/evolution/e-groupwise-events-tab.c:185
+#, c-format
+msgid ""
+"The firewall of this computer must let TCP port %u in. Evolution runs as a "
+"Flatpak here and cannot change the firewall itself: open the port as the "
+"administrator, in a terminal of this computer, with the script evolution-"
+"groupwise-open-port.sh or with firewalld directly:"
+msgstr ""
+"Die Firewall dieses Rechners muss TCP-Port %u hereinlassen. Evolution läuft "
+"hier als Flatpak und kann die Firewall nicht selbst ändern: Öffnen Sie den "
+"Port als Administrator, in einem Terminal dieses Rechners, mit dem Skript "
+"evolution-groupwise-open-port.sh oder direkt mit firewalld:"
+
+#: src/evolution/e-groupwise-events-tab.c:196
+#, c-format
+msgid "The firewall of this computer must let TCP port %u in."
+msgstr "Die Firewall dieses Rechners muss TCP-Port %u hereinlassen."
+
+#: src/evolution/e-groupwise-events-tab.c:202
+msgid "_Open the Port in the Firewall"
+msgstr "Port in der Firewall _öffnen"
+
+#: src/evolution/e-groupwise-events-tab.c:203
+msgid "The system asks for the administrator's password"
+msgstr "Das System fragt nach dem Administrator-Passwort"
+
+#: src/evolution/e-groupwise-events-tab.c:219
+#, c-format
+msgid ""
+"When the notifications do not arrive, Evolution does not ask about port %u "
+"any more."
+msgstr ""
+"Kommen die Meldungen nicht an, fragt Evolution wegen Port %u nicht mehr nach."
+
+#: src/evolution/e-groupwise-events-tab.c:226
+msgid "As_k Again"
+msgstr "_Wieder fragen"
+
+#: src/evolution/e-groupwise-events-tab.c:245
+#, c-format
+msgid "every %u second"
+msgid_plural "every %u seconds"
+msgstr[0] "alle %u Sekunde"
+msgstr[1] "alle %u Sekunden"
+
+#: src/evolution/e-groupwise-events-tab.c:249
+#: src/evolution/e-groupwise-events-tab.c:256
+msgid "off"
+msgstr "aus"
+
+#: src/evolution/e-groupwise-events-tab.c:254
+#, c-format
+msgid "on, at port %u"
+msgstr "ein, an Port %u"
+
+#: src/evolution/e-groupwise-events-tab.c:261
+msgid "not set up yet"
+msgstr "noch nicht eingerichtet"
+
+#: src/evolution/e-groupwise-events-tab.c:264
+#, c-format
+msgid "at port %u"
+msgstr "an Port %u"
+
+#: src/evolution/e-groupwise-events-tab.c:266
+#, c-format
+msgid "port %u cannot be used (another program uses it?)"
+msgstr "Port %u ist nicht verwendbar (belegt ihn ein anderes Programm?)"
+
+#: src/evolution/e-groupwise-events-tab.c:268
+msgid "not yet"
+msgstr "noch nicht"
+
+#: src/evolution/e-groupwise-events-tab.c:273
+msgid "none since Evolution started"
+msgstr "keine seit dem Start von Evolution"
+
+#: src/evolution/e-groupwise-events-tab.c:277
+msgid "none yet"
+msgstr "noch keine"
+
+#: src/evolution/e-groupwise-events-tab.c:283
+msgid "Switch on in the account options: let the server tell at once"
+msgstr "In den Kontooptionen einschalten: Der Server meldet Änderungen sofort"
+
+#: src/evolution/e-groupwise-events-tab.c:380
+msgid "There is no category to change the message with."
+msgstr "Es gibt keine Kategorie, mit der sich die Nachricht ändern ließe."
+
+#: src/evolution/e-groupwise-events-tab.c:381
+msgid "There is no message in the Mailbox to make a change with."
+msgstr "In der Mailbox liegt keine Nachricht, an der sich etwas ändern ließe."
+
+#: src/evolution/e-groupwise-events-tab.c:431
+#, c-format
+msgid ""
+"The server's notification arrived after %.1f seconds: it reaches this "
+"computer."
+msgstr ""
+"Die Meldung des Servers kam nach %.1f Sekunden an: Er erreicht diesen "
+"Rechner."
+
+#: src/evolution/e-groupwise-events-tab.c:442
+#, c-format
+msgid ""
+"No notification arrived within %u seconds. Most likely the firewall of this "
+"computer does not let the server in (see below), or the server cannot reach "
+"this computer at all, as from outside the company network. The changes still "
+"show, after the interval set for the account."
+msgstr ""
+"Innerhalb von %u Sekunden kam keine Meldung an. Wahrscheinlich lässt die "
+"Firewall dieses Rechners den Server nicht herein (siehe unten), oder der "
+"Server erreicht diesen Rechner gar nicht, etwa von außerhalb des "
+"Firmennetzes. Die Änderungen erscheinen trotzdem, nach dem für das Konto "
+"eingestellten Abstand."
+
+#: src/evolution/e-groupwise-events-tab.c:466
+#, c-format
+msgid "The check failed: %s"
+msgstr "Die Prüfung ist fehlgeschlagen: %s"
+
+#: src/evolution/e-groupwise-events-tab.c:479
+msgid "Waiting for the server's notification…"
+msgstr "Warte auf die Meldung des Servers …"
+
+#: src/evolution/e-groupwise-events-tab.c:496
+msgid "Changing a message of the Mailbox…"
+msgstr "Ändere eine Nachricht der Mailbox …"
+
+#: src/evolution/e-groupwise-events-tab.c:542
+msgid ""
+"Evolution learns about changes in the mailbox in two ways: it asks the "
+"server for them every so often, and the server can tell at once when "
+"something changes, connecting to a port of this computer. Both are account "
+"options (Edit → Preferences → Mail Accounts → Edit)."
+msgstr ""
+"Evolution erfährt auf zwei Wegen von Änderungen im Postfach: Es fragt den "
+"Server regelmäßig danach, und der Server kann sofort melden, wenn sich etwas "
+"ändert, über eine Verbindung zu einem Port dieses Rechners. Beides sind "
+"Kontooptionen (Bearbeiten → Einstellungen → E-Mail-Konten → Bearbeiten)."
+
+#: src/evolution/e-groupwise-events-tab.c:554
+msgid "Asking for changes:"
+msgstr "Abfrage der Änderungen:"
+
+#: src/evolution/e-groupwise-events-tab.c:555
+msgid "The server tells at once:"
+msgstr "Sofort-Meldung:"
+
+#: src/evolution/e-groupwise-events-tab.c:556
+msgid "The server tells to:"
+msgstr "Der Server meldet an:"
+
+#: src/evolution/e-groupwise-events-tab.c:557
+msgid "Evolution listens:"
+msgstr "Empfang:"
+
+#: src/evolution/e-groupwise-events-tab.c:558
+msgid "Last notification:"
+msgstr "Letzte Meldung:"
+
+#: src/evolution/e-groupwise-events-tab.c:559
+msgid "Last question for changes:"
+msgstr "Letzte Abfrage:"
+
+#: src/evolution/e-groupwise-events-tab.c:563
+msgid "Check"
+msgstr "Prüfung"
+
+#: src/evolution/e-groupwise-events-tab.c:569
+msgid ""
+"The check adds a category to a message of the Mailbox and takes it away "
+"again at once. The server tells such a change at once: when its notification "
+"arrives, it reaches this computer."
+msgstr ""
+"Die Prüfung setzt bei einer Nachricht der Mailbox eine Kategorie und nimmt "
+"sie sofort wieder weg. Eine solche Änderung meldet der Server sofort: Kommt "
+"seine Meldung an, erreicht er diesen Rechner."
+
+#: src/evolution/e-groupwise-events-tab.c:577
+msgid "C_heck the Notification"
+msgstr "Benachrichtigung _prüfen"
+
+#: src/evolution/e-groupwise-events-tab.c:677
+msgid "Notification"
+msgstr "Benachrichtigung"
 
 #: src/evolution/e-groupwise-invitation.c:154
 msgid "declining the invitation"
@@ -728,7 +1025,7 @@ msgid "Decline with Message"
 msgstr "Ablehnen mit Nachricht"
 
 #: src/evolution/e-groupwise-invitation.c:177
-#: src/evolution/e-groupwise-mail-ui.c:1630
+#: src/evolution/e-groupwise-mail-ui.c:1848
 msgid "_Decline"
 msgstr "A_blehnen"
 
@@ -811,6 +1108,7 @@ msgid "_Delete junk mail automatically after"
 msgstr "Junk-Mail automatisch _löschen nach"
 
 #: src/evolution/e-groupwise-junk-tab.c:314
+#: src/evolution/e-groupwise-send-options.c:267
 msgid "days"
 msgstr "Tagen"
 
@@ -991,88 +1289,115 @@ msgstr "Der Server nennt die Größe des Postfachs nicht."
 msgid "Mailbox and Password"
 msgstr "Postfach und Passwort"
 
-#: src/evolution/e-groupwise-mail-ui.c:175
+#: src/evolution/e-groupwise-mail-ui.c:178
 msgid "restoring messages"
 msgstr "Nachrichten wiederherstellen"
 
-#: src/evolution/e-groupwise-mail-ui.c:304
+#: src/evolution/e-groupwise-mail-ui.c:307
 msgid "_Phone Message"
 msgstr "_Telefonnachricht"
 
-#: src/evolution/e-groupwise-mail-ui.c:306
+#: src/evolution/e-groupwise-mail-ui.c:309
 msgid "Write a GroupWise phone message: who called, and what the caller wants"
 msgstr ""
 "Eine GroupWise-Telefonnachricht schreiben: wer angerufen hat und was der "
 "Anrufer möchte"
 
-#: src/evolution/e-groupwise-mail-ui.c:483
+#: src/evolution/e-groupwise-mail-ui.c:490
+msgid "purging the messages"
+msgstr "Tilgen der Nachrichten"
+
+#: src/evolution/e-groupwise-mail-ui.c:512
+msgid "Purging needs a connection to the server"
+msgstr "Tilgen geht nur mit Verbindung zum Server"
+
+#: src/evolution/e-groupwise-mail-ui.c:514
+msgid ""
+"Delete the messages instead: they go to the Trash with the next connection."
+msgstr ""
+"Löschen Sie die Nachrichten stattdessen: Sie kommen beim nächsten Verbinden "
+"in den Papierkorb."
+
+#: src/evolution/e-groupwise-mail-ui.c:523
+msgid ""
+"Messages that are deleted and purged cannot be restored.\n"
+"Continue?"
+msgstr ""
+"Nachrichten, die gelöscht und getilgt wurden, lassen sich nicht wiederherstellen.\n"
+"Weiter?"
+
+#: src/evolution/e-groupwise-mail-ui.c:526
+msgid "Delete and _Purge"
+msgstr "Löschen und _tilgen"
+
+#: src/evolution/e-groupwise-mail-ui.c:648
 msgid "updating the junk mail lists"
 msgstr "Junk-Mail-Listen aktualisieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:510
+#: src/evolution/e-groupwise-mail-ui.c:675
 msgid "Junk the Sender"
 msgstr "Sender als Junk einstufen"
 
-#: src/evolution/e-groupwise-mail-ui.c:510
+#: src/evolution/e-groupwise-mail-ui.c:675
 msgid ""
 "Future mail goes into the Junk Mail folder; this message goes there now."
 msgstr ""
 "Künftige Mail kommt in den Ordner Junk Mail; diese Nachricht kommt jetzt "
 "dorthin."
 
-#: src/evolution/e-groupwise-mail-ui.c:510
+#: src/evolution/e-groupwise-mail-ui.c:675
 msgid "_Junk"
 msgstr "Als _Junk einstufen"
 
-#: src/evolution/e-groupwise-mail-ui.c:511
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid "Block the Sender"
 msgstr "Sender blockieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:511
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid ""
 "Future mail is not delivered; this message goes into the Junk Mail folder."
 msgstr ""
 "Künftige Mail wird nicht zugestellt; diese Nachricht kommt in den Ordner "
 "Junk Mail."
 
-#: src/evolution/e-groupwise-mail-ui.c:511
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid "_Block"
 msgstr "_Blockieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:512
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid "Trust the Sender"
 msgstr "Sender als verbürgt einstufen"
 
-#: src/evolution/e-groupwise-mail-ui.c:512
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid ""
 "Mail from the sender is never junk; this message goes back into the Mailbox."
 msgstr ""
 "Mail vom Sender ist nie Junk; diese Nachricht kommt zurück in die Mailbox."
 
-#: src/evolution/e-groupwise-mail-ui.c:512
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid "_Trust"
 msgstr "Als _verbürgt einstufen"
 
-#: src/evolution/e-groupwise-mail-ui.c:552
+#: src/evolution/e-groupwise-mail-ui.c:717
 #, c-format
 msgid "Only the _address %s"
 msgstr "Nur die _Adresse %s"
 
-#: src/evolution/e-groupwise-mail-ui.c:554
+#: src/evolution/e-groupwise-mail-ui.c:719
 #, c-format
 msgid "Only the _addresses of the %u senders"
 msgstr "Nur die _Adressen der %u Sender"
 
-#: src/evolution/e-groupwise-mail-ui.c:558
+#: src/evolution/e-groupwise-mail-ui.c:723
 #, c-format
 msgid "The whole _domain %s (with its subdomains)"
 msgstr "Die ganze _Domain %s (mit ihren Subdomains)"
 
-#: src/evolution/e-groupwise-mail-ui.c:560
+#: src/evolution/e-groupwise-mail-ui.c:725
 msgid "Their whole _domains (with their subdomains)"
 msgstr "Ihre ganzen _Domains (mit ihren Subdomains)"
 
-#: src/evolution/e-groupwise-mail-ui.c:566
+#: src/evolution/e-groupwise-mail-ui.c:731
 msgid ""
 "This applies to Internet mail only; the lists are in the GroupWise Settings "
 "of the account."
@@ -1080,71 +1405,71 @@ msgstr ""
 "Das gilt nur für Internet-Mail; die Listen stehen in den GroupWise-"
 "Einstellungen des Kontos."
 
-#: src/evolution/e-groupwise-mail-ui.c:1512
-#: src/evolution/e-groupwise-mail-ui.c:1552
-#: src/evolution/e-groupwise-mail-ui.c:1685
+#: src/evolution/e-groupwise-mail-ui.c:1730
+#: src/evolution/e-groupwise-mail-ui.c:1770
+#: src/evolution/e-groupwise-mail-ui.c:1917
 msgid "S_haring…"
 msgstr "_Freigabe …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1514
+#: src/evolution/e-groupwise-mail-ui.c:1732
 msgid "Share the address book with other GroupWise users, or see who shares it"
 msgstr ""
 "Das Adressbuch für andere GroupWise-Benutzer freigeben oder sehen, wer es "
 "freigibt"
 
-#: src/evolution/e-groupwise-mail-ui.c:1518
-#: src/evolution/e-groupwise-mail-ui.c:1558
+#: src/evolution/e-groupwise-mail-ui.c:1736
+#: src/evolution/e-groupwise-mail-ui.c:1776
 msgid "_Rename…"
 msgstr "_Umbenennen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1520
+#: src/evolution/e-groupwise-mail-ui.c:1738
 msgid "Rename the address book, in GroupWise as well"
 msgstr "Das Adressbuch umbenennen, auch in GroupWise"
 
-#: src/evolution/e-groupwise-mail-ui.c:1546
+#: src/evolution/e-groupwise-mail-ui.c:1764
 msgid "Add Pro_xy Calendar…"
 msgstr "Pro_xy-Kalender hinzufügen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1548
+#: src/evolution/e-groupwise-mail-ui.c:1766
 msgid ""
 "Show the calendar of a user who granted you proxy rights below this account"
 msgstr ""
 "Den Kalender eines Benutzers, der Ihnen Proxy-Rechte gegeben hat, unter "
 "diesem Konto anzeigen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1554
+#: src/evolution/e-groupwise-mail-ui.c:1772
 msgid "Share the calendar with other GroupWise users, or see who shares it"
 msgstr ""
 "Den Kalender für andere GroupWise-Benutzer freigeben oder sehen, wer ihn "
 "freigibt"
 
-#: src/evolution/e-groupwise-mail-ui.c:1560
+#: src/evolution/e-groupwise-mail-ui.c:1778
 msgid "Rename the calendar, in GroupWise as well"
 msgstr "Den Kalender umbenennen, auch in GroupWise"
 
-#: src/evolution/e-groupwise-mail-ui.c:1569
+#: src/evolution/e-groupwise-mail-ui.c:1787
 msgid "Delete This _Occurrence…"
 msgstr "Diese _Wiederholung löschen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1570
+#: src/evolution/e-groupwise-mail-ui.c:1788
 msgid "Delete All Occ_urrences…"
 msgstr "_Alle Wiederholungen löschen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1612
+#: src/evolution/e-groupwise-mail-ui.c:1830
 msgid "_Restore"
 msgstr "_Wiederherstellen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1614
+#: src/evolution/e-groupwise-mail-ui.c:1832
 msgid "Put the selected messages back into the folders they were deleted from"
 msgstr ""
 "Die ausgewählten Nachrichten in die Ordner zurücklegen, aus denen sie "
 "gelöscht wurden"
 
-#: src/evolution/e-groupwise-mail-ui.c:1618
+#: src/evolution/e-groupwise-mail-ui.c:1836
 msgid "_Accept"
 msgstr "A_kzeptieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:1620
+#: src/evolution/e-groupwise-mail-ui.c:1838
 msgid ""
 "Accept the selected appointments, tasks and notes, as the organizer "
 "suggested them (busy, free …)"
@@ -1152,34 +1477,34 @@ msgstr ""
 "Die markierten Termine, Aufgaben und Notizen akzeptieren, wie der "
 "Organisator sie vorgeschlagen hat (beschäftigt, frei …)"
 
-#: src/evolution/e-groupwise-mail-ui.c:1624
+#: src/evolution/e-groupwise-mail-ui.c:1842
 msgid "Accept _Tentatively"
 msgstr "_Vorläufig akzeptieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:1626
+#: src/evolution/e-groupwise-mail-ui.c:1844
 msgid "Accept the selected appointments tentatively"
 msgstr "Die markierten Termine vorläufig akzeptieren"
 
-#: src/evolution/e-groupwise-mail-ui.c:1632
+#: src/evolution/e-groupwise-mail-ui.c:1850
 msgid "Decline the selected appointments, tasks and notes"
 msgstr "Die markierten Termine, Aufgaben und Notizen ablehnen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1636
+#: src/evolution/e-groupwise-mail-ui.c:1854
 msgid "Decline with _Message…"
 msgstr "Ablehnen mit _Nachricht …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1638
+#: src/evolution/e-groupwise-mail-ui.c:1856
 msgid ""
 "Decline the selected appointments, tasks and notes and tell the organizer why"
 msgstr ""
 "Die markierten Termine, Aufgaben und Notizen ablehnen und dem Organisator "
 "den Grund mitteilen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1679
+#: src/evolution/e-groupwise-mail-ui.c:1905
 msgid "GroupWise _Settings…"
 msgstr "GroupWise-_Einstellungen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1681
+#: src/evolution/e-groupwise-mail-ui.c:1907
 msgid ""
 "Settings the GroupWise server keeps for the account: junk mail handling and "
 "more"
@@ -1187,65 +1512,77 @@ msgstr ""
 "Einstellungen, die der GroupWise-Server für das Konto hält: Junk-Mail-"
 "Verwaltung und mehr"
 
-#: src/evolution/e-groupwise-mail-ui.c:1687
+#: src/evolution/e-groupwise-mail-ui.c:1911
+msgid "Prepare for _Offline Work…"
+msgstr "Für den _Offline-Betrieb vorbereiten …"
+
+#: src/evolution/e-groupwise-mail-ui.c:1913
+msgid ""
+"Download the recent messages and synchronize the calendars and address books "
+"of the GroupWise account, to work without the server"
+msgstr ""
+"Die neueren Nachrichten laden und Kalender und Adressbücher des GroupWise-"
+"Kontos abgleichen, um ohne Server zu arbeiten"
+
+#: src/evolution/e-groupwise-mail-ui.c:1919
 msgid "Share the folder with other GroupWise users, or see who shares it"
 msgstr ""
 "Den Ordner für andere GroupWise-Benutzer freigeben oder sehen, wer ihn "
 "freigibt"
 
-#: src/evolution/e-groupwise-mail-ui.c:1689
+#: src/evolution/e-groupwise-mail-ui.c:1921
 msgid "GroupWise _Junk Mail"
 msgstr "GroupWise-_Junkmail"
 
-#: src/evolution/e-groupwise-mail-ui.c:1692
+#: src/evolution/e-groupwise-mail-ui.c:1924
 msgid "Junk Mail _Settings…"
 msgstr "Junkmail-_Einstellungen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1694
+#: src/evolution/e-groupwise-mail-ui.c:1926
 msgid "The junk mail handling of GroupWise: settings and lists"
 msgstr "Die Junkmail-Verwaltung von GroupWise: Einstellungen und Listen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1698
+#: src/evolution/e-groupwise-mail-ui.c:1930
 msgid "_Junk the Sender…"
 msgstr "Sender als _Junk einstufen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1700
+#: src/evolution/e-groupwise-mail-ui.c:1932
 msgid "Put the sender or the sender's domain onto the junk list of GroupWise"
 msgstr "Den Sender oder seine Domain auf die Junk-Liste von GroupWise setzen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1704
+#: src/evolution/e-groupwise-mail-ui.c:1936
 msgid "_Block the Sender…"
 msgstr "Sender _blockieren …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1706
+#: src/evolution/e-groupwise-mail-ui.c:1938
 msgid "Put the sender or the sender's domain onto the block list of GroupWise"
 msgstr "Den Sender oder seine Domain auf die Blockliste von GroupWise setzen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1710
+#: src/evolution/e-groupwise-mail-ui.c:1942
 msgid "_Trust the Sender…"
 msgstr "Sender als _verbürgt einstufen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1712
+#: src/evolution/e-groupwise-mail-ui.c:1944
 msgid "Put the sender or the sender's domain onto the trust list of GroupWise"
 msgstr ""
 "Den Sender oder seine Domain auf die Vertrauensliste von GroupWise setzen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1716
+#: src/evolution/e-groupwise-mail-ui.c:1948
 msgid "Delivery _Status…"
 msgstr "_Zustellstatus …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1718
+#: src/evolution/e-groupwise-mail-ui.c:1950
 msgid ""
 "What happened to the message at each recipient: delivered, opened, deleted …"
 msgstr ""
 "Was mit der Nachricht bei jedem Empfänger geschah: zugestellt, geöffnet, "
 "gelöscht …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1722
+#: src/evolution/e-groupwise-mail-ui.c:1954
 msgid "Resen_d…"
 msgstr "_Neu senden …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1724
+#: src/evolution/e-groupwise-mail-ui.c:1956
 msgid ""
 "Open the message to change it and send it anew; sending asks whether the "
 "original is retracted"
@@ -1253,20 +1590,31 @@ msgstr ""
 "Die Nachricht öffnen, um sie zu ändern und neu zu senden; beim Senden wird "
 "gefragt, ob das Original zurückgezogen wird"
 
-#: src/evolution/e-groupwise-mail-ui.c:1728
+#: src/evolution/e-groupwise-mail-ui.c:1960
 msgid "Re_tract…"
 msgstr "_Zurückziehen …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1730
+#: src/evolution/e-groupwise-mail-ui.c:1962
 msgid "Take the selected messages back from the recipients' mailboxes"
 msgstr ""
 "Die ausgewählten Nachrichten aus den Postfächern der Empfänger zurückholen"
 
-#: src/evolution/e-groupwise-mail-ui.c:1749
+#: src/evolution/e-groupwise-mail-ui.c:1995
+msgid "Delete and _Purge…"
+msgstr "Löschen und _tilgen …"
+
+#: src/evolution/e-groupwise-mail-ui.c:1997
+msgid ""
+"Remove the selected messages from every folder at once, without the Trash"
+msgstr ""
+"Die ausgewählten Nachrichten sofort aus allen Ordnern entfernen, ohne Umweg "
+"über den Papierkorb"
+
+#: src/evolution/e-groupwise-mail-ui.c:2004
 msgid "Install Shared _Folder…"
 msgstr "Freigegebenen Ordner _installieren …"
 
-#: src/evolution/e-groupwise-mail-ui.c:1751
+#: src/evolution/e-groupwise-mail-ui.c:2006
 msgid ""
 "Accept the folder this notification offers: it is added to the folder list"
 msgstr ""
@@ -1276,6 +1624,150 @@ msgstr ""
 #: src/evolution/e-groupwise-name-selector.c:115
 msgid "Automatic"
 msgstr "Automatisch"
+
+#: src/evolution/e-groupwise-offline-prep.c:100
+#: src/evolution/e-groupwise-sent-items.c:264
+msgid "Unknown error"
+msgstr "Unbekannter Fehler"
+
+#: src/evolution/e-groupwise-offline-prep.c:210
+#, c-format
+msgid "Downloading messages of “%s”"
+msgstr "Nachrichten von „%s“ werden geladen"
+
+#: src/evolution/e-groupwise-offline-prep.c:270
+msgid "Connecting to the GroupWise server"
+msgstr "Verbindung zum GroupWise-Server"
+
+#: src/evolution/e-groupwise-offline-prep.c:276
+msgid "GroupWise server"
+msgstr "GroupWise-Server"
+
+#: src/evolution/e-groupwise-offline-prep.c:285
+#: src/evolution/e-groupwise-offline-prep.c:310
+msgid "Folder list"
+msgstr "Ordnerliste"
+
+#: src/evolution/e-groupwise-offline-prep.c:495
+#, c-format
+msgid "Synchronizing “%s”"
+msgstr "„%s“ wird abgeglichen"
+
+#: src/evolution/e-groupwise-offline-prep.c:547
+#, c-format
+msgid "%u message downloaded"
+msgid_plural "%u messages downloaded"
+msgstr[0] "%u Nachricht geladen"
+msgstr[1] "%u Nachrichten geladen"
+
+#: src/evolution/e-groupwise-offline-prep.c:552
+#, c-format
+msgid "(%u was here already) from %u folder."
+msgid_plural "(%u were here already) from %u folders."
+msgstr[0] "(%u waren schon da) aus %u Ordner."
+msgstr[1] "(%u waren schon da) aus %u Ordnern."
+
+#: src/evolution/e-groupwise-offline-prep.c:558
+#, c-format
+msgid "%u calendar, task or memo list synchronized."
+msgid_plural "%u calendars, task and memo lists synchronized."
+msgstr[0] "%u Kalender bzw. Aufgaben- oder Notizliste abgeglichen."
+msgstr[1] "%u Kalender, Aufgaben- und Notizlisten abgeglichen."
+
+#: src/evolution/e-groupwise-offline-prep.c:564
+#, c-format
+msgid "%u address book synchronized."
+msgid_plural "%u address books synchronized."
+msgstr[0] "%u Adressbuch abgeglichen."
+msgstr[1] "%u Adressbücher abgeglichen."
+
+#: src/evolution/e-groupwise-offline-prep.c:570
+msgid "Not everything could be fetched:"
+msgstr "Nicht alles konnte geholt werden:"
+
+#: src/evolution/e-groupwise-offline-prep.c:578
+msgid "The GroupWise server cannot be reached"
+msgstr "Der GroupWise-Server ist nicht erreichbar"
+
+#: src/evolution/e-groupwise-offline-prep.c:578
+msgid "Ready for the road"
+msgstr "Bereit für unterwegs"
+
+#: src/evolution/e-groupwise-offline-prep.c:580
+#: src/evolution/e-groupwise-offline-prep.c:688
+msgid "Prepare for Offline Work"
+msgstr "Für den Offline-Betrieb vorbereiten"
+
+#: src/evolution/e-groupwise-offline-prep.c:594
+msgid "Preparing for offline work"
+msgstr "Vorbereitung auf den Offline-Betrieb"
+
+#: src/evolution/e-groupwise-offline-prep.c:692
+msgid "_Prepare"
+msgstr "_Vorbereiten"
+
+#: src/evolution/e-groupwise-offline-prep.c:703
+msgid ""
+"Everything needed without a connection to the server is fetched now, in the "
+"background. When it is done, Evolution can go offline."
+msgstr ""
+"Alles, was ohne Verbindung zum Server gebraucht wird, wird jetzt im "
+"Hintergrund geholt. Danach kann Evolution offline gehen."
+
+#: src/evolution/e-groupwise-offline-prep.c:712
+msgid "Download the _messages of the last"
+msgstr "Die _Nachrichten der letzten"
+
+#: src/evolution/e-groupwise-offline-prep.c:718
+msgctxt "offline"
+msgid "days"
+msgstr "Tage laden"
+
+#: src/evolution/e-groupwise-offline-prep.c:721
+msgid "from _all mail folders"
+msgstr "aus allen _Mail-Ordnern"
+
+#: src/evolution/e-groupwise-offline-prep.c:725
+msgid "from the Mailbox and the _Cabinet only"
+msgstr "nur aus Mailbox und Akten_schrank"
+
+#: src/evolution/e-groupwise-offline-prep.c:729
+msgid "The Trash, the Junk Mail and the search result folders are left out."
+msgstr "Papierkorb, Junk-Mail und Suchergebnis-Ordner bleiben außen vor."
+
+#: src/evolution/e-groupwise-offline-prep.c:734
+msgid "Synchronize the ca_lendars, task and memo lists"
+msgstr "_Kalender, Aufgaben- und Notizlisten abgleichen"
+
+#: src/evolution/e-groupwise-offline-prep.c:735
+msgid "Synchronize the address _books"
+msgstr "A_dressbücher abgleichen"
+
+#: src/evolution/e-groupwise-offline-prep.c:737
+msgid "also the _GroupWise Address Book of the system (it can be large)"
+msgstr "auch das _GroupWise-Adressbuch des Systems (kann groß sein)"
+
+#: src/evolution/e-groupwise-offline-prep.c:740
+msgid ""
+"Proxy accounts and the calendars of other users opened by proxy are not "
+"synchronized."
+msgstr ""
+"Proxy-Konten und per Proxy geöffnete Kalender anderer Benutzer werden nicht "
+"abgeglichen."
+
+#: src/evolution/e-groupwise-offline-prep.c:742
+msgid "_Keep it up to date from now on"
+msgstr "Künftig automatisch aktuell _halten"
+
+#: src/evolution/e-groupwise-offline-prep.c:745
+msgid ""
+"Switches on the account option “Copy folder content locally for offline "
+"operation” for the messages of the same number of days: Evolution then "
+"downloads new messages by itself."
+msgstr ""
+"Schaltet die Kontooption „Ordnerinhalte für den Offline-Betrieb lokal "
+"kopieren“ für die Nachrichten derselben Zahl an Tagen ein: Evolution lädt "
+"neue Nachrichten dann selbst."
 
 #: src/evolution/e-groupwise-phone-message.c:48
 msgid "_Telephoned"
@@ -1586,10 +2078,6 @@ msgstr "Geöffnet"
 #: src/evolution/e-groupwise-rule-editor.c:99
 msgid "Has been read"
 msgstr "Gelesen"
-
-#: src/evolution/e-groupwise-rule-editor.c:99
-msgid "Private"
-msgstr "Privat"
 
 #: src/evolution/e-groupwise-rule-editor.c:103
 msgid "Third-party item downloaded"
@@ -2228,6 +2716,130 @@ msgstr ""
 msgid "Rules"
 msgstr "Regeln"
 
+#: src/evolution/e-groupwise-send-options.c:63
+msgid "Normal"
+msgstr "Normal"
+
+#: src/evolution/e-groupwise-send-options.c:372
+msgid "GroupWise Send Options"
+msgstr "GroupWise-Sendeoptionen"
+
+#: src/evolution/e-groupwise-send-options.c:375
+#: src/evolution/e-groupwise-settings-window.c:380
+msgid "_OK"
+msgstr "_OK"
+
+#: src/evolution/e-groupwise-send-options.c:386
+msgid "_Private"
+msgstr "_Privat"
+
+#: src/evolution/e-groupwise-send-options.c:389
+msgid ""
+"Users with proxy access to a recipient's mailbox do not see the message."
+msgstr ""
+"Wer Proxy-Zugriff auf das Postfach eines Empfängers hat, sieht die Nachricht "
+"nicht."
+
+#: src/evolution/e-groupwise-send-options.c:391
+msgid "C_lassification:"
+msgstr "_Klassifizierung:"
+
+#: src/evolution/e-groupwise-send-options.c:403
+msgid ""
+"Shown to the recipients above the message; it does not limit who may read it."
+msgstr ""
+"Wird den Empfängern über der Nachricht angezeigt; wer sie lesen darf, "
+"schränkt es nicht ein."
+
+#: src/evolution/e-groupwise-send-options.c:412
+msgid "Categories:"
+msgstr "Kategorien:"
+
+#: src/evolution/e-groupwise-send-options.c:481
+msgid ""
+"Sending from another mailbox, only the four categories every GroupWise "
+"mailbox has can be given."
+msgstr ""
+"Beim Senden aus einem anderen Postfach lassen sich nur die vier Kategorien "
+"vergeben, die jedes GroupWise-Postfach hat."
+
+#: src/evolution/e-groupwise-send-options.c:482
+msgid ""
+"The labels of Evolution are the categories of GroupWise. The message gets "
+"them in your Sent Items; GroupWise passes them on to recipients in the "
+"GroupWise system."
+msgstr ""
+"Die Beschriftungen von Evolution sind die Kategorien von GroupWise. Die "
+"Nachricht erhält sie in Ihren Ausgangsnachrichten; GroupWise gibt sie an "
+"Empfänger im GroupWise-System weiter."
+
+#: src/evolution/e-groupwise-send-options.c:485
+msgid "Reply requested:"
+msgstr "Antwort angefordert:"
+
+#: src/evolution/e-groupwise-send-options.c:493
+msgid "_No"
+msgstr "_Nein"
+
+#: src/evolution/e-groupwise-send-options.c:495
+msgid "_When convenient"
+msgstr "_Sobald möglich"
+
+#: src/evolution/e-groupwise-send-options.c:502
+msgid "Wi_thin"
+msgstr "_Innerhalb von"
+
+#: src/evolution/e-groupwise-send-options.c:514
+msgid "_Expires after"
+msgstr "_Verfällt nach"
+
+#: src/evolution/e-groupwise-send-options.c:520
+msgid "GroupWise removes the message from the recipients' mailboxes then."
+msgstr ""
+"GroupWise entfernt die Nachricht dann aus den Postfächern der Empfänger."
+
+#: src/evolution/e-groupwise-send-options.c:524
+msgid "_Delay delivery until"
+msgstr "Zustellung verzö_gern bis"
+
+#: src/evolution/e-groupwise-send-options.c:534
+msgid ""
+"The message waits in Sent Items until then; the recipients get it at that "
+"time."
+msgstr ""
+"Die Nachricht wartet bis dahin in den Ausgangsnachrichten; die Empfänger "
+"erhalten sie zu diesem Zeitpunkt."
+
+#: src/evolution/e-groupwise-send-options.c:536
+msgid "Co_nceal the subject"
+msgstr "Betreff ver_bergen"
+
+#: src/evolution/e-groupwise-send-options.c:540
+msgid "The recipients see the subject only when they open the message."
+msgstr "Die Empfänger sehen den Betreff erst, wenn sie die Nachricht öffnen."
+
+#: src/evolution/e-groupwise-send-options.c:542
+msgid "Notify me by mail when a recipient _deletes the message"
+msgstr "Per Mail benachrichtigen, wenn ein Empfänger die Nachricht _löscht"
+
+#: src/evolution/e-groupwise-send-options.c:546
+msgid ""
+"For a notification when it is opened, use Options > Request Read Receipt."
+msgstr ""
+"Für eine Benachrichtigung beim Öffnen: Optionen > Lesebestätigung anfordern."
+
+#: src/evolution/e-groupwise-send-options.c:650
+msgid "GroupWise Send _Options…"
+msgstr "GroupWise-_Sendeoptionen …"
+
+#: src/evolution/e-groupwise-send-options.c:652
+msgid ""
+"Private, classification, reply requested, expiration, delayed delivery and "
+"more"
+msgstr ""
+"Privat, Klassifizierung, Antwort angefordert, Verfallsdatum, verzögerte "
+"Zustellung und mehr"
+
 #: src/evolution/e-groupwise-sent-items.c:52
 msgid "Undeliverable"
 msgstr "Nicht zustellbar"
@@ -2306,18 +2918,9 @@ msgstr "Noch kein Status"
 msgid "The delivery status could not be read: %s"
 msgstr "Der Zustellstatus kann nicht gelesen werden: %s"
 
-#: src/evolution/e-groupwise-sent-items.c:264
-msgid "Unknown error"
-msgstr "Unbekannter Fehler"
-
 #: src/evolution/e-groupwise-sent-items.c:289
 msgid "Delivery Status"
 msgstr "Zustellstatus"
-
-#: src/evolution/e-groupwise-sent-items.c:290
-#: src/evolution/e-groupwise-share-tab.c:1638
-msgid "_Close"
-msgstr "S_chließen"
 
 #: src/evolution/e-groupwise-sent-items.c:299
 #: src/evolution/e-groupwise-sent-items.c:451
@@ -2391,30 +2994,26 @@ msgstr "_Nicht zurückziehen"
 msgid "opening the message to resend it"
 msgstr "Öffnen der Nachricht zum Neusenden"
 
-#: src/evolution/e-groupwise-settings-window.c:161
+#: src/evolution/e-groupwise-settings-window.c:162
 #, c-format
 msgid "The settings cannot be read from the server: %s"
 msgstr "Die Einstellungen können nicht vom Server gelesen werden: %s"
 
-#: src/evolution/e-groupwise-settings-window.c:249
+#: src/evolution/e-groupwise-settings-window.c:250
 #, c-format
 msgid "The settings cannot be saved: %s"
 msgstr "Die Einstellungen können nicht gespeichert werden: %s"
 
-#: src/evolution/e-groupwise-settings-window.c:285
+#: src/evolution/e-groupwise-settings-window.c:286
 msgid "Saving the settings on the server…"
 msgstr "Die Einstellungen werden auf dem Server gespeichert …"
 
-#: src/evolution/e-groupwise-settings-window.c:341
+#: src/evolution/e-groupwise-settings-window.c:342
 #, c-format
 msgid "GroupWise Settings – %s"
 msgstr "GroupWise-Einstellungen – %s"
 
-#: src/evolution/e-groupwise-settings-window.c:379
-msgid "_OK"
-msgstr "_OK"
-
-#: src/evolution/e-groupwise-settings-window.c:387
+#: src/evolution/e-groupwise-settings-window.c:388
 msgid "Reading the settings from the server…"
 msgstr "Die Einstellungen werden vom Server gelesen …"
 
@@ -2919,7 +3518,7 @@ msgstr ""
 "Evolution speichern"
 
 #: src/evolution/e-groupwise-ui-utils.c:110
-#: src/registry/module-groupwise-backend.c:1049
+#: src/registry/module-groupwise-backend.c:1077
 msgid "The account has no GroupWise settings"
 msgstr "Das Konto hat keine GroupWise-Einstellungen"
 
@@ -3015,23 +3614,23 @@ msgstr "Externe Benutzer"
 msgid "Out of Office"
 msgstr "Abwesenheit"
 
-#: src/evolution/module-groupwise-configuration.c:120
+#: src/evolution/module-groupwise-configuration.c:121
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: src/evolution/module-groupwise-configuration.c:137
+#: src/evolution/module-groupwise-configuration.c:138
 msgid "_Server (POA):"
 msgstr "_Server (POA):"
 
-#: src/evolution/module-groupwise-configuration.c:143
+#: src/evolution/module-groupwise-configuration.c:144
 msgid "SOAP _port:"
 msgstr "SOAP-_Port:"
 
-#: src/evolution/module-groupwise-configuration.c:149
+#: src/evolution/module-groupwise-configuration.c:150
 msgid "User_name:"
 msgstr "_Benutzername:"
 
-#: src/evolution/module-groupwise-configuration.c:153
+#: src/evolution/module-groupwise-configuration.c:154
 msgid ""
 "The connection is encrypted (TLS) when the post office offers it. A "
 "certificate of an internal certificate authority is trusted once it is "
@@ -3043,95 +3642,109 @@ msgstr ""
 "bestätigt ist, oder dauerhaft, wenn die Zertifizierungsstelle in ~/.config/"
 "evolution-groupwise/ca/ liegt."
 
-#: src/evolution/module-groupwise-configuration.c:223
+#: src/evolution/module-groupwise-configuration.c:224
 msgid "Server cannot be empty"
 msgstr "Der Server darf nicht leer sein"
 
-#: src/evolution/module-groupwise-configuration.c:225
+#: src/evolution/module-groupwise-configuration.c:226
 msgid "User name cannot be empty"
 msgstr "Der Benutzername darf nicht leer sein"
 
-#: src/libegroupwise/e-gw-connection.c:249
+#: src/libegroupwise/e-gw-connection.c:253
 msgid "Empty document"
 msgstr "Leeres Dokument"
 
-#: src/libegroupwise/e-gw-connection.c:258
+#: src/libegroupwise/e-gw-connection.c:262
 msgid "XML decoding error: no SOAP body"
 msgstr "XML-Fehler: kein SOAP-Body"
 
-#: src/libegroupwise/e-gw-connection.c:267
+#: src/libegroupwise/e-gw-connection.c:271
 msgid "SOAP fault"
 msgstr "SOAP-Fehler"
 
-#: src/libegroupwise/e-gw-connection.c:275
+#: src/libegroupwise/e-gw-connection.c:279
 msgid "XML decoding error: no status"
 msgstr "XML-Fehler: kein Status"
 
-#: src/libegroupwise/e-gw-connection.c:293
+#: src/libegroupwise/e-gw-connection.c:297
 msgid "The password is not correct"
 msgstr "Das Passwort ist nicht korrekt"
 
-#: src/libegroupwise/e-gw-connection.c:295
+#: src/libegroupwise/e-gw-connection.c:299
 msgid "The user was not found on the post office"
 msgstr "Der Benutzer wurde im Post Office nicht gefunden"
 
-#: src/libegroupwise/e-gw-connection.c:297
+#: src/libegroupwise/e-gw-connection.c:301
 msgid "The session with the server is no longer valid"
 msgstr "Die Sitzung mit dem Server ist nicht mehr gültig"
 
-#: src/libegroupwise/e-gw-connection.c:299
+#: src/libegroupwise/e-gw-connection.c:303
 msgid "**No Error Description given**"
 msgstr "**Keine Fehlerbeschreibung vorhanden**"
 
-#: src/libegroupwise/e-gw-connection.c:339
-#: src/libegroupwise/e-gw-connection.c:958
+#: src/libegroupwise/e-gw-connection.c:334
+#, c-format
+msgid "The server %s cannot be reached: %s"
+msgstr "Der Server %s ist nicht erreichbar: %s"
+
+#: src/libegroupwise/e-gw-connection.c:374
+#: src/libegroupwise/e-gw-connection.c:1023
 #, c-format
 msgid "Invalid server address %s"
 msgstr "Ungültige Serveradresse %s"
 
-#: src/libegroupwise/e-gw-connection.c:367
+#: src/libegroupwise/e-gw-connection.c:402
 #, c-format
 msgid "Error connecting to %s: %s"
 msgstr "Fehler beim Verbinden mit %s: %s"
 
-#: src/libegroupwise/e-gw-connection.c:379
-#: src/libegroupwise/e-gw-connection.c:988
+#: src/libegroupwise/e-gw-connection.c:417
+#, c-format
+msgid ""
+"The server %s wants to switch to an unencrypted connection, which is not "
+"done for the password's sake"
+msgstr ""
+"Der Server %s will auf eine unverschlüsselte Verbindung umschalten; zum "
+"Schutz des Passworts geschieht das nicht"
+
+#: src/libegroupwise/e-gw-connection.c:421
+#: src/libegroupwise/e-gw-connection.c:1053
 #, c-format
 msgid "HTTP %u %s"
 msgstr "HTTP %u %s"
 
-#: src/libegroupwise/e-gw-connection.c:524
+#: src/libegroupwise/e-gw-connection.c:589
 msgid "The server returned no session"
 msgstr "Der Server hat keine Sitzung geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:798
+#: src/libegroupwise/e-gw-connection.c:863
 msgid "A password is required"
 msgstr "Ein Passwort ist erforderlich"
 
-#: src/libegroupwise/e-gw-connection.c:909
-#: src/libegroupwise/e-gw-connection.c:1020
+#: src/libegroupwise/e-gw-connection.c:974
+#: src/libegroupwise/e-gw-connection.c:1085
 msgid "Not logged in"
 msgstr "Nicht angemeldet"
 
-#: src/libegroupwise/e-gw-connection.c:985
+#: src/libegroupwise/e-gw-connection.c:1050
 #, c-format
 msgid "Cannot download %s"
 msgstr "%s kann nicht heruntergeladen werden"
 
-#: src/libegroupwise/e-gw-connection.c:1257
+#: src/libegroupwise/e-gw-connection.c:1322
 msgid "The server returned no time"
 msgstr "Der Server hat keine Uhrzeit geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1405
+#: src/libegroupwise/e-gw-connection.c:1470
 msgid "The server returned no folder ID"
 msgstr "Der Server hat keine Ordner-ID geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1487
-#: src/libegroupwise/e-gw-connection.c:1533
+#: src/libegroupwise/e-gw-connection.c:1552
+#: src/libegroupwise/e-gw-connection.c:1598
 msgid "The server returned no ID"
 msgstr "Der Server hat keine ID geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1669
+#: src/libegroupwise/e-gw-connection.c:1734
 msgid "The server started no free/busy search"
 msgstr "Der Server hat keine Frei/Belegt-Suche gestartet"
 
@@ -3164,64 +3777,3 @@ msgid "This calendar or address book cannot be deleted in GroupWise"
 msgstr ""
 "Dieser Kalender bzw. dieses Adressbuch kann in GroupWise nicht gelöscht "
 "werden"
-
-#~ msgid ""
-#~ "The following appointments of the series are checked as well: they matter "
-#~ "when you save the change for this and future instances or for all."
-#~ msgstr ""
-#~ "Geprüft sind auch die folgenden Termine der Serie: Sie zählen, wenn Sie "
-#~ "die Änderung für diese und zukünftige Instanzen oder für alle speichern."
-
-#~ msgid ""
-#~ "A series of GroupWise cannot be moved or copied into another calendar."
-#~ msgstr ""
-#~ "Eine GroupWise-Serie kann nicht in einen anderen Kalender verschoben oder "
-#~ "kopiert werden."
-
-#~ msgid ""
-#~ "The appointments of a series cannot be changed here yet. Change them in "
-#~ "the GroupWise client."
-#~ msgstr ""
-#~ "Die Termine einer Serie können hier noch nicht geändert werden. Ändern "
-#~ "Sie sie im GroupWise-Client."
-
-#~ msgid ""
-#~ "A series cannot be deleted here yet. Delete it in the GroupWise client."
-#~ msgstr ""
-#~ "Eine Serie kann hier noch nicht gelöscht werden. Löschen Sie sie im "
-#~ "GroupWise-Client."
-
-#~ msgid "Unread in the Mailbox:"
-#~ msgstr "Ungelesen in der Mailbox:"
-
-#, fuzzy
-#~ msgid "Calendars and address books:"
-#~ msgstr "Freigeben des Adressbuchs"
-
-#~ msgid "Shared address books cannot be installed here yet"
-#~ msgstr "Freigegebene Adressbücher können hier noch nicht installiert werden"
-
-#~ msgid "The server did not name the new folder"
-#~ msgstr "Der Server hat den neuen Ordner nicht genannt"
-
-#, c-format
-#~ msgid "%s (proxy)"
-#~ msgstr "%s (Proxy)"
-
-#~ msgid "Start date"
-#~ msgstr "Beginn"
-
-#~ msgid "Due / end date"
-#~ msgstr "Fällig / Ende"
-
-#~ msgid "Size (bytes)"
-#~ msgstr "Größe (Bytes)"
-
-#~ msgid "Empty item"
-#~ msgstr "Objekt leeren"
-
-#~ msgid "Archive"
-#~ msgstr "Archivieren"
-
-#~ msgid "Junk Mail Handling of GroupWise"
-#~ msgstr "Junk-Mail-Verwaltung von GroupWise"

@@ -620,6 +620,81 @@ test_mime_read_receipt (void)
 }
 
 static void
+test_mime_send_options (void)
+{
+	xmlDoc *doc;
+	xmlNode *item;
+	const gchar *raw =
+		"From: User One <one@example.com>\r\n"
+		"To: User Two <two@example.com>\r\n"
+		"Subject: Optionen\r\n"
+		"X-Priority: 1\r\n"
+		"Disposition-Notification-To: User One <one@example.com>\r\n"
+		"X-GroupWise-Send-Options: private=1; security=Confidential; reply=3; expire-days=7;"
+		" delay=2030-01-02T08:00:00Z; conceal=1; notify-deleted=1\r\n"
+		"Content-Type: text/plain; charset=UTF-8\r\n"
+		"\r\n"
+		"Text\r\n";
+	const gchar *convenient =
+		"To: User Two <two@example.com>\r\n"
+		"Subject: Optionen\r\n"
+		"X-GroupWise-Send-Options: reply=convenient; security=Bogus\r\n"
+		"Content-Type: text/plain; charset=UTF-8\r\n"
+		"\r\n"
+		"Text\r\n";
+
+	item = item_of (raw, NULL, FALSE, &doc);
+	assert_text (item, "class", "Private");
+	assert_text (item, "security", "Confidential");
+	assert_text (item, "options/priority", "High");
+	assert_text (item, "options/delayDeliveryUntil", "2030-01-02T08:00:00Z");
+	assert_text (item, "options/concealSubject", "1");
+	g_assert_nonnull (e_gw_xml_find (item, "options/expires"));
+	g_assert_nonnull (e_gw_xml_find (item, "distribution/sendoptions/requestReply/byDate"));
+	assert_text (item, "distribution/sendoptions/notification/opened/mail", "1");
+	assert_text (item, "distribution/sendoptions/notification/deleted/mail", "1");
+	xmlFreeDoc (doc);
+
+	/* A draft keeps none of them */
+	item = item_of (raw, NULL, TRUE, &doc);
+	g_assert_null (e_gw_xml_find (item, "class"));
+	g_assert_null (e_gw_xml_find (item, "options/delayDeliveryUntil"));
+	g_assert_null (e_gw_xml_find (item, "distribution/sendoptions"));
+	xmlFreeDoc (doc);
+
+	/* The labels of the send options, for the transport to map */
+	{
+		CamelMimeMessage *message = parse_message (
+			"To: User Two <two@example.com>\r\n"
+			"X-GroupWise-Send-Options: conceal=1; labels=$Labelimportant,$Label%3Bx%2Cy\r\n"
+			"Content-Type: text/plain\r\n\r\nText\r\n");
+		const gchar *ids[] = { "3.dom.po.100.0.1.0.1@61", NULL };
+		gchar **tags = camel_groupwise_send_options_dup_labels (message);
+		GError *error = NULL;
+		gchar *xml;
+
+		g_assert_cmpuint (g_strv_length (tags), ==, 2);
+		g_assert_cmpstr (tags[0], ==, "$Labelimportant");
+		g_assert_cmpstr (tags[1], ==, "$Label;x,y");
+		g_strfreev (tags);
+
+		xml = camel_groupwise_item_from_message_full (message, NULL, FALSE, NULL, ids, NULL, NULL, NULL, &error);
+		g_assert_no_error (error);
+		g_assert_nonnull (strstr (xml, "<categories><category>3.dom.po.100.0.1.0.1@61</category></categories>"));
+		g_free (xml);
+		g_object_unref (message);
+	}
+
+	/* An unknown classification is left out */
+	item = item_of (convenient, NULL, FALSE, &doc);
+	assert_text (item, "distribution/sendoptions/requestReply/whenConvenient", "1");
+	g_assert_null (e_gw_xml_find (item, "security"));
+	g_assert_null (e_gw_xml_find (item, "options"));
+	g_assert_null (e_gw_xml_find (item, "distribution/sendoptions/notification"));
+	xmlFreeDoc (doc);
+}
+
+static void
 test_mime_envelope (void)
 {
 	CamelInternetAddress *envelope = camel_internet_address_new ();
@@ -779,6 +854,7 @@ main (int argc,
 	g_test_add_func ("/mime/html", test_mime_html);
 	g_test_add_func ("/mime/html-only", test_mime_html_only);
 	g_test_add_func ("/mime/read-receipt", test_mime_read_receipt);
+	g_test_add_func ("/mime/send-options", test_mime_send_options);
 	g_test_add_func ("/mime/envelope", test_mime_envelope);
 	g_test_add_func ("/mime/draft", test_mime_draft);
 	g_test_add_func ("/mime/signed", test_mime_signed);

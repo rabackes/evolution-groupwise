@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="addon">
+  <id>org.gnome.Evolution.Extension.evolution-groupwise</id>
+  <extends>org.gnome.Evolution</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-2.1-or-later</project_license>
+  <name>GroupWise</name>
+  <summary>GroupWise mailboxes in Evolution: mail, calendar, tasks and address books</summary>
+  <summary xml:lang="de">GroupWise-Postfächer in Evolution: E-Mail, Kalender, Aufgaben und Adressbücher</summary>
+  <url type="homepage">https://github.com/rabackes/evolution-groupwise</url>
+  <url type="bugtracker">https://github.com/rabackes/evolution-groupwise/issues</url>
+  <developer id="de.bond">
+    <name>bond Software Entwicklung GmbH</name>
+  </developer>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

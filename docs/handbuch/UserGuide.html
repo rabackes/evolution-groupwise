@@ -85,7 +85,10 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 	<h2>Contents</h2>
 	<ol>
 		<li><a href="#ueberblick">1&nbsp;&nbsp;Overview</a></li>
-		<li><a href="#installation">2&nbsp;&nbsp;Installation</a></li>
+		<li><a href="#installation">2&nbsp;&nbsp;Installation</a>
+			<ol>
+				<li><a href="#flatpak">Installing as a Flatpak</a></li>
+			</ol></li>
 		<li><a href="#konto">3&nbsp;&nbsp;Setting Up an Account</a>
 			<ol>
 				<li><a href="#zertifikat">Certificate of the POA</a></li>
@@ -93,6 +96,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#abwesenheit">Out of Office</a></li>
 				<li><a href="#regeln">Rules</a></li>
 				<li><a href="#proxy-zugriff">Proxy Access to Your Mailbox</a></li>
+				<li><a href="#benachrichtigung">Notification</a></li>
 				<li><a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;Mail</a>
@@ -185,6 +189,9 @@ manual cites throughout chapter 10.</p>
 		please call, urgent …). Evolution shows a received one as a message; the fields appear as their own
 		paragraph above the message text. You write one with
 		<span class="menu">File → New → Phone Message</span> (<a href="#mail-telefon">4.2</a>).</td></tr>
+	<tr><td>GroupWise Send Options (button in the message window, Options menu)</td><td>Send Options</td>
+		<td>Private, classification, reply requested, expiration date, delayed delivery and more for one
+		message (<a href="#mail-sendeoptionen">4.2</a>)</td></tr>
 	<tr><td>Tasks (the view)</td><td>Tasklist</td>
 		<td>The list of open tasks; the GroupWise Tasklist additionally contains messages you have flagged
 		for follow-up</td></tr>
@@ -225,6 +232,40 @@ languages may follow). Afterwards, restart Evolution and the background services
 out and back in, or with:</p>
 <pre>evolution --force-shutdown</pre>
 
+<h2 id="flatpak">Installing as a Flatpak</h2>
+<p>The Flatpak version runs on every distribution. It is an extension for the Evolution from
+<a href="https://flathub.org/apps/org.gnome.Evolution">Flathub</a>: Evolution itself comes from Flathub and is
+updated there; the extension is the file <code>evolution-groupwise-0.11.4.flatpak</code> on the release
+page. Install both for your user, first Evolution, then the extension:</p>
+<pre>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.gnome.Evolution
+flatpak install --user ./evolution-groupwise-0.11.4.flatpak</pre>
+<p>Then start Evolution from the application menu or with <code>flatpak run org.gnome.Evolution</code>.
+The extension is removed with
+<code>flatpak uninstall --user org.gnome.Evolution.Extension.evolution-groupwise</code>.</p>
+<p>Compared to installing from a package, there are three differences:</p>
+<ul>
+	<li><b>Separate data.</b> Evolution in the Flatpak keeps its accounts and data to itself, under
+		<span class="path">~/.var/app/org.gnome.Evolution</span>; set up your accounts there again. An
+		Evolution from the distribution can stay installed next to it. Do not use the same GroupWise account
+		in both at the same time with the account option “Ask the server every … seconds for changes in the
+		mailbox”, though: both count as the same computer and would take the changes away from each other
+		(see “Several computers on the same mailbox” in chapter 3).</li>
+	<li><b>Firewall.</b> From inside the Flatpak, Evolution cannot change the computer’s firewall. If the
+		server’s immediate reports do not arrive (account option “The server reports changes at once”),
+		Evolution names the commands for it instead of opening the port itself; <span class="menu">Copy</span>
+		puts them on the clipboard. The easiest way to open it
+		is the script <code>evolution-groupwise-open-port.sh</code>, also on the release page, run in a
+		terminal of the computer (not in the Flatpak); it knows firewalld (openSUSE, Fedora) and ufw
+		(Ubuntu, Debian) and asks for your password through <code>sudo</code>:
+<pre>sh evolution-groupwise-open-port.sh            # port 5221
+sh evolution-groupwise-open-port.sh 5300       # another port
+sh evolution-groupwise-open-port.sh --close    # close the port again</pre></li>
+	<li><b>Matching Evolution version.</b> The extension is built for the Evolution version Flathub offers
+		at the time of the release (currently 3.62). When Flathub moves to a new major version, install the
+		extension again from the next release of evolution-groupwise.</li>
+</ul>
+
 <h2>Building from Source</h2>
 <p>For developers and for testing, the module can be built with CMake and installed into the home
 directory without administrator rights. The commands for that are in the file <span class="path">README.md</span>
@@ -249,6 +290,10 @@ appears in the mail view, and its address books, calendars, task lists and memo 
 account’s heading in their respective views.</p>
 
 <h2 id="zertifikat">Certificate of the POA</h2>
+<p>Whether the POA requires an encrypted connection (SSL/TLS), Evolution finds out by itself before it
+sends the password; the password never crosses the network unencrypted when the POA requires SSL. The
+account then keeps SSL for good. If the POA cannot be reached (on the road without VPN), Evolution reports
+it after about ten seconds and keeps working offline (<a href="#mail-offline">4.7</a>).</p>
 <p>GroupWise usually issues the certificates of its agents with its own, internal certificate authority
 (CA), which Linux does not trust at first. Evolution therefore asks, the first time it connects, just like
 the GroupWise client, whether it should trust the POA’s certificate. Check the details shown and choose
@@ -298,11 +343,13 @@ openssl x509 -in groupwise-ca.pem -noout -subject -fingerprint -sha256</pre>
 		computer’s firewall lets the port through. If Evolution finds that the reports are not arriving, it
 		asks whether it should open the port in the firewall (<span class="menu">Open the Port</span>,
 		<span class="menu">Not Now</span>, <span class="menu">Do Not Ask Again</span>); the system asks for
-		the administrator password for that. Without incoming reports, the interval of the request above
+		the administrator password for that. In the Flatpak, Evolution cannot change the firewall and names
+		the commands for it instead (see <a href="#flatpak">Installing as a Flatpak</a>). Without incoming reports, the interval of the request above
 		simply applies. After turning on or changing either option, it takes a few minutes before the
 		server also reports messages from outside and actions in the GroupWise client at once. Only
 		selectable together with the request; off unless you turn it on. Your proxy accounts take over this
-		setting as well.</td></tr>
+		setting as well. Whether the reports arrive is shown and checked on the
+		<a href="#benachrichtigung">Notification</a> tab of the GroupWise Settings.</td></tr>
 	<tr><td>Apply filters and junk checking to new messages in the mailbox</td><td>Evolution’s own filter
 		rules and junk detection run over newly arrived messages. For this, Evolution downloads every new
 		message in full; the option is therefore off unless you need it.</td></tr>
@@ -336,7 +383,7 @@ choose <span class="menu">GroupWise Settings…</span>. The window reads the set
 it opens and writes your changes back with <span class="menu">OK</span>; they then apply to every program,
 including the GroupWise client and GroupWise Web. It has the tabs <b>Out of Office</b>, <b>Rules</b> (see
 below), <b>Junk Mail</b> (see section 4.5), <b>Signatures</b> (see section 4.2), <b>Proxy Accounts</b> (see
-section 4.8), <b>Proxy Access</b> and <b>Mailbox and Password</b> (both see below). In the GroupWise client
+section 4.8), <b>Proxy Access</b>, <b>Mailbox and Password</b> and <b>Notification</b> (all three see below). In the GroupWise client
 you find the same settings under the <i>Tools</i> menu.</p>
 <p>For a proxy account (section 4.8), <span class="menu">GroupWise Settings…</span> shows the Out of Office
 and junk mail settings of the other mailbox. This requires that the other user has given you the proxy
@@ -464,6 +511,32 @@ button only appears for your own account.</p>
 against a directory service (LDAP), change the password there; GroupWise then refuses the change here, and
 the dialog shows the server’s message.</div>
 
+<h2 id="benachrichtigung">Notification</h2>
+<p>The <b>Notification</b> tab shows how Evolution learns about changes in the mailbox, and checks whether
+the server’s immediate reports arrive. Both ways are switched on in the account options (see above); the
+tab itself changes no setting of the server.</p>
+<table>
+	<tr><th style="width:34%">Item</th><th>Meaning</th></tr>
+	<tr><td>Asking for changes</td><td>the interval set for asking, or “off”</td></tr>
+	<tr><td>The server tells at once</td><td>the port the server is to report to, or “off”</td></tr>
+	<tr><td>The server tells to</td><td>the address of this computer and the port the server knows; “not set
+		up yet” until the first request after the start</td></tr>
+	<tr><td>Evolution listens</td><td>whether Evolution waits at the port; if another program uses it, it
+		says so here</td></tr>
+	<tr><td>Last notification</td><td>when an immediate report of the server last arrived</td></tr>
+	<tr><td>Last question for changes</td><td>when Evolution last asked for changes</td></tr>
+</table>
+<p>The items are kept current while the tab is open. <span class="menu">Check the Notification</span> adds a
+category to a message of the Mailbox and takes it away again at once; afterwards the message is as before.
+The server reports such a change at once. If its report arrives within 15 seconds, the tab says after how
+many seconds; otherwise the firewall of this computer most likely does not let the server in, or the server
+cannot reach the computer at all, as from outside the company network.</p>
+<p>Below, the tab helps with the firewall: <span class="menu">Open the Port in the Firewall</span> opens
+the port (the system asks for the administrator password). In the Flatpak, the commands are shown there
+instead, with <span class="menu">Copy</span> for the clipboard (see <a href="#flatpak">Installing as a
+Flatpak</a>). If you chose <span class="menu">Do Not Ask Again</span> when asked about the firewall,
+<span class="menu">Ask Again</span> undoes that.</p>
+
 <h2 id="gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</h2>
 <p>Some of Evolution’s defaults differ from what you are used to in the GroupWise client. They apply to all
 accounts in Evolution, not only to GroupWise; that is why the plugin does not change them itself. Change
@@ -559,6 +632,50 @@ and in the <span class="menu">Message</span> menu:</p>
 		shows the recipients as “Retracted”. Recipients outside GroupWise have already received the
 		message. For a read-only account, the entry is missing.</li>
 </ul>
+<h3 id="mail-sendeoptionen">GroupWise Send Options</h3>
+<p>You set the send options of the GroupWise client for mail in the message window with the
+<b>GroupWise Send Options</b> button in the header bar, left of the menu button, or with
+<span class="menu">Options → GroupWise Send Options…</span>. The button and the entry appear only while a
+GroupWise account is in the “From” field. The choice applies to this one message:</p>
+<table>
+	<tr><th style="width:34%">Option</th><th>Effect</th></tr>
+	<tr><td>Private</td><td>Users with proxy access to a recipient's mailbox do not see the message.</td></tr>
+	<tr><td>Classification</td><td>Normal, Proprietary, Confidential, Secret, Top Secret or For Your Eyes
+		Only. The GroupWise client shows it to the recipients; it does not limit who may read the
+		message.</td></tr>
+	<tr><td>Categories</td><td>Evolution's labels, each with its colour; they are the categories of
+		GroupWise (<a href="#mail-beschriftungen">4.4</a>). The message carries them in your Sent Items,
+		and GroupWise passes them on to recipients in the GroupWise system. When you send from another
+		mailbox (a proxy account or another mailbox in the “From” field, <a href="#mail-proxy">4.8</a>), only
+		the four categories every mailbox has can be chosen: Important, Personal, To Do and Later.</td></tr>
+	<tr><td>Reply requested</td><td>“When convenient” or “Within <i>n</i> days”; the recipients see in the
+		GroupWise client that, and by when, you expect a reply.</td></tr>
+	<tr><td>Expires after <i>n</i> days</td><td>GroupWise then removes the message from the recipients'
+		mailboxes.</td></tr>
+	<tr><td>Delay delivery until</td><td>The message is in your Sent Items at once, but the recipients get it
+		only at the time given. Evolution may be closed by then; GroupWise delivers it itself.</td></tr>
+	<tr><td>Conceal the subject</td><td>The GroupWise client shows the recipients the subject only in the
+		opened message; in the list it stays hidden. Evolution shows a concealed subject as usual.</td></tr>
+	<tr><td>Notify me by mail when a recipient deletes the message</td><td>GroupWise then puts a message
+		“<i>Name</i> deleted <i>Subject</i>” into your Mailbox.</td></tr>
+</table>
+<p>The days for “Reply requested” and “Expires after” count from sending. A draft does not keep the send
+options; set them again before sending. The options take effect for recipients in the GroupWise system;
+recipients on the Internet get an ordinary e-mail. Priority and read receipt are set in the
+<span class="menu">Options</span> menu as usual (see below).
+<span class="menu">Options → Request Delivery Status Notification</span> is missing for GroupWise accounts:
+it addresses an SMTP server; GroupWise tracks every message itself, see
+<span class="menu">Delivery Status…</span> above.</p>
+<p>For a <i>received</i> message, Evolution shows the sender's options as a paragraph of their own above
+the message text, like the fields of a phone message, for example:</p>
+<pre>Private
+Classification: Confidential
+Reply requested by 12/14/2026
+Expires on 01/10/2027 14:23</pre>
+<p>In Sent Items, a delayed message shows “Delivery delayed until …”. Messages without options stay as
+they are. The paragraph is added when Evolution loads the message from the server; a message loaded
+before does not show it.</p>
+
 <h3 id="mail-lesebestaetigung">Notification When the Recipient Opens It</h3>
 <p>Check <span class="menu">Options → Request Read Receipt</span> in the editor, and Evolution asks
 GroupWise for the <b>“When Opened” return notification</b> as mail (in the GroupWise client:
@@ -640,8 +757,11 @@ because the POA assembles the message for the recipients itself. Evolution repor
 		Trash</span>) deletes permanently whatever is no longer in any other folder. Messages that are still
 		in another folder (because only one copy was deleted) merely leave the Trash and remain in their
 		folders.</li>
-	<li><b>Delete Permanently</b> (<span class="menu">Shift+Delete</span>, or delete and purge) removes a
-		message from every folder at once, without the detour through the Trash.</li>
+	<li><b>Delete and Purge</b> (message context menu below <span class="menu">Delete</span>,
+		<span class="menu">Edit → Delete and Purge…</span>, <span class="menu">Shift+Delete</span>, as in the
+		GroupWise client) removes the selected messages, after the question “Messages that are deleted and
+		purged cannot be restored. Continue?”, from every folder at once, without the detour through the
+		Trash. Purging needs a connection to the server.</li>
 </ul>
 
 <h2 id="mail-beschriftungen">4.4&nbsp;&nbsp;Labels and Categories</h2>
@@ -744,10 +864,57 @@ itself. These folders are synced at most every 15 minutes and are not copied for
 Evolution’s own search folders (<span class="menu">Edit → Search Folders</span>).</div>
 
 <h2 id="mail-offline">4.7&nbsp;&nbsp;Working Offline</h2>
-<p>Folder structure and message list stay visible even without a connection, as do messages already
-opened. With the account option “Copy folder content locally for offline operation”, or the folder
-property of the same name, Evolution downloads messages ahead of time. Changes made offline (read, labels)
-are sent at the next connection.</p>
+<p>Evolution keeps working with a GroupWise account without a connection to the server, for instance on
+the road without a network or without VPN. What works offline:</p>
+<table>
+	<tr><th style="width:34%">Area</th><th>Without a connection</th></tr>
+	<tr><td>Reading mail</td><td>Folder structure and message lists stay visible, as do messages already
+		opened. Evolution reports others as not available offline. With the account option “Copy folder
+		content locally for offline operation”, or the folder property of the same name, Evolution
+		downloads the messages ahead of time, and everything can be read.</td></tr>
+	<tr><td>Changing mail</td><td>Read/unread and labels can be changed.</td></tr>
+	<tr><td>Sending mail</td><td>Evolution puts the message into the <i>Outbox</i> (“Message saved to
+		Outbox”), with all GroupWise send options.</td></tr>
+	<tr><td>Calendar, tasks, contacts</td><td>Appointments, tasks and contacts can be viewed, created and
+		changed; Evolution keeps them locally first.</td></tr>
+	<tr><td>GroupWise Settings</td><td>The window reports that the server cannot be reached; the settings
+		are kept on the server.</td></tr>
+</table>
+<p>As soon as the server can be reached again, Evolution catches up on everything: it sends the Outbox,
+transfers appointments, contacts, read states and labels, and synchronizes the folders. Without a
+connection it does not keep retrying; it waits until the network changes or you reconnect.</p>
+<p>When started without a connection, Evolution shows “Failed to connect “<i>account</i>”” at the top of
+the window with a <span class="menu">Reconnect</span> button. This is Evolution's usual message, the same
+for Exchange accounts; it is not an error. The button tries again, <b>×</b> closes the message. With
+<span class="menu">File → Work Offline</span> you take Evolution offline deliberately; it then does not try
+to connect.</p>
+
+<h3>Preparing for the Road</h3>
+<p>Like “Hit the Road” in the GroupWise client, <span class="menu">File → Prepare for Offline Work…</span>
+fetches everything needed without the server before you leave. The entry is also in the context menu of the
+GroupWise account and its folders in the folder list. It exists in the <i>Mail</i> view only; in Calendar,
+Contacts, Tasks and Memos it is missing from the <span class="menu">File</span> menu too. It appears when a
+folder of the account or the account itself is selected, and then prepares the calendars and address books of
+that account as well. Proxy accounts do not have it; they are not prepared.</p>
+<table>
+	<tr><th style="width:34%">Option</th><th>Effect</th></tr>
+	<tr><td>Download the messages of the last … days</td><td>Downloads every message of this period not yet in
+		the cache (default: 30 days), either from all mail folders or from the Mailbox and the Cabinet with
+		its subfolders only. The Trash, the Junk Mail and the search result folders are left out.</td></tr>
+	<tr><td>Synchronize the calendars, task and memo lists</td><td>Brings every calendar of the account up
+		to date with the server, also those not open right now. Evolution keeps them whole anyway, not just a
+		period; calendars of other users opened by proxy are left out.</td></tr>
+	<tr><td>Synchronize the address books</td><td>Brings the own and the shared address books up to date. The
+		GroupWise Address Book of the system only on request, since it can be large.</td></tr>
+	<tr><td>Keep it up to date from now on</td><td>Switches on the account option “Copy folder content
+		locally for offline operation”, limited to the same number of days. Evolution then downloads new
+		messages by itself; there is no need to prepare again. If the box was ticked and you untick it, the
+		account option is switched off again.</td></tr>
+</table>
+<p>With <span class="menu">Prepare</span> the work runs in the background; the status bar shows the progress,
+and the button next to it cancels. At the end a window reports how many messages were downloaded, which
+calendars and address books are synchronized, and anything that went wrong. Then you can take Evolution off
+the network.</p>
 
 <h2 id="mail-proxy">4.8&nbsp;&nbsp;Proxy Access to Other Mailboxes</h2>
 <p>If another user has given you proxy rights to their mailbox in the GroupWise client, you can open it in
@@ -1324,6 +1491,8 @@ Evolution.</p>
 	<tr><td>Dragging onto the calendar list</td><td>not reliable in Evolution; use the context menu or the
 		editor.</td></tr>
 	<tr><td>Restoring from the Trash</td><td>only from Evolution 3.56 on.</td></tr>
+	<tr><td>Flatpak</td><td>Evolution cannot open the port for the immediate reports itself; the
+		extension only fits the Evolution version it was built for (see <a href="#flatpak">chapter 2</a>).</td></tr>
 </table>
 
 <!-- ============================================================ -->
@@ -1377,6 +1546,12 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 		(<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Sending and receiving phone messages</td>
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
+	<tr><td>Send options for mail</td>
+		<td>yes: private, classification, categories, “reply requested”, expiration date, delayed delivery,
+		concealed subject and notification on deletion (<a href="#mail-sendeoptionen">4.2</a>); priority
+		and “Request Read Receipt” (notification on opening, <a href="#mail-lesebestaetigung">4.2</a>) in the
+		“Options” menu. For received messages the options appear above the text; Evolution shows a
+		concealed subject as usual.</td></tr>
 	<tr><td>Sent items: delivery status, retracting, resending</td>
 		<td>yes (<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Signatures</td><td>yes, synced with GroupWise; placement in replies as in GroupWise after one
@@ -1384,7 +1559,7 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 	<tr><td>Categories; follow-up flag and Tasklist</td>
 		<td>yes, as labels and categories respectively (<a href="#mail-beschriftungen">4.4</a>)</td></tr>
 	<tr><td>Junk mail: lists, blocking, trusting, settings</td><td>yes (<a href="#mail-junk">4.5</a>)</td></tr>
-	<tr><td>Trash: restoring, emptying</td><td>yes (<a href="#mail-papierkorb">4.3</a>)</td></tr>
+	<tr><td>Trash: restoring, emptying; delete and purge</td><td>yes (<a href="#mail-papierkorb">4.3</a>)</td></tr>
 	<tr><td>Search result folders</td>
 		<td>shown, with part of the hits; created in the client (<a href="#mail-suche">4.6</a>)</td></tr>
 	<tr><td>Recurring appointments: shown as a series; this message, all messages, from this one forward
@@ -1413,6 +1588,8 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 	<tr><td>Shared folders, calendars and address books: sharing and accepting</td>
 		<td>yes (<a href="#mail-freigabe">4.9</a>, <a href="#kal-freigabe">5.8</a>, <a href="#adr-freigabe">chapter 7</a>)</td></tr>
 	<tr><td>Caching mode</td><td>corresponds to Evolution’s offline operation (<a href="#mail-offline">4.7</a>)</td></tr>
+	<tr><td>Hit the Road: preparing for the road</td>
+		<td>File → Prepare for Offline Work (<a href="#mail-offline">4.7</a>)</td></tr>
 	<tr><td>Notify: notification of new messages</td>
 		<td>Evolution itself; on request, the server reports changes at once (chapter 3, Account Options)</td></tr>
 	<tr><td>Printing, POP3 and IMAP accounts, RSS, LDAP address book, subscribing to Internet calendars</td>
@@ -1433,13 +1610,6 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 		(<a href="#kal-termine">5.2</a>).</td></tr>
 	<tr><td>Delegating invitations, proposing a new time</td>
 		<td>missing; a delegated invitation is shown as a status.</td></tr>
-	<tr><td>Send options for mail</td>
-		<td>Priority is transferred, and “Request Read Receipt” requests the notification on opening as
-		mail (<a href="#mail-lesebestaetigung">4.2</a>). Notification on deletion, delayed delivery,
-		expiration date, “reply requested”, classification and a hidden subject are missing; the status of
-		a sent message is shown by <span class="menu">Delivery Status…</span>.</td></tr>
-	<tr><td>Searching the whole mailbox on the server (full text)</td>
-		<td>Evolution searches what it knows locally: the message lists and messages already loaded.</td></tr>
 	<tr><td>Adding and writing to proxy calendars</td>
 		<td>yes (<a href="#kal-proxy">5.1</a>), writable according to the rights granted. A proxy calendar
 		added in Evolution stays in Evolution and does not appear in the GroupWise client.</td></tr>

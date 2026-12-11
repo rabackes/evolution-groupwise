@@ -23,7 +23,9 @@
  * notices that (events found that the server was to tell, twice in a row)
  * and says so on the store object; here the user is asked whether the
  * port is opened in the firewall (firewalld: firewall-cmd, which lets the
- * system ask for the administrator's password).
+ * system ask for the administrator's password). Evolution as a Flatpak
+ * cannot change the firewall of the computer: there the dialog says how to
+ * open the port by hand (packaging/flatpak/evolution-groupwise-open-port.sh).
  */
 
 #include <glib/gi18n-lib.h>
@@ -52,8 +54,8 @@ dup_state_file (void)
 }
 
 /* "Do not ask again" for a port */
-static gboolean
-is_declined (guint port)
+gboolean
+e_groupwise_events_port_is_declined (guint port)
 {
 	GKeyFile *key_file = g_key_file_new ();
 	gchar *path = dup_state_file (), *name = g_strdup_printf ("%u", port);
@@ -95,6 +97,23 @@ show_message (GtkWindow *parent,
 	gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dialog), "%s", secondary);
 	g_signal_connect (dialog, "response", G_CALLBACK (gtk_widget_destroy), NULL);
 	gtk_widget_show (dialog);
+}
+
+void
+e_groupwise_events_port_ask_again (guint port)
+{
+	GKeyFile *key_file = g_key_file_new ();
+	gchar *path = dup_state_file (), *name = g_strdup_printf ("%u", port);
+
+	if (g_key_file_load_from_file (key_file, path, G_KEY_FILE_KEEP_COMMENTS, NULL) &&
+	    g_key_file_remove_key (key_file, "Declined Ports", name, NULL))
+		g_key_file_save_to_file (key_file, path, NULL);
+	/* Asked again in this session too */
+	if (asked)
+		g_hash_table_remove (asked, GUINT_TO_POINTER (port));
+	g_free (name);
+	g_free (path);
+	g_key_file_free (key_file);
 }
 
 typedef struct {
@@ -175,26 +194,125 @@ ask_response_cb (GtkDialog *dialog,
 	if (response == RESPONSE_NEVER) {
 		set_declined (port);
 	} else if (response == GTK_RESPONSE_ACCEPT) {
-		gchar *program = g_find_program_in_path ("firewall-cmd");
-
-		if (program) {
-			OpenData *data = g_new0 (OpenData, 1);
-
-			data->parent = parent;
-			if (parent)
-				g_object_add_weak_pointer (G_OBJECT (parent), (gpointer *) &data->parent);
-			data->port = port;
-			open_port_step (data);
-		} else {
-			gchar *secondary = g_strdup_printf (_("This computer has no firewalld (firewall-cmd). Let TCP port %u in "
-				"with the firewall it uses."), port);
-
-			show_message (parent, GTK_MESSAGE_INFO, _("Evolution cannot open the port itself"), secondary);
-			g_free (secondary);
-		}
-		g_free (program);
+		e_groupwise_events_port_open (parent, port);
 	}
 	gtk_widget_destroy (GTK_WIDGET (dialog));
+}
+
+gboolean
+e_groupwise_events_port_can_open (void)
+{
+	gchar *program = g_find_program_in_path ("firewall-cmd");
+	gboolean can = program != NULL;
+
+	g_free (program);
+
+	return can;
+}
+
+void
+e_groupwise_events_port_open (GtkWindow *parent,
+			      guint port)
+{
+	if (e_groupwise_events_port_can_open ()) {
+		OpenData *data = g_new0 (OpenData, 1);
+
+		data->parent = parent;
+		if (parent)
+			g_object_add_weak_pointer (G_OBJECT (parent), (gpointer *) &data->parent);
+		data->port = port;
+		open_port_step (data);
+	} else {
+		gchar *secondary = g_strdup_printf (_("This computer has no firewalld (firewall-cmd). Let TCP port %u in "
+			"with the firewall it uses."), port);
+
+		show_message (parent, GTK_MESSAGE_INFO, _("Evolution cannot open the port itself"), secondary);
+		g_free (secondary);
+	}
+}
+
+static void
+copy_clicked_cb (GtkButton *button,
+		 gpointer user_data)
+{
+	const gchar *commands = g_object_get_data (G_OBJECT (button), "commands");
+
+	gtk_clipboard_set_text (gtk_widget_get_clipboard (GTK_WIDGET (button), GDK_SELECTION_CLIPBOARD), commands, -1);
+	gtk_button_set_label (button, _("Copied"));
+}
+
+/* In a Flatpak sandbox there is neither firewall-cmd nor pkexec of the computer */
+gboolean
+e_groupwise_events_port_in_flatpak (void)
+{
+	return g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS);
+}
+
+GtkWidget *
+e_groupwise_events_port_commands_new (guint port)
+{
+	GtkWidget *box, *label, *button;
+	gchar *commands;
+
+	/* One line: a terminal may drop the second line of what is pasted */
+	commands = g_strdup_printf ("sudo firewall-cmd --permanent --add-port=%u/tcp && sudo firewall-cmd --add-port=%u/tcp",
+		port, port);
+	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+	label = gtk_label_new (commands);
+	gtk_label_set_selectable (GTK_LABEL (label), TRUE);
+	gtk_widget_set_halign (label, GTK_ALIGN_START);
+	gtk_style_context_add_class (gtk_widget_get_style_context (label), "monospace");
+	gtk_box_pack_start (GTK_BOX (box), label, FALSE, FALSE, 0);
+	button = gtk_button_new_with_mnemonic (_("Co_py"));
+	gtk_button_set_image (GTK_BUTTON (button), gtk_image_new_from_icon_name ("edit-copy-symbolic", GTK_ICON_SIZE_BUTTON));
+	gtk_button_set_always_show_image (GTK_BUTTON (button), TRUE);
+	gtk_widget_set_tooltip_text (button, _("Copy the commands to the clipboard"));
+	gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
+	g_object_set_data_full (G_OBJECT (button), "commands", commands, g_free);
+	g_signal_connect (button, "clicked", G_CALLBACK (copy_clicked_cb), NULL);
+	gtk_box_pack_start (GTK_BOX (box), button, FALSE, FALSE, 0);
+	gtk_widget_show_all (box);
+
+	return box;
+}
+
+static void
+ask_flatpak (GtkWindow *parent,
+	     guint port)
+{
+	GtkWidget *dialog, *area;
+	GList *labels, *link;
+
+	dialog = gtk_message_dialog_new (parent, GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,
+		_("The GroupWise server does not reach this computer on port %u"), port);
+	gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dialog),
+		_("The server is to tell at once when something changes in your mailbox, but its messages do not arrive: "
+		  "most likely the firewall of this computer does not let them in. The changes still show, after the "
+		  "interval set for the account.\n\n"
+		  "Evolution runs as a Flatpak here and cannot change the firewall itself. Open TCP port %u as the "
+		  "administrator, in a terminal of this computer: with the script evolution-groupwise-open-port.sh "
+		  "from the release page of evolution-groupwise, or with firewalld directly:"),
+		port);
+
+	/* The commands to copy, with a button that does it */
+	area = gtk_message_dialog_get_message_area (GTK_MESSAGE_DIALOG (dialog));
+	gtk_box_pack_start (GTK_BOX (area), e_groupwise_events_port_commands_new (port), FALSE, FALSE, 0);
+
+	/* The text above can be copied too */
+	labels = gtk_container_get_children (GTK_CONTAINER (area));
+	for (link = labels; link; link = g_list_next (link)) {
+		if (GTK_IS_LABEL (link->data))
+			gtk_label_set_selectable (link->data, TRUE);
+	}
+	g_list_free (labels);
+
+	gtk_dialog_add_button (GTK_DIALOG (dialog), _("Do Not Ask _Again"), RESPONSE_NEVER);
+	gtk_dialog_add_button (GTK_DIALOG (dialog), _("_Close"), GTK_RESPONSE_CLOSE);
+	gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_CLOSE);
+	g_signal_connect (dialog, "response", G_CALLBACK (ask_response_cb), GUINT_TO_POINTER (port));
+	gtk_widget_show (dialog);
+	/* Not the first label, which would show all its text selected */
+	gtk_widget_grab_focus (gtk_dialog_get_widget_for_response (GTK_DIALOG (dialog), GTK_RESPONSE_CLOSE));
 }
 
 static void
@@ -202,6 +320,11 @@ ask (GtkWindow *parent,
      guint port)
 {
 	GtkWidget *dialog;
+
+	if (e_groupwise_events_port_in_flatpak ()) {
+		ask_flatpak (parent, port);
+		return;
+	}
 
 	dialog = gtk_message_dialog_new (parent, GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
 		_("The GroupWise server does not reach this computer on port %u"), port);
@@ -248,7 +371,7 @@ check_cb (gpointer user_data)
 		/* Once per port and session (the accounts of a login share it) */
 		if (port && !g_hash_table_contains (asked, GUINT_TO_POINTER (port))) {
 			g_hash_table_add (asked, GUINT_TO_POINTER (port));
-			if (!is_declined (port))
+			if (!e_groupwise_events_port_is_declined (port))
 				ask (e_shell_get_active_window (shell), port);
 		}
 	}

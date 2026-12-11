@@ -184,6 +184,19 @@ builtin_tag (EGwCategoryType type)
 	return NULL;
 }
 
+EGwCategoryType
+camel_groupwise_labels_tag_type (const gchar *tag)
+{
+	guint ii;
+
+	for (ii = 0; tag && ii < G_N_ELEMENTS (builtin); ii++) {
+		if (g_str_equal (builtin[ii].tag, tag))
+			return builtin[ii].type;
+	}
+
+	return E_GW_CATEGORY_NORMAL;
+}
+
 static void
 map_locked (CamelGroupwiseLabels *labels,
 	    const gchar *id,

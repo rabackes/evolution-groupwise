@@ -2339,24 +2339,24 @@ download_to_cache (CamelGroupwiseFolder *gw_folder,
 	return gw_cache_finish (gw_folder->cache, stream, CACHE_PATH, message_uid, success, cancellable, error);
 }
 
-/* The hidden "Mime.822" attachment of a message from the Internet */
+/* The hidden "Mime.822" attachment of a message from the Internet; the
+ * item comes in @out_response for what else it tells */
 static gchar *
 find_original_mime (EGwConnection *cnc,
 		    const gchar *message_uid,
-		    gboolean *out_phone_message,
+		    EGwResponse **out_response,
 		    GCancellable *cancellable)
 {
 	EGwResponse *response;
 	xmlNode *node;
-	gchar *id = NULL, *type;
+	gchar *id = NULL;
 
-	response = e_gw_connection_get_item_sync (cnc, message_uid, "attachments peek", cancellable, NULL);
+	*out_response = NULL;
+
+	/* "default" brings the send options and the phone fields as well */
+	response = e_gw_connection_get_item_sync (cnc, message_uid, "attachments default peek", cancellable, NULL);
 	if (!response)
 		return NULL;
-
-	type = e_gw_xml_dup_attr (e_gw_xml_find (e_gw_response_get_node (response), "item"), "type");
-	*out_phone_message = type && g_str_has_suffix (type, "PhoneMessage");
-	g_free (type);
 
 	node = e_gw_xml_find (e_gw_response_get_node (response), "item/attachments");
 	for (node = e_gw_xml_first_child (node, "attachment"); node && !id; node = e_gw_xml_next_sibling (node, "attachment")) {
@@ -2371,21 +2371,17 @@ find_original_mime (EGwConnection *cnc,
 		g_free (name);
 	}
 
-	e_gw_response_free (response);
+	*out_response = response;
 
 	return id;
 }
 
 /* A phone message ("Phone Message", "While You Were Out") is a mail with
  * some fields of its own: who called, the company, the number, and what
- * the caller wants. The message as RFC 822 does not have them; they are
- * put in front of it as a text of their own, which Evolution shows above
- * the message. */
+ * the caller wants. */
 static void
-add_phone_fields (CamelFolder *folder,
-		  EGwConnection *cnc,
-		  const gchar *message_uid,
-		  GCancellable *cancellable)
+append_phone_fields (GString *text,
+		     xmlNode *item)
 {
 	static const struct {
 		const gchar *name, *text;
@@ -2405,25 +2401,13 @@ add_phone_fields (CamelFolder *folder,
 		{ "company", N_("Company:") },
 		{ "phone", N_("Phone:") }
 	};
-	CamelGroupwiseFolder *gw_folder = CAMEL_GROUPWISE_FOLDER (folder);
-	CamelMimeMessage *message;
-	CamelMultipart *multipart;
-	CamelMimePart *part;
-	CamelDataWrapper *content;
-	EGwResponse *response;
-	GIOStream *stream;
-	GString *text, *wants;
-	xmlNode *item, *node;
+	GString *wants;
+	xmlNode *node;
 	gchar *view_name;
 	guint ii;
 
-	response = e_gw_connection_get_item_sync (cnc, message_uid, "default peek", cancellable, NULL);
-	if (!response)
-		return;
-	item = e_gw_xml_find (e_gw_response_get_node (response), "item");
-
 	view_name = e_gw_xml_dup_text (item, "viewName");
-	text = g_string_new (g_strcmp0 (view_name, "While You Were Out") == 0 ? _("While you were out") : _("Phone Message"));
+	g_string_append (text, g_strcmp0 (view_name, "While You Were Out") == 0 ? _("While you were out") : _("Phone Message"));
 	g_string_append_c (text, '\n');
 	g_free (view_name);
 	for (ii = 0; ii < G_N_ELEMENTS (fields); ii++) {
@@ -2449,7 +2433,118 @@ add_phone_fields (CamelFolder *folder,
 	if (wants->len)
 		g_string_append_printf (text, "%s\n", wants->str);
 	g_string_free (wants, TRUE);
-	e_gw_response_free (response);
+}
+
+/* An ISO time of the POA as a local date (and time, unless midnight or
+ * @date_only), NULL when there is none */
+static gchar *
+dup_local_time (xmlNode *item,
+		const gchar *path,
+		gboolean date_only)
+{
+	gchar *iso = e_gw_xml_dup_text (item, path), *str = NULL;
+	GDateTime *dt = iso && *iso ? g_date_time_new_from_iso8601 (iso, NULL) : NULL;
+
+	if (dt) {
+		GDateTime *local = g_date_time_to_local (dt);
+
+		str = !date_only && (g_date_time_get_hour (local) || g_date_time_get_minute (local)) ?
+			g_date_time_format (local, "%x %H:%M") : g_date_time_format (local, "%x");
+		g_date_time_unref (local);
+		g_date_time_unref (dt);
+	}
+	g_free (iso);
+
+	return str;
+}
+
+/* The send options of the GroupWise client the sender chose (see
+ * e-groupwise-send-options.c): one line each */
+static void
+append_send_options (GString *text,
+		     xmlNode *item)
+{
+	static const struct {
+		const gchar *value, *label;
+	} securities[] = {
+		{ "Proprietary", N_("Proprietary") },
+		{ "Confidential", N_("Confidential") },
+		{ "Secret", N_("Secret") },
+		{ "TopSecret", N_("Top Secret") },
+		{ "ForYourEyesOnly", N_("For Your Eyes Only") }
+	};
+	gchar *value, *when;
+	guint ii;
+
+	value = e_gw_xml_dup_text (item, "class");
+	if (g_strcmp0 (value, "Private") == 0)
+		g_string_append_printf (text, "%s\n", _("Private"));
+	g_free (value);
+
+	value = e_gw_xml_dup_text (item, "security");
+	for (ii = 0; value && ii < G_N_ELEMENTS (securities); ii++) {
+		if (g_str_equal (value, securities[ii].value))
+			g_string_append_printf (text, _("Classification: %s\n"), _(securities[ii].label));
+	}
+	g_free (value);
+
+	value = e_gw_xml_dup_text (item, "distribution/sendoptions/requestReply/whenConvenient");
+	when = dup_local_time (item, "distribution/sendoptions/requestReply/byDate", TRUE);
+	if (when)
+		g_string_append_printf (text, _("Reply requested by %s\n"), when);
+	else if (g_strcmp0 (value, "1") == 0 || g_strcmp0 (value, "true") == 0)
+		g_string_append_printf (text, "%s\n", _("Reply requested when convenient"));
+	g_free (when);
+	g_free (value);
+
+	when = dup_local_time (item, "options/expires", FALSE);
+	if (when)
+		g_string_append_printf (text, _("Expires on %s\n"), when);
+	g_free (when);
+
+	when = dup_local_time (item, "options/delayDeliveryUntil", FALSE);
+	if (when)
+		g_string_append_printf (text, _("Delivery delayed until %s\n"), when);
+	g_free (when);
+}
+
+/* Fields of the item the message as RFC 822 does not have: those of a
+ * phone message and the send options. They are put in front of it as a
+ * text of their own, which Evolution shows above the message. */
+static void
+add_item_fields (CamelFolder *folder,
+		 const gchar *message_uid,
+		 xmlNode *item,
+		 GCancellable *cancellable)
+{
+	CamelGroupwiseFolder *gw_folder = CAMEL_GROUPWISE_FOLDER (folder);
+	CamelMimeMessage *message;
+	CamelMultipart *multipart;
+	CamelMimePart *part;
+	CamelDataWrapper *content;
+	GIOStream *stream;
+	GString *text, *options;
+	gchar *type;
+
+	text = g_string_new (NULL);
+	type = e_gw_xml_dup_attr (item, "type");
+	if (type && g_str_has_suffix (type, "PhoneMessage"))
+		append_phone_fields (text, item);
+	g_free (type);
+
+	options = g_string_new (NULL);
+	append_send_options (options, item);
+	if (options->len) {
+		if (text->len)
+			g_string_append_c (text, '\n');
+		g_string_append (text, options->str);
+	}
+	g_string_free (options, TRUE);
+
+	if (!text->len) {
+		g_string_free (text, TRUE);
+		return;
+	}
 
 	message = groupwise_folder_get_message_cached (folder, message_uid, cancellable);
 	content = message ? camel_medium_get_content (CAMEL_MEDIUM (message)) : NULL;
@@ -2801,13 +2896,14 @@ groupwise_folder_download (CamelFolder *folder,
 	EGwConnection *cnc;
 	GError *local_error = NULL;
 	gchar *original;
-	gboolean success = FALSE, phone_message = FALSE;
+	EGwResponse *item_response = NULL;
+	gboolean success = FALSE;
 
 	cnc = folder_ref_connection_sync (folder, cancellable, error);
 	if (!cnc)
 		return FALSE;
 
-	original = find_original_mime (cnc, message_uid, &phone_message, cancellable);
+	original = find_original_mime (cnc, message_uid, &item_response, cancellable);
 	if (original) {
 		success = download_to_cache (gw_folder, cnc, message_uid, original, FALSE, cancellable, &local_error);
 
@@ -2840,8 +2936,10 @@ groupwise_folder_download (CamelFolder *folder,
 		g_clear_error (&build_error);
 	}
 
-	if (success && phone_message)
-		add_phone_fields (folder, cnc, message_uid, cancellable);
+	if (success && item_response)
+		add_item_fields (folder, message_uid, e_gw_xml_find (e_gw_response_get_node (item_response), "item"), cancellable);
+	if (item_response)
+		e_gw_response_free (item_response);
 
 	g_object_unref (cnc);
 

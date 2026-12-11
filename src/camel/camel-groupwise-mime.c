@@ -378,6 +378,122 @@ add_recipients (GString *xml,
 	return count;
 }
 
+/* The GroupWise send options the composer put on the message (see
+ * e-groupwise-send-options.c): "key=value" pairs separated by ';' */
+#define SEND_OPTIONS_HEADER "X-GroupWise-Send-Options"
+
+typedef struct {
+	gboolean private;
+	gchar *security;	/* ItemSecurity, NULL for Normal */
+	gboolean reply_convenient;
+	gint reply_days;	/* > 0: a reply within that many days */
+	gint expire_days;	/* > 0: the item expires after that many days */
+	gchar *delay;		/* ISO 8601 time to deliver at */
+	gboolean conceal;
+	gboolean notify_deleted;
+} SendOptions;
+
+static const gchar *securities[] = {
+	"Proprietary", "Confidential", "Secret", "TopSecret", "ForYourEyesOnly", NULL
+};
+
+static void
+send_options_parse (CamelMimeMessage *message,
+		    SendOptions *options)
+{
+	const gchar *header = camel_medium_get_header (CAMEL_MEDIUM (message), SEND_OPTIONS_HEADER);
+	gchar **pairs;
+	guint ii;
+
+	memset (options, 0, sizeof (*options));
+	if (!header)
+		return;
+
+	pairs = g_strsplit (header, ";", -1);
+	for (ii = 0; pairs[ii]; ii++) {
+		gchar *key = g_strstrip (pairs[ii]), *value = strchr (key, '=');
+
+		if (!value)
+			continue;
+		*value++ = '\0';
+		g_strstrip (key);
+		g_strstrip (value);
+
+		if (g_str_equal (key, "private"))
+			options->private = atoi (value) != 0;
+		else if (g_str_equal (key, "security") && g_strv_contains (securities, value))
+			options->security = g_strdup (value);
+		else if (g_str_equal (key, "reply")) {
+			if (g_str_equal (value, "convenient"))
+				options->reply_convenient = TRUE;
+			else
+				options->reply_days = CLAMP (atoi (value), 0, 999);
+		} else if (g_str_equal (key, "expire-days"))
+			options->expire_days = CLAMP (atoi (value), 0, 9999);
+		else if (g_str_equal (key, "delay")) {
+			GDateTime *dt = g_date_time_new_from_iso8601 (value, NULL);
+
+			if (dt) {
+				options->delay = g_date_time_format (dt, "%Y-%m-%dT%H:%M:%SZ");
+				g_date_time_unref (dt);
+			}
+		} else if (g_str_equal (key, "conceal"))
+			options->conceal = atoi (value) != 0;
+		else if (g_str_equal (key, "notify-deleted"))
+			options->notify_deleted = atoi (value) != 0;
+	}
+	g_strfreev (pairs);
+}
+
+/* The labels (tags) the composer's GroupWise send options chose for the
+ * message, as categories to give it: "labels=" with the tags URI-escaped,
+ * separated by ','. An empty array without. */
+gchar **
+camel_groupwise_send_options_dup_labels (CamelMimeMessage *message)
+{
+	const gchar *header = camel_medium_get_header (CAMEL_MEDIUM (message), SEND_OPTIONS_HEADER);
+	GPtrArray *tags = g_ptr_array_new ();
+	gchar **pairs;
+	guint ii;
+
+	pairs = header ? g_strsplit (header, ";", -1) : NULL;
+	for (ii = 0; pairs && pairs[ii]; ii++) {
+		gchar *pair = g_strstrip (pairs[ii]);
+
+		if (g_str_has_prefix (pair, "labels=")) {
+			gchar **escaped = g_strsplit (pair + 7, ",", -1);
+			guint jj;
+
+			for (jj = 0; escaped[jj]; jj++) {
+				gchar *tag = g_uri_unescape_string (g_strstrip (escaped[jj]), NULL);
+
+				if (tag && *tag)
+					g_ptr_array_add (tags, tag);
+				else
+					g_free (tag);
+			}
+			g_strfreev (escaped);
+		}
+	}
+	g_strfreev (pairs);
+	g_ptr_array_add (tags, NULL);
+
+	return (gchar **) g_ptr_array_free (tags, FALSE);
+}
+
+/* Now plus @days, as the POA wants it */
+static gchar *
+utc_in_days (gint days)
+{
+	GDateTime *now = g_date_time_new_now_utc (), *then = g_date_time_add_days (now, days);
+	gchar *str = g_date_time_format (then, "%Y-%m-%dT%H:%M:%SZ");
+
+	g_date_time_unref (then);
+	g_date_time_unref (now);
+
+	return str;
+}
+
 /* X-Priority 1-2 / Importance: high are high, 4-5 / low are low */
 static const gchar *
 priority_of (CamelMimeMessage *message)
@@ -406,9 +522,28 @@ camel_groupwise_item_from_message (CamelMimeMessage *message,
 				   GCancellable *cancellable,
 				   GError **error)
 {
+	return camel_groupwise_item_from_message_full (message, recipients, draft, link_xml, NULL,
+		embed_func, embed_data, cancellable, error);
+}
+
+/* As camel_groupwise_item_from_message(), the item with the categories
+ * @category_ids as well */
+gchar *
+camel_groupwise_item_from_message_full (CamelMimeMessage *message,
+					CamelAddress *recipients,
+					gboolean draft,
+					const gchar *link_xml,
+					const gchar * const *category_ids,
+					CamelGroupwiseEmbedFunc embed_func,
+					gpointer embed_data,
+					GCancellable *cancellable,
+					GError **error)
+{
 	Parts parts = { NULL, NULL, NULL, NULL, embed_func, embed_data, NULL };
 	GString *xml;
 	const gchar *priority;
+	SendOptions options;
+	gboolean read_receipt;
 	gchar *text;
 	guint ii, count;
 
@@ -430,6 +565,12 @@ camel_groupwise_item_from_message (CamelMimeMessage *message,
 	if (draft)
 		e_gw_xml_add_leaf (xml, "source", "draft");
 	e_gw_xml_add_leaf (xml, "subject", camel_mime_message_get_subject (message));
+	if (category_ids && *category_ids) {
+		g_string_append (xml, "<categories>");
+		for (ii = 0; category_ids[ii]; ii++)
+			e_gw_xml_add_leaf (xml, "category", category_ids[ii]);
+		g_string_append (xml, "</categories>");
+	}
 
 	g_string_append (xml, "<distribution><recipients>");
 	count = add_recipients (xml, message, recipients);
@@ -437,14 +578,40 @@ camel_groupwise_item_from_message (CamelMimeMessage *message,
 	/* "Request Read Receipt" of the composer: GroupWise sends the sender
 	 * a mail when a recipient opens the message (its return notification;
 	 * for recipients on the Internet it asks as the header does) */
-	if (!draft && camel_medium_get_header (CAMEL_MEDIUM (message), "Disposition-Notification-To"))
-		g_string_append (xml, "<sendoptions><notification><opened><mail>1</mail></opened></notification></sendoptions>");
+	read_receipt = !draft && camel_medium_get_header (CAMEL_MEDIUM (message), "Disposition-Notification-To");
+	/* The GroupWise send options of the composer; a draft keeps none */
+	if (draft)
+		memset (&options, 0, sizeof (options));
+	else
+		send_options_parse (message, &options);
+	if (read_receipt || options.notify_deleted || options.reply_convenient || options.reply_days > 0) {
+		g_string_append (xml, "<sendoptions>");
+		if (options.reply_convenient)
+			g_string_append (xml, "<requestReply><whenConvenient>1</whenConvenient></requestReply>");
+		else if (options.reply_days > 0) {
+			gchar *by = utc_in_days (options.reply_days);
+
+			g_string_append_printf (xml, "<requestReply><byDate>%s</byDate></requestReply>", by);
+			g_free (by);
+		}
+		if (read_receipt || options.notify_deleted) {
+			g_string_append (xml, "<notification>");
+			if (read_receipt)
+				g_string_append (xml, "<opened><mail>1</mail></opened>");
+			if (options.notify_deleted)
+				g_string_append (xml, "<deleted><mail>1</mail></deleted>");
+			g_string_append (xml, "</notification>");
+		}
+		g_string_append (xml, "</sendoptions>");
+	}
 	g_string_append (xml, "</distribution>");
 
 	if (!count && !draft) {
 		g_set_error_literal (error, CAMEL_SERVICE_ERROR, CAMEL_SERVICE_ERROR_INVALID,
 			_("The message has no recipients"));
 		g_string_free (xml, TRUE);
+		g_free (options.security);
+		g_free (options.delay);
 		g_ptr_array_unref (parts.images);
 		g_ptr_array_unref (parts.attachments);
 		g_free (parts.text);
@@ -453,9 +620,31 @@ camel_groupwise_item_from_message (CamelMimeMessage *message,
 		return NULL;
 	}
 
+	/* Private: proxies do not see it; the classification is a label only */
+	if (options.private)
+		g_string_append (xml, "<class>Private</class>");
+	if (options.security)
+		e_gw_xml_add_leaf (xml, "security", options.security);
+
 	priority = priority_of (message);
-	if (priority)
-		g_string_append_printf (xml, "<options><priority>%s</priority></options>", priority);
+	if (priority || options.expire_days > 0 || options.delay || options.conceal) {
+		g_string_append (xml, "<options>");
+		if (priority)
+			g_string_append_printf (xml, "<priority>%s</priority>", priority);
+		if (options.expire_days > 0) {
+			gchar *expires = utc_in_days (options.expire_days);
+
+			g_string_append_printf (xml, "<expires>%s</expires>", expires);
+			g_free (expires);
+		}
+		if (options.delay)
+			g_string_append_printf (xml, "<delayDeliveryUntil>%s</delayDeliveryUntil>", options.delay);
+		if (options.conceal)
+			g_string_append (xml, "<concealSubject>1</concealSubject>");
+		g_string_append (xml, "</options>");
+	}
+	g_free (options.security);
+	g_free (options.delay);
 
 	/* The text part; for an HTML-only message its text */
 	text = parts.text ? g_strdup (parts.text) : parts.html ? html_to_text (parts.html) : NULL;

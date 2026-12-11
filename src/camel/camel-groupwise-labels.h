@@ -50,6 +50,11 @@ void		camel_groupwise_labels_set_categories
 gchar *		camel_groupwise_labels_dup_tag	(CamelGroupwiseLabels *labels,
 						 const gchar *id);
 
+/* The type of the GroupWise category Evolution's built-in label @tag
+ * stands for: one of the four every mailbox has (Urgent, Personal,
+ * Follow-up, Low Priority); E_GW_CATEGORY_NORMAL for any other label */
+EGwCategoryType	camel_groupwise_labels_tag_type	(const gchar *tag);
+
 /* Whether the user flag @tag is a label (of Evolution or a category) */
 gboolean	camel_groupwise_labels_is_label	(CamelGroupwiseLabels *labels,
 						 const gchar *tag);

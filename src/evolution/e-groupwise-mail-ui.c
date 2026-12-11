@@ -46,6 +46,7 @@
 #include "e-groupwise-delete-dialog.h"
 #include "e-groupwise-events-port.h"
 #include "e-groupwise-invitation.h"
+#include "e-groupwise-offline-prep.h"
 #include "e-groupwise-phone-message.h"
 #include "e-groupwise-proxy-calendar.h"
 #include "e-groupwise-proxy-options.h"
@@ -64,6 +65,7 @@
 #define RESTORE_ACTION "groupwise-mail-restore"
 #define SETTINGS_ACTION "groupwise-account-settings"
 #define SHARE_ACTION "groupwise-folder-share"
+#define OFFLINE_PREP_ACTION "groupwise-offline-prep"
 #define ACCEPT_SHARE_ACTION "groupwise-share-accept"
 #define PHONE_MESSAGE_ACTION "new-menu-groupwise-phone-message"
 #define CALENDAR_SHARE_ACTION "groupwise-calendar-share"
@@ -79,6 +81,7 @@ static gboolean	selected_source_is_renamable	(EShellView *shell_view);
 #define TRUST_ACTION "groupwise-trust-sender"
 #define JUNK_SETTINGS_ACTION "groupwise-junk-settings"
 #define RETRACT_ACTION "groupwise-mail-retract"
+#define PURGE_ACTION "groupwise-mail-purge"
 #define STATUS_ACTION "groupwise-mail-status"
 #define RESEND_ACTION "groupwise-mail-resend"
 #define ACCEPT_ACTION "groupwise-invitation-accept"
@@ -324,6 +327,47 @@ register_new_items (EShellWindow *shell_window)
 	}
 }
 
+/* The store and the account of what is selected in the folder list (the
+ * account node or a folder) when it is an own GroupWise account, not a
+ * proxy account */
+static ESource *
+ref_selected_own_store (EShellView *shell_view,
+			CamelStore **out_store)
+{
+	EMFolderTree *folder_tree = NULL;
+	CamelStore *store = NULL;
+	ESource *account = NULL;
+	gchar *full_name = NULL;
+
+	g_object_get (e_shell_view_get_shell_sidebar (shell_view), "folder-tree", &folder_tree, NULL);
+	if (folder_tree && (em_folder_tree_get_selected (folder_tree, &store, &full_name) ||
+	    em_folder_tree_store_root_selected (folder_tree, &store)) && store &&
+	    !e_groupwise_ui_is_proxy_store (CAMEL_SERVICE (store)))
+		account = e_groupwise_ui_ref_account_source (shell_view_get_registry (shell_view), CAMEL_SERVICE (store));
+	if (account && out_store)
+		*out_store = g_object_ref (store);
+	g_clear_object (&store);
+	g_clear_object (&folder_tree);
+	g_free (full_name);
+
+	return account;
+}
+
+static void
+action_offline_prep_cb (EUIAction *action,
+			GVariant *parameter,
+			gpointer user_data)
+{
+	EShellView *shell_view = user_data;
+	CamelStore *store = NULL;
+	ESource *account = ref_selected_own_store (shell_view, &store);
+
+	if (account)
+		e_groupwise_offline_prep_show (shell_view, store, account);
+	g_clear_object (&account);
+	g_clear_object (&store);
+}
+
 static void
 action_share_cb (EUIAction *action,
 		 GVariant *parameter,
@@ -381,6 +425,127 @@ ref_groupwise_folder (EMailReader *reader)
 		g_clear_object (&folder);
 
 	return folder;
+}
+
+/* ------------------------------------------------------------------ */
+/* Delete and Purge: as in the GroupWise client, the messages are gone from
+ * every folder at once, without the Trash. The store does it: messages
+ * marked deleted are purged on an expunge (see groupwise_folder_sync_deleted) */
+
+typedef struct {
+	EShellView *shell_view;
+	CamelFolder *folder;
+	GPtrArray *uids;
+} PurgeData;
+
+static void
+purge_data_free (PurgeData *data)
+{
+	g_clear_object (&data->shell_view);
+	g_clear_object (&data->folder);
+	g_ptr_array_unref (data->uids);
+	g_free (data);
+}
+
+static void
+purge_thread (GTask *task,
+	      gpointer source_object,
+	      gpointer task_data,
+	      GCancellable *cancellable)
+{
+	PurgeData *data = task_data;
+	GError *error = NULL;
+	guint ii;
+
+	/* Deletions still to be sent go first, normally: an expunge purges
+	 * every message marked deleted in the folder */
+	if (!camel_folder_synchronize_sync (data->folder, FALSE, cancellable, &error)) {
+		g_task_return_error (task, error);
+		return;
+	}
+
+	camel_folder_freeze (data->folder);
+	for (ii = 0; ii < data->uids->len; ii++)
+		camel_folder_set_message_flags (data->folder, data->uids->pdata[ii],
+			CAMEL_MESSAGE_DELETED | CAMEL_MESSAGE_SEEN, CAMEL_MESSAGE_DELETED | CAMEL_MESSAGE_SEEN);
+	camel_folder_thaw (data->folder);
+
+	if (camel_folder_expunge_sync (data->folder, cancellable, &error))
+		g_task_return_boolean (task, TRUE);
+	else
+		g_task_return_error (task, error);
+}
+
+static void
+purge_done_cb (GObject *source_object,
+	       GAsyncResult *result,
+	       gpointer user_data)
+{
+	PurgeData *data = g_task_get_task_data (G_TASK (result));
+	GError *error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &error) &&
+	    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+		e_alert_submit (E_ALERT_SINK (e_shell_view_get_shell_content (data->shell_view)), "mail:async-error",
+			_("purging the messages"), error ? error->message : "", NULL);
+	g_clear_error (&error);
+}
+
+static void
+action_purge_cb (EUIAction *action,
+		 GVariant *parameter,
+		 gpointer user_data)
+{
+	EShellView *shell_view = user_data;
+	EMailReader *reader = ref_reader (shell_view);
+	CamelFolder *folder = reader ? ref_groupwise_folder (reader) : NULL;
+	GPtrArray *uids = folder ? e_mail_reader_get_selected_uids (reader) : NULL;
+	GtkWindow *parent = GTK_WINDOW (e_shell_view_get_shell_window (shell_view));
+	CamelStore *store = folder ? camel_folder_get_parent_store (folder) : NULL;
+	GtkWidget *dialog;
+
+	if (!uids || uids->len == 0)
+		goto out;
+
+	if (CAMEL_IS_OFFLINE_STORE (store) && !camel_offline_store_get_online (CAMEL_OFFLINE_STORE (store))) {
+		dialog = gtk_message_dialog_new (parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+			GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE, "%s", _("Purging needs a connection to the server"));
+		gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dialog), "%s",
+			_("Delete the messages instead: they go to the Trash with the next connection."));
+		gtk_dialog_run (GTK_DIALOG (dialog));
+		gtk_widget_destroy (dialog);
+		goto out;
+	}
+
+	/* The words of the GroupWise client */
+	dialog = gtk_message_dialog_new (parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+		GTK_MESSAGE_WARNING, GTK_BUTTONS_NONE, "%s",
+		_("Messages that are deleted and purged cannot be restored.\nContinue?"));
+	gtk_dialog_add_button (GTK_DIALOG (dialog), _("_Cancel"), GTK_RESPONSE_CANCEL);
+	gtk_style_context_add_class (gtk_widget_get_style_context (
+		gtk_dialog_add_button (GTK_DIALOG (dialog), _("Delete and _Purge"), GTK_RESPONSE_OK)),
+		"destructive-action");
+	gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_CANCEL);
+
+	if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_OK) {
+		PurgeData *data = g_new0 (PurgeData, 1);
+		GTask *task;
+
+		data->shell_view = g_object_ref (shell_view);
+		data->folder = g_object_ref (folder);
+		data->uids = g_ptr_array_ref (uids);
+		task = g_task_new (NULL, NULL, purge_done_cb, NULL);
+		g_task_set_task_data (task, data, (GDestroyNotify) purge_data_free);
+		g_task_run_in_thread (task, purge_thread);
+		g_object_unref (task);
+	}
+	gtk_widget_destroy (dialog);
+
+ out:
+	if (uids)
+		g_ptr_array_unref (uids);
+	g_clear_object (&folder);
+	g_clear_object (&reader);
 }
 
 /* The sender addresses of the messages, each once */
@@ -965,6 +1130,12 @@ update_actions_cb (EShellView *shell_view,
 	action_group = e_ui_manager_get_action_group (e_shell_view_get_ui_manager (shell_view), "mail");
 	set_visible (action_group, RESTORE_ACTION, trash != NULL);
 	set_visible (action_group, SETTINGS_ACTION, account != NULL);
+	{
+		ESource *own = ref_selected_own_store (shell_view, NULL);
+
+		set_visible (action_group, OFFLINE_PREP_ACTION, own != NULL);
+		g_clear_object (&own);
+	}
 	set_visible (action_group, SHARE_ACTION, !account && own_folder_selected (shell_view));
 	{
 		gchar *offer = reader ? dup_selected_share_offer (reader, NULL) : NULL;
@@ -975,6 +1146,7 @@ update_actions_cb (EShellView *shell_view,
 	/* Messages of GroupWise, not in the Trash */
 	set_visible (action_group, JUNK_MENU, folder && !trash && uids && uids->len > 0);
 	set_visible (action_group, JUNK_ACTION, folder && !trash);
+	set_visible (action_group, PURGE_ACTION, folder && uids && uids->len > 0);
 	set_visible (action_group, BLOCK_ACTION, folder && !trash);
 	set_visible (action_group, TRUST_ACTION, folder && !trash);
 	set_visible (action_group, JUNK_SETTINGS_ACTION, folder && !trash);
@@ -1103,6 +1275,52 @@ move_junk_menu (EUIManager *ui_manager)
 		e_ui_element_remove_child (popup, e_ui_element_get_child (popup, 0));
 	for (ii = 0; ii < order->len; ii++)
 		e_ui_element_add_child (popup, order->pdata[ii]);
+	g_ptr_array_unref (order);
+
+	e_ui_manager_changed (ui_manager);
+}
+
+/* An item merged at the end of a menu goes right after @anchor */
+static void
+move_item_after (EUIManager *ui_manager,
+		 const gchar *menu_id,
+		 const gchar *action,
+		 const gchar *anchor)
+{
+	EUIElement *root = e_ui_parser_get_root (e_ui_manager_get_parser (ui_manager));
+	EUIElement *menu = root ? e_ui_element_get_child_by_id (root, menu_id) : NULL;
+	EUIElement *last;
+	GPtrArray *order;
+	guint n, ii, at = G_MAXUINT;
+
+	n = menu ? e_ui_element_get_n_children (menu) : 0;
+	if (n < 2)
+		return;
+	last = e_ui_element_get_child (menu, n - 1);
+	if (e_ui_element_get_kind (last) != E_UI_ELEMENT_KIND_ITEM ||
+	    g_strcmp0 (e_ui_element_item_get_action (last), action) != 0)
+		return;
+
+	for (ii = 0; ii + 1 < n && at == G_MAXUINT; ii++) {
+		EUIElement *child = e_ui_element_get_child (menu, ii);
+
+		if (e_ui_element_get_kind (child) == E_UI_ELEMENT_KIND_ITEM &&
+		    g_strcmp0 (e_ui_element_item_get_action (child), anchor) == 0)
+			at = ii;
+	}
+	if (at == G_MAXUINT)
+		return;
+
+	order = g_ptr_array_new ();
+	for (ii = 0; ii + 1 < n; ii++) {
+		g_ptr_array_add (order, copy_element_deep (e_ui_element_get_child (menu, ii)));
+		if (ii == at)
+			g_ptr_array_add (order, copy_element_deep (last));
+	}
+	for (ii = 0; ii < n; ii++)
+		e_ui_element_remove_child (menu, e_ui_element_get_child (menu, 0));
+	for (ii = 0; ii < order->len; ii++)
+		e_ui_element_add_child (menu, order->pdata[ii]);
 	g_ptr_array_unref (order);
 
 	e_ui_manager_changed (ui_manager);
@@ -1644,8 +1862,16 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		  "<menu id='mail-folder-popup' is-popup='true'>"
 		    "<placeholder id='mail-folder-popup-actions'>"
 		      "<item action='" SETTINGS_ACTION "'/>"
+		      "<item action='" OFFLINE_PREP_ACTION "'/>"
 		    "</placeholder>"
 		    "<item action='" SHARE_ACTION "'/>"
+		  "</menu>"
+		  "<menu id='main-menu'>"
+		    "<submenu action='file-menu'>"
+		      "<placeholder id='long-running-actions'>"
+			"<item action='" OFFLINE_PREP_ACTION "'/>"
+		      "</placeholder>"
+		    "</submenu>"
 		  "</menu>"
 		  "<menu id='mail-message-popup' is-popup='true'>"
 		    "<submenu action='" JUNK_MENU "'>"
@@ -1680,6 +1906,12 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		  NULL,
 		  N_("Settings the GroupWise server keeps for the account: junk mail handling and more"),
 		  action_settings_cb, NULL, NULL, NULL },
+		{ OFFLINE_PREP_ACTION,
+		  "network-offline",
+		  N_("Prepare for _Offline Work…"),
+		  NULL,
+		  N_("Download the recent messages and synchronize the calendars and address books of the GroupWise account, to work without the server"),
+		  action_offline_prep_cb, NULL, NULL, NULL },
 		{ SHARE_ACTION,
 		  NULL,
 		  N_("S_haring…"),
@@ -1743,6 +1975,29 @@ e_groupwise_mail_ui_constructed (GObject *object)
 		  "</menu>"
 		"</eui>";
 
+	static const gchar *purge_eui =
+		"<eui>"
+		  "<menu id='mail-message-popup' is-popup='true'>"
+		    "<item action='" PURGE_ACTION "'/>"
+		  "</menu>"
+		  "<menu id='main-menu'>"
+		    "<submenu action='edit-menu'>"
+		      "<placeholder id='edit-actions'>"
+			"<item action='" PURGE_ACTION "'/>"
+		      "</placeholder>"
+		    "</submenu>"
+		  "</menu>"
+		"</eui>";
+
+	static const EUIActionEntry purge_entries[] = {
+		{ PURGE_ACTION,
+		  "edit-delete",
+		  N_("Delete and _Purge…"),
+		  "<Shift>Delete",
+		  N_("Remove the selected messages from every folder at once, without the Trash"),
+		  action_purge_cb, NULL, NULL, NULL }
+	};
+
 	static const EUIActionEntry share_entries[] = {
 		{ ACCEPT_SHARE_ACTION,
 		  "folder-new",
@@ -1782,6 +2037,16 @@ e_groupwise_mail_ui_constructed (GObject *object)
 
 	e_ui_manager_add_actions_with_eui_data (e_shell_view_get_ui_manager (shell_view), "mail", GETTEXT_PACKAGE,
 		share_entries, G_N_ELEMENTS (share_entries), shell_view, share_eui);
+
+	e_ui_manager_add_actions_with_eui_data (e_shell_view_get_ui_manager (shell_view), "mail", GETTEXT_PACKAGE,
+		purge_entries, G_N_ELEMENTS (purge_entries), shell_view, purge_eui);
+	move_item_after (e_shell_view_get_ui_manager (shell_view), "mail-message-popup", PURGE_ACTION, "mail-undelete");
+	{
+		EUIAction *purge = e_ui_manager_get_action (e_shell_view_get_ui_manager (shell_view), PURGE_ACTION);
+
+		if (purge)
+			e_ui_action_add_secondary_accel (purge, "<Shift>KP_Delete");
+	}
 
 	g_signal_connect (shell_view, "update-actions", G_CALLBACK (update_actions_cb), NULL);
 	setup_folder_tree ();

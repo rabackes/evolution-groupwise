@@ -27,6 +27,26 @@ G_BEGIN_DECLS
  * does not reach, and asks the user about the firewall then */
 void		e_groupwise_events_port_start	(EShell *shell);
 
+/* For the settings window */
+/* Evolution runs as a Flatpak: it cannot change the firewall itself */
+gboolean	e_groupwise_events_port_in_flatpak
+						(void);
+/* firewalld is there to open the port with */
+gboolean	e_groupwise_events_port_can_open
+						(void);
+/* Opens @port in the firewall (asks for the administrator's password);
+ * says so in a message when it cannot */
+void		e_groupwise_events_port_open	(GtkWindow *parent,
+						 guint port);
+/* The user chose "Do Not Ask Again" for @port / asks again */
+gboolean	e_groupwise_events_port_is_declined
+						(guint port);
+void		e_groupwise_events_port_ask_again
+						(guint port);
+/* The commands that open @port with firewalld, with a button that copies them */
+GtkWidget *	e_groupwise_events_port_commands_new
+						(guint port);
+
 G_END_DECLS
 
 #endif /* E_GROUPWISE_EVENTS_PORT_H */

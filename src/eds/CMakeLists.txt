@@ -5,6 +5,8 @@ add_library(egroupwise-eds SHARED
 	camel-groupwise-settings.h
 	e-gw-backend-utils.c
 	e-gw-backend-utils.h
+	e-gw-events-status.c
+	e-gw-events-status.h
 	e-gw-signature-mime.c
 	e-gw-signature-mime.h
 	e-source-groupwise-folder.c

@@ -14,6 +14,7 @@ src/camel/camel-groupwise-transport.c
 src/camel/camel-groupwise-utils.c
 src/eds/camel-groupwise-settings.c
 src/eds/e-gw-backend-utils.c
+src/eds/e-gw-events-status.c
 src/eds/e-gw-signature-mime.c
 src/eds/e-source-groupwise-folder.c
 src/evolution/e-groupwise-access-tab.c
@@ -21,12 +22,14 @@ src/evolution/e-groupwise-calendar-events.c
 src/evolution/e-groupwise-defaults.c
 src/evolution/e-groupwise-delete-dialog.c
 src/evolution/e-groupwise-events-port.c
+src/evolution/e-groupwise-events-tab.c
 src/evolution/e-groupwise-invitation.c
 src/evolution/e-groupwise-junk-tab.c
 src/evolution/e-groupwise-mailbox-tab.c
 src/evolution/e-groupwise-mail-ui.c
 src/evolution/e-groupwise-name-selector.c
 src/evolution/e-groupwise-new-item.c
+src/evolution/e-groupwise-offline-prep.c
 src/evolution/e-groupwise-phone-message.c
 src/evolution/e-groupwise-proxy-calendar.c
 src/evolution/e-groupwise-proxy-options.c
@@ -35,6 +38,7 @@ src/evolution/e-groupwise-reply-fixup.c
 src/evolution/e-groupwise-rule-editor.c
 src/evolution/e-groupwise-rule-runner.c
 src/evolution/e-groupwise-rules-tab.c
+src/evolution/e-groupwise-send-options.c
 src/evolution/e-groupwise-sent-items.c
 src/evolution/e-groupwise-settings-window.c
 src/evolution/e-groupwise-share-accept.c

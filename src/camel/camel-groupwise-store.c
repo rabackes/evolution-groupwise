@@ -28,6 +28,7 @@
 #include "camel-groupwise-labels.h"
 #include "camel-groupwise-settings.h"
 #include "camel-groupwise-store.h"
+#include "e-gw-events-status.h"
 
 struct _CamelGroupwiseStore {
 	CamelOfflineStore parent;
@@ -1285,6 +1286,9 @@ events_notified_cb (GObject *source_object,
 		for (ii = 0; ii < stores->len; ii++) {
 			CamelGroupwiseStore *store = stores->pdata[ii];
 
+			/* For the settings window */
+			e_gw_events_status_told (camel_service_get_uid (CAMEL_SERVICE (store)));
+
 			/* Not more often than every other second, whoever tells;
 			 * what is told in between is asked for right after (the
 			 * POA does not tell it again) */
@@ -1390,6 +1394,8 @@ events_listen (CamelGroupwiseStore *store,
 		}
 	}
 	g_mutex_unlock (&listeners_lock);
+	e_gw_events_status_set_listening (camel_service_get_uid (CAMEL_SERVICE (store)), store->events_port,
+		port && !store->events_port ? port : 0);
 
 	return store->events_port;
 }
@@ -1453,6 +1459,7 @@ events_thread (GTask *task,
 		g_clear_error (&error);
 		store->events_configured = FALSE;
 		store->events_cleared = TRUE;
+		e_gw_events_status_set_address (camel_service_get_uid (CAMEL_SERVICE (store)), NULL);
 	} else if (cnc) {
 		gchar *address = ask->port ? events_dup_local_address (store) : NULL;
 		guint port = address ? ask->port : 0;
@@ -1481,10 +1488,13 @@ events_thread (GTask *task,
 			g_free (store->events_told);
 			store->events_told = g_strdup (told);
 		}
+		e_gw_events_status_set_address (camel_service_get_uid (CAMEL_SERVICE (store)),
+			store->events_configured ? store->events_told : NULL);
 		/* Asking with "notify" lets the POA tell the next time */
 		if (store->events_configured)
 			events = e_gw_connection_get_events_sync (cnc, store->events_key, TRUE, port != 0, cancellable, &error);
 		if (events) {
+			e_gw_events_status_asked (camel_service_get_uid (CAMEL_SERVICE (store)));
 			/* Records the POA was to tell and did not, three times in
 			 * a row, and it never got through in this session: it
 			 * does not reach the port (a firewall, most likely).
