@@ -1029,6 +1029,34 @@ child_name_changed_cb (ESource *child,
 	g_object_unref (task);
 }
 
+/* The account has no field for SSL: the connection finds out whether the
+ * post office requires it. When it does, the account keeps it, so that
+ * later connections start with it (and need no probe without the password
+ * first) */
+static void
+remember_ssl (ESource *collection,
+	      CamelGroupwiseSettings *settings,
+	      EGwConnection *cnc)
+{
+	CamelNetworkSettings *network = CAMEL_NETWORK_SETTINGS (settings);
+	GError *local_error = NULL;
+
+	if (!e_gw_connection_get_use_ssl (cnc) ||
+	    camel_network_settings_get_security_method (network) != CAMEL_NETWORK_SECURITY_METHOD_NONE)
+		return;
+
+	camel_network_settings_set_security_method (network, CAMEL_NETWORK_SECURITY_METHOD_SSL_ON_ALTERNATE_PORT);
+	if (e_source_has_extension (collection, E_SOURCE_EXTENSION_SECURITY))
+		e_source_security_set_method (e_source_get_extension (collection, E_SOURCE_EXTENSION_SECURITY),
+			"ssl-on-alternate-port");
+	if (e_source_write_sync (collection, NULL, &local_error)) {
+		g_debug ("%s: the post office requires SSL, the account keeps it", e_source_get_uid (collection));
+	} else {
+		g_warning ("%s: SSL not saved in the account: %s", e_source_get_uid (collection), local_error->message);
+		g_clear_error (&local_error);
+	}
+}
+
 static ESourceAuthenticationResult
 gw_collection_authenticate_sync (EBackend *backend,
 				 const ENamedParameters *credentials,
@@ -1053,6 +1081,8 @@ gw_collection_authenticate_sync (EBackend *backend,
 	proxy = camel_groupwise_settings_dup_proxy (settings);
 	cnc = e_gw_backend_connect_sync (NULL, source, settings, proxy, credentials, &result,
 		out_certificate_pem, out_certificate_errors, cancellable, error);
+	if (cnc)
+		remember_ssl (source, settings, cnc);
 	g_object_unref (settings);
 	if (!cnc) {
 		g_free (proxy);

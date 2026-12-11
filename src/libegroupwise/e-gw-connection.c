@@ -44,6 +44,10 @@
 	"</SOAP-ENV:Body></SOAP-ENV:Envelope>"
 
 #define DEFAULT_TIMEOUT 60
+/* A post office that answers at all does so at once; without this, a
+ * firewall that drops the packets keeps each login waiting for the whole
+ * DEFAULT_TIMEOUT (unreachable on the road, without VPN) */
+#define REACH_TIMEOUT 10
 #define APPLICATION "Evolution"
 
 struct _EGwResponse {
@@ -303,6 +307,37 @@ describe_status (gint64 code)
 /* One request without session recovery. A GroupWise status other than 0
  * fails; the response is then handed out in @failed_response if requested. */
 
+/* Whether the post office takes a connection at all, within REACH_TIMEOUT */
+static gboolean
+check_reachable (EGwConnection *cnc,
+		 GCancellable *cancellable,
+		 GError **error)
+{
+	GSocketClient *client = g_socket_client_new ();
+	GSocketConnection *connection;
+	GError *local_error = NULL;
+
+	g_socket_client_set_timeout (client, REACH_TIMEOUT);
+	connection = g_socket_client_connect_to_host (client, cnc->host, cnc->port, cancellable, &local_error);
+	g_object_unref (client);
+	if (connection) {
+		g_io_stream_close (G_IO_STREAM (connection), NULL, NULL);
+		g_object_unref (connection);
+		return TRUE;
+	}
+
+	if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+		g_propagate_error (error, local_error);
+	} else {
+		g_debug ("%s:%u not reachable: %s", cnc->host, cnc->port, local_error->message);
+		g_set_error (error, E_GW_ERROR, E_GW_ERROR_CONNECTION,
+			_("The server %s cannot be reached: %s"), cnc->host, local_error->message);
+		g_error_free (local_error);
+	}
+
+	return FALSE;
+}
+
 static EGwResponse *
 post_request_once (EGwConnection *cnc,
 	      const gchar *action,
@@ -367,14 +402,21 @@ post_request_once (EGwConnection *cnc,
 					_("Error connecting to %s: %s"), url, local_error->message);
 				g_error_free (local_error);
 			}
-		} else if (SOUP_STATUS_IS_REDIRECTION (status) && !flipped) {
-			/* The POA answers plain http with a redirect if it wants SSL (and vice versa) */
-			cnc->use_ssl = !cnc->use_ssl;
+		} else if (SOUP_STATUS_IS_REDIRECTION (status) && !flipped && !cnc->use_ssl) {
+			/* The POA answers plain http with a redirect if it wants SSL */
+			cnc->use_ssl = TRUE;
 			flipped = TRUE;
 			g_clear_pointer (&bytes, g_bytes_unref);
 			g_object_unref (message);
 			g_free (url);
 			continue;
+		} else if (SOUP_STATUS_IS_REDIRECTION (status) && cnc->use_ssl) {
+			/* Never from SSL to plain http on the server's word: the
+			 * next request would carry the password unencrypted */
+			g_set_error (error, E_GW_ERROR, E_GW_ERROR_CONNECTION,
+				_("The server %s wants to switch to an unencrypted connection, which is not done for the password's sake"),
+				cnc->host);
+			g_clear_pointer (&bytes, g_bytes_unref);
 		} else if (status != SOUP_STATUS_OK && !bytes_contain_xml (bytes)) {
 			g_set_error (error, E_GW_ERROR, E_GW_ERROR_CONNECTION, _("HTTP %u %s"),
 				status, soup_message_get_reason_phrase (message));
@@ -485,6 +527,29 @@ login_locked (EGwConnection *cnc,
 		EGwResponse *failed = NULL;
 		GError *local_error = NULL;
 		gchar *ip;
+
+		if (!check_reachable (cnc, cancellable, &local_error)) {
+			g_propagate_error (error, local_error);
+			break;
+		}
+
+		/* Without SSL configured, a POA that requires it only says so in
+		 * its answer to the first request; that must not be the login
+		 * with the password. A request without anything secret first
+		 * switches the connection to SSL then. */
+		if (!cnc->use_ssl) {
+			EGwResponse *probe = post_request_once (cnc, "getTimestamp", NULL, FALSE, NULL, cancellable, NULL);
+
+			if (probe)
+				e_gw_response_free (probe);
+			if (g_cancellable_is_cancelled (cancellable)) {
+				g_cancellable_set_error_if_cancelled (cancellable, &local_error);
+				g_propagate_error (error, local_error);
+				break;
+			}
+			if (cnc->use_ssl)
+				g_debug ("%s:%u requires SSL: switched before the login", cnc->host, cnc->port);
+		}
 
 		response = post_request (cnc, "login", inner->str, FALSE, &failed, cancellable, &local_error);
 		if (response)
