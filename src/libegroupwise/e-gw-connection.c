@@ -1642,6 +1642,36 @@ e_gw_connection_decline_sync (EGwConnection *cnc,
 }
 
 gboolean
+e_gw_connection_delegate_sync (EGwConnection *cnc,
+			       const gchar *id,
+			       const gchar *comment,
+			       const gchar * const *emails,
+			       GCancellable *cancellable,
+			       GError **error)
+{
+	GString *inner;
+	guint ii;
+
+	g_return_val_if_fail (id != NULL, FALSE);
+	g_return_val_if_fail (emails != NULL && emails[0] != NULL, FALSE);
+
+	inner = g_string_new (NULL);
+	e_gw_xml_add_leaf (inner, "id", id);
+	if (comment && *comment)
+		e_gw_xml_add_leaf (inner, "commentToOrganizer", comment);
+	g_string_append (inner, "<distribution><recipients>");
+	for (ii = 0; emails[ii]; ii++) {
+		g_string_append (inner, "<recipient>");
+		e_gw_xml_add_leaf (inner, "email", emails[ii]);
+		e_gw_xml_add_leaf (inner, "distType", "TO");
+		g_string_append (inner, "</recipient>");
+	}
+	g_string_append (inner, "</recipients></distribution>");
+
+	return simple_call (cnc, "delegate", inner, cancellable, error);
+}
+
+gboolean
 e_gw_connection_retract_sync (EGwConnection *cnc,
 			      const gchar *id,
 			      const gchar *comment,

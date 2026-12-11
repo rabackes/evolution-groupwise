@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-12-11 17:18+0100\n"
+"POT-Creation-Date: 2026-12-11 17:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,25 +76,29 @@ msgstr ""
 msgid "no answer yet"
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:2514
+#: src/calendar/e-cal-backend-groupwise.c:1882
+msgid "The meeting names no one it is delegated to"
+msgstr ""
+
+#: src/calendar/e-cal-backend-groupwise.c:2621
 msgid ""
 "The owner of this shared calendar did not grant you the right to add "
 "appointments to it."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:2517
+#: src/calendar/e-cal-backend-groupwise.c:2624
 msgid ""
 "The owner of this shared calendar did not grant you the right to delete "
 "appointments from it."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:2520
+#: src/calendar/e-cal-backend-groupwise.c:2627
 msgid ""
 "The owner of this shared calendar did not grant you the right to change its "
 "appointments."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:2631
+#: src/calendar/e-cal-backend-groupwise.c:2738
 msgid ""
 "GroupWise makes the appointments of a series when the series is created: its "
 "rule cannot be changed to other days, and no appointments can be added. "
@@ -102,17 +106,17 @@ msgid ""
 "others."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:2769
+#: src/calendar/e-cal-backend-groupwise.c:2876
 msgid ""
 "A shared calendar takes appointments without attendees only. Create the "
 "meeting in your own calendar."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:3066
+#: src/calendar/e-cal-backend-groupwise.c:3198
 msgid "The server did not delete the appointment from the shared calendar."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:3108
+#: src/calendar/e-cal-backend-groupwise.c:3240
 #, c-format
 msgid ""
 "“%s” is the preparation or travel time of an appointment. Move or delete the "
@@ -120,7 +124,7 @@ msgid ""
 "“Travel Time” of the appointment."
 msgstr ""
 
-#: src/calendar/e-cal-backend-groupwise.c:3415
+#: src/calendar/e-cal-backend-groupwise.c:3547
 #, c-format
 msgid ""
 "“%s” is a meeting you organized in this calendar. Answer the invitation in "
@@ -562,11 +566,12 @@ msgid "Grant Proxy Access"
 msgstr ""
 
 #: src/evolution/e-groupwise-access-tab.c:157
-#: src/evolution/e-groupwise-invitation.c:176
+#: src/evolution/e-groupwise-invitation.c:187
+#: src/evolution/e-groupwise-invitation.c:245
 #: src/evolution/e-groupwise-junk-tab.c:70
 #: src/evolution/e-groupwise-mailbox-tab.c:302
-#: src/evolution/e-groupwise-mail-ui.c:524
-#: src/evolution/e-groupwise-mail-ui.c:703
+#: src/evolution/e-groupwise-mail-ui.c:525
+#: src/evolution/e-groupwise-mail-ui.c:704
 #: src/evolution/e-groupwise-offline-prep.c:691
 #: src/evolution/e-groupwise-phone-message.c:320
 #: src/evolution/e-groupwise-proxy-calendar.c:205
@@ -929,28 +934,59 @@ msgstr ""
 msgid "Notification"
 msgstr ""
 
-#: src/evolution/e-groupwise-invitation.c:154
+#: src/evolution/e-groupwise-invitation.c:164
 msgid "declining the invitation"
 msgstr ""
 
-#: src/evolution/e-groupwise-invitation.c:155
+#: src/evolution/e-groupwise-invitation.c:165
+msgid "delegating the invitation"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:166
 msgid "accepting the invitation"
 msgstr ""
 
-#: src/evolution/e-groupwise-invitation.c:174
+#: src/evolution/e-groupwise-invitation.c:185
 msgid "Decline with Message"
 msgstr ""
 
-#: src/evolution/e-groupwise-invitation.c:177
-#: src/evolution/e-groupwise-mail-ui.c:1848
+#: src/evolution/e-groupwise-invitation.c:188
+#: src/evolution/e-groupwise-mail-ui.c:1859
 msgid "_Decline"
 msgstr ""
 
-#: src/evolution/e-groupwise-invitation.c:187
+#: src/evolution/e-groupwise-invitation.c:198
 msgid "_Message to the organizer, why you decline:"
 msgid_plural "_Message to the organizers, why you decline:"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/evolution/e-groupwise-invitation.c:241
+msgid "Delegate To"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:243
+#: src/evolution/e-groupwise-rule-editor.c:238
+msgid "Delegate"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:246
+msgid "De_legate"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:255
+msgid ""
+"The delegates are invited in your place; the organizer is told. Then the "
+"item is deleted from your Mailbox."
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:265
+msgid "_Delegates:"
+msgstr ""
+
+#: src/evolution/e-groupwise-invitation.c:275
+msgid "_Comment to the organizer:"
+msgstr ""
 
 #: src/evolution/e-groupwise-junk-tab.c:68
 msgid "Add an Address or Domain"
@@ -1187,293 +1223,303 @@ msgstr ""
 msgid "Mailbox and Password"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:178
+#: src/evolution/e-groupwise-mail-ui.c:179
 msgid "restoring messages"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:307
+#: src/evolution/e-groupwise-mail-ui.c:308
 msgid "_Phone Message"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:309
+#: src/evolution/e-groupwise-mail-ui.c:310
 msgid "Write a GroupWise phone message: who called, and what the caller wants"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:490
+#: src/evolution/e-groupwise-mail-ui.c:491
 msgid "purging the messages"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:512
+#: src/evolution/e-groupwise-mail-ui.c:513
 msgid "Purging needs a connection to the server"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:514
+#: src/evolution/e-groupwise-mail-ui.c:515
 msgid ""
 "Delete the messages instead: they go to the Trash with the next connection."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:523
+#: src/evolution/e-groupwise-mail-ui.c:524
 msgid ""
 "Messages that are deleted and purged cannot be restored.\n"
 "Continue?"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:526
+#: src/evolution/e-groupwise-mail-ui.c:527
 msgid "Delete and _Purge"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:648
+#: src/evolution/e-groupwise-mail-ui.c:649
 msgid "updating the junk mail lists"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:675
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid "Junk the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:675
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid ""
 "Future mail goes into the Junk Mail folder; this message goes there now."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:675
+#: src/evolution/e-groupwise-mail-ui.c:676
 msgid "_Junk"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:676
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid "Block the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:676
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid ""
 "Future mail is not delivered; this message goes into the Junk Mail folder."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:676
+#: src/evolution/e-groupwise-mail-ui.c:677
 msgid "_Block"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:677
+#: src/evolution/e-groupwise-mail-ui.c:678
 msgid "Trust the Sender"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:677
+#: src/evolution/e-groupwise-mail-ui.c:678
 msgid ""
 "Mail from the sender is never junk; this message goes back into the Mailbox."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:677
+#: src/evolution/e-groupwise-mail-ui.c:678
 msgid "_Trust"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:717
+#: src/evolution/e-groupwise-mail-ui.c:718
 #, c-format
 msgid "Only the _address %s"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:719
+#: src/evolution/e-groupwise-mail-ui.c:720
 #, c-format
 msgid "Only the _addresses of the %u senders"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:723
+#: src/evolution/e-groupwise-mail-ui.c:724
 #, c-format
 msgid "The whole _domain %s (with its subdomains)"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:725
+#: src/evolution/e-groupwise-mail-ui.c:726
 msgid "Their whole _domains (with their subdomains)"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:731
+#: src/evolution/e-groupwise-mail-ui.c:732
 msgid ""
 "This applies to Internet mail only; the lists are in the GroupWise Settings "
 "of the account."
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1730
-#: src/evolution/e-groupwise-mail-ui.c:1770
-#: src/evolution/e-groupwise-mail-ui.c:1917
+#: src/evolution/e-groupwise-mail-ui.c:1740
+#: src/evolution/e-groupwise-mail-ui.c:1780
+#: src/evolution/e-groupwise-mail-ui.c:1934
 msgid "S_haring…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1732
+#: src/evolution/e-groupwise-mail-ui.c:1742
 msgid "Share the address book with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1736
-#: src/evolution/e-groupwise-mail-ui.c:1776
+#: src/evolution/e-groupwise-mail-ui.c:1746
+#: src/evolution/e-groupwise-mail-ui.c:1786
 msgid "_Rename…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1738
+#: src/evolution/e-groupwise-mail-ui.c:1748
 msgid "Rename the address book, in GroupWise as well"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1764
+#: src/evolution/e-groupwise-mail-ui.c:1774
 msgid "Add Pro_xy Calendar…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1766
+#: src/evolution/e-groupwise-mail-ui.c:1776
 msgid ""
 "Show the calendar of a user who granted you proxy rights below this account"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1772
+#: src/evolution/e-groupwise-mail-ui.c:1782
 msgid "Share the calendar with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1778
+#: src/evolution/e-groupwise-mail-ui.c:1788
 msgid "Rename the calendar, in GroupWise as well"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1787
+#: src/evolution/e-groupwise-mail-ui.c:1797
 msgid "Delete This _Occurrence…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1788
+#: src/evolution/e-groupwise-mail-ui.c:1798
 msgid "Delete All Occ_urrences…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1830
+#: src/evolution/e-groupwise-mail-ui.c:1841
 msgid "_Restore"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1832
+#: src/evolution/e-groupwise-mail-ui.c:1843
 msgid "Put the selected messages back into the folders they were deleted from"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1836
+#: src/evolution/e-groupwise-mail-ui.c:1847
 msgid "_Accept"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1838
+#: src/evolution/e-groupwise-mail-ui.c:1849
 msgid ""
 "Accept the selected appointments, tasks and notes, as the organizer "
 "suggested them (busy, free …)"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1842
+#: src/evolution/e-groupwise-mail-ui.c:1853
 msgid "Accept _Tentatively"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1844
+#: src/evolution/e-groupwise-mail-ui.c:1855
 msgid "Accept the selected appointments tentatively"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1850
+#: src/evolution/e-groupwise-mail-ui.c:1861
 msgid "Decline the selected appointments, tasks and notes"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1854
+#: src/evolution/e-groupwise-mail-ui.c:1865
 msgid "Decline with _Message…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1856
+#: src/evolution/e-groupwise-mail-ui.c:1867
 msgid ""
 "Decline the selected appointments, tasks and notes and tell the organizer why"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1905
+#: src/evolution/e-groupwise-mail-ui.c:1871
+msgid "De_legate and Delete…"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1873
+msgid ""
+"Pass the selected appointments, tasks and notes on to others, who are "
+"invited in your place, and delete them"
+msgstr ""
+
+#: src/evolution/e-groupwise-mail-ui.c:1922
 msgid "GroupWise _Settings…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1907
+#: src/evolution/e-groupwise-mail-ui.c:1924
 msgid ""
 "Settings the GroupWise server keeps for the account: junk mail handling and "
 "more"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1911
+#: src/evolution/e-groupwise-mail-ui.c:1928
 msgid "Prepare for _Offline Work…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1913
+#: src/evolution/e-groupwise-mail-ui.c:1930
 msgid ""
 "Download the recent messages and synchronize the calendars and address books "
 "of the GroupWise account, to work without the server"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1919
+#: src/evolution/e-groupwise-mail-ui.c:1936
 msgid "Share the folder with other GroupWise users, or see who shares it"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1921
+#: src/evolution/e-groupwise-mail-ui.c:1938
 msgid "GroupWise _Junk Mail"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1924
+#: src/evolution/e-groupwise-mail-ui.c:1941
 msgid "Junk Mail _Settings…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1926
+#: src/evolution/e-groupwise-mail-ui.c:1943
 msgid "The junk mail handling of GroupWise: settings and lists"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1930
+#: src/evolution/e-groupwise-mail-ui.c:1947
 msgid "_Junk the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1932
+#: src/evolution/e-groupwise-mail-ui.c:1949
 msgid "Put the sender or the sender's domain onto the junk list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1936
+#: src/evolution/e-groupwise-mail-ui.c:1953
 msgid "_Block the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1938
+#: src/evolution/e-groupwise-mail-ui.c:1955
 msgid "Put the sender or the sender's domain onto the block list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1942
+#: src/evolution/e-groupwise-mail-ui.c:1959
 msgid "_Trust the Sender…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1944
+#: src/evolution/e-groupwise-mail-ui.c:1961
 msgid "Put the sender or the sender's domain onto the trust list of GroupWise"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1948
+#: src/evolution/e-groupwise-mail-ui.c:1965
 msgid "Delivery _Status…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1950
+#: src/evolution/e-groupwise-mail-ui.c:1967
 msgid ""
 "What happened to the message at each recipient: delivered, opened, deleted …"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1954
+#: src/evolution/e-groupwise-mail-ui.c:1971
 msgid "Resen_d…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1956
+#: src/evolution/e-groupwise-mail-ui.c:1973
 msgid ""
 "Open the message to change it and send it anew; sending asks whether the "
 "original is retracted"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1960
+#: src/evolution/e-groupwise-mail-ui.c:1977
 msgid "Re_tract…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1962
+#: src/evolution/e-groupwise-mail-ui.c:1979
 msgid "Take the selected messages back from the recipients' mailboxes"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1995
+#: src/evolution/e-groupwise-mail-ui.c:2012
 msgid "Delete and _Purge…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:1997
+#: src/evolution/e-groupwise-mail-ui.c:2014
 msgid ""
 "Remove the selected messages from every folder at once, without the Trash"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:2004
+#: src/evolution/e-groupwise-mail-ui.c:2021
 msgid "Install Shared _Folder…"
 msgstr ""
 
-#: src/evolution/e-groupwise-mail-ui.c:2006
+#: src/evolution/e-groupwise-mail-ui.c:2023
 msgid ""
 "Accept the folder this notification offers: it is added to the folder list"
 msgstr ""
@@ -2247,10 +2293,6 @@ msgstr ""
 
 #: src/evolution/e-groupwise-rule-editor.c:237
 msgid "Forward as attachment"
-msgstr ""
-
-#: src/evolution/e-groupwise-rule-editor.c:238
-msgid "Delegate"
 msgstr ""
 
 #: src/evolution/e-groupwise-rule-editor.c:239
@@ -3496,7 +3538,7 @@ msgstr ""
 msgid "The server returned no ID"
 msgstr ""
 
-#: src/libegroupwise/e-gw-connection.c:1734
+#: src/libegroupwise/e-gw-connection.c:1764
 msgid "The server started no free/busy search"
 msgstr ""
 

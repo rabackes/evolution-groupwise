@@ -1804,6 +1804,109 @@ answer_comment (ICalComponent *comp)
 	return comment;
 }
 
+static void
+add_delegate (GPtrArray *emails,
+	      const gchar *value)
+{
+	const gchar *email = e_cal_util_strip_mailto (value);
+	guint ii;
+
+	if (!email || !*email)
+		return;
+	for (ii = 0; ii < emails->len; ii++) {
+		if (!g_ascii_strcasecmp (emails->pdata[ii], email))
+			return;
+	}
+	g_ptr_array_add (emails, g_strdup (email));
+}
+
+/* Those the user delegated @comp to: the DELEGATED-TO of the user's
+ * attendee, and the attendees DELEGATED-FROM the user (NULL-terminated,
+ * NULL when there are none) */
+static gchar **
+dup_delegates (ICalComponent *comp,
+	       const gchar *user_email)
+{
+	GPtrArray *emails = g_ptr_array_new_with_free_func (g_free);
+	ICalProperty *prop;
+
+	/* (through ECalComponentAttendee: the parameters differ between
+	 * libical 3 and 4) */
+	for (prop = i_cal_component_get_first_property (comp, I_CAL_ATTENDEE_PROPERTY); prop;
+	     g_object_unref (prop), prop = i_cal_component_get_next_property (comp, I_CAL_ATTENDEE_PROPERTY)) {
+		ECalComponentAttendee *attendee = e_cal_component_attendee_new_from_property (prop);
+		const gchar *email = attendee ? e_cal_util_strip_mailto (e_cal_component_attendee_get_value (attendee)) : NULL;
+
+		if (!attendee)
+			continue;
+		if (email && user_email && !g_ascii_strcasecmp (email, user_email)) {
+			add_delegate (emails, e_cal_component_attendee_get_delegatedto (attendee));
+		} else {
+			const gchar *from = e_cal_util_strip_mailto (e_cal_component_attendee_get_delegatedfrom (attendee));
+
+			if (from && user_email && !g_ascii_strcasecmp (from, user_email))
+				add_delegate (emails, email);
+		}
+		e_cal_component_attendee_free (attendee);
+	}
+
+	if (!emails->len) {
+		g_ptr_array_unref (emails);
+		return NULL;
+	}
+	g_ptr_array_set_free_func (emails, NULL);
+	g_ptr_array_add (emails, NULL);
+
+	return (gchar **) g_ptr_array_free (emails, FALSE);
+}
+
+/* The user delegated the received item @id (Evolution's "Delegate
+ * Meeting"): GroupWise invites the delegates and tells the organizer.
+ * @only_once: nothing when the item is delegated already (the iTIP message
+ * after the change) */
+static gboolean
+delegate_received (EGwConnection *cnc,
+		   const gchar *id,
+		   ICalComponent *comp,
+		   const gchar *user_email,
+		   gboolean only_once,
+		   GCancellable *cancellable,
+		   GError **error)
+{
+	gchar **delegates = dup_delegates (comp, user_email);
+	gchar *comment;
+	gboolean success;
+
+	if (!delegates) {
+		g_set_error_literal (error, E_CLIENT_ERROR, E_CLIENT_ERROR_INVALID_ARG,
+			_("The meeting names no one it is delegated to"));
+		return FALSE;
+	}
+
+	if (only_once) {
+		EGwResponse *response = e_gw_connection_get_item_sync (cnc, id, "status", cancellable, NULL);
+		gboolean delegated = response && e_gw_xml_get_bool (e_gw_response_get_node (response), "item/status/delegated");
+
+		if (response)
+			e_gw_response_free (response);
+		if (delegated) {
+			g_strfreev (delegates);
+			return TRUE;
+		}
+	}
+
+	comment = answer_comment (comp);
+	g_debug ("delegating %s to %u addresses", id, g_strv_length (delegates));
+	success = e_gw_connection_delegate_sync (cnc, id, comment, (const gchar * const *) delegates, cancellable, error);
+	/* As the GroupWise client ("Delegate and Delete"): the item goes */
+	if (success)
+		success = e_gw_connection_remove_item_sync (cnc, id, cancellable, error);
+	g_free (comment);
+	g_strfreev (delegates);
+
+	return success;
+}
+
 /* Only the personal fields of @comp (alarm, subject) onto the item @current */
 static gboolean
 apply_personal (EGwConnection *cnc,
@@ -1861,6 +1964,10 @@ save_received (ECalBackendGroupwise *cbgw,
 			g_free (level);
 		} else if (new_partstat == I_CAL_PARTSTAT_DECLINED) {
 			success = e_gw_connection_decline_sync (cnc, id, comment, cancellable, error);
+		} else if (new_partstat == I_CAL_PARTSTAT_DELEGATED) {
+			success = delegate_received (cnc, id, comp, user_email, FALSE, cancellable, error);
+			if (success)
+				e_cal_meta_backend_schedule_refresh (E_CAL_META_BACKEND (cbgw));
 		}
 		g_free (comment);
 
@@ -2938,6 +3045,9 @@ retract_meeting (ECalBackendGroupwise *cbgw,
 	return success;
 }
 
+static gboolean receive_answer (ECalBackendGroupwise *cbgw, EGwConnection *cnc, ECalCache *cache, ICalComponent *comp,
+				ICalPropertyMethod method, const gchar *item_extra, GCancellable *cancellable, GError **error);
+
 static void
 ecb_groupwise_send_objects_sync (ECalBackendSync *sync_backend,
 				 EDataCal *cal,
@@ -2965,6 +3075,28 @@ ecb_groupwise_send_objects_sync (ECalBackendSync *sync_backend,
 		     g_object_unref (sub), sub = i_cal_component_get_next_component (toplevel, kind))
 			success = retract_meeting (cbgw, cnc, cache, sub, cancellable, &local_error);
 		g_clear_object (&sub);
+		g_clear_object (&cache);
+		g_clear_object (&cnc);
+	} else if (toplevel && i_cal_component_isa (toplevel) == I_CAL_VCALENDAR_COMPONENT &&
+		   e_cal_util_component_has_property (toplevel, I_CAL_METHOD_PROPERTY) &&
+		   (i_cal_component_get_method (toplevel) == I_CAL_METHOD_REQUEST ||
+		    i_cal_component_get_method (toplevel) == I_CAL_METHOD_REPLY) &&
+		   e_cal_meta_backend_ensure_connected_sync (E_CAL_META_BACKEND (cbgw), cancellable, NULL)) {
+		/* Evolution's "Delegate Meeting" sends the request to the
+		 * delegates and the reply to the organizer: GroupWise does both
+		 * with one delegation (once, whichever message comes first) */
+		EGwConnection *cnc = ref_connection (cbgw, NULL);
+		ECalCache *cache = e_cal_meta_backend_ref_cache (E_CAL_META_BACKEND (cbgw));
+		gchar *user_email = dup_user_email (cbgw);
+
+		for (sub = i_cal_component_get_first_component (toplevel, kind); sub && cnc && cache && !local_error;
+		     g_object_unref (sub), sub = i_cal_component_get_next_component (toplevel, kind)) {
+			if (user_partstat (sub, user_email) == I_CAL_PARTSTAT_DELEGATED)
+				receive_answer (cbgw, cnc, cache, sub, i_cal_component_get_method (toplevel), NULL,
+					cancellable, &local_error);
+		}
+		g_clear_object (&sub);
+		g_free (user_email);
 		g_clear_object (&cache);
 		g_clear_object (&cnc);
 	}
@@ -3419,6 +3551,18 @@ receive_answer (ECalBackendGroupwise *cbgw,
 		g_free (id);
 		g_free (extra);
 		g_free (user_email);
+		return TRUE;
+	}
+	/* Delegated: GroupWise passes the item on itself */
+	if (g_strcmp0 (source, "received") == 0 && partstat == I_CAL_PARTSTAT_DELEGATED) {
+		success = delegate_received (cnc, id, comp, user_email, TRUE, cancellable, error);
+		e_gw_response_free (response);
+		g_free (source);
+		g_free (id);
+		g_free (extra);
+		g_free (user_email);
+		if (success)
+			e_cal_meta_backend_schedule_refresh (E_CAL_META_BACKEND (cbgw));
 		return TRUE;
 	}
 	if (g_strcmp0 (source, "received") != 0 || (partstat != I_CAL_PARTSTAT_ACCEPTED &&

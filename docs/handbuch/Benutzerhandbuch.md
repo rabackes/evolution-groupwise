@@ -313,6 +313,8 @@ Evolution zeigt alle Ordner des GroupWise-Postfachs, wie der GroupWise-Client zu
 
 - **Einladungen** in der Mailbox erscheinen als Nachrichten; beantworten Sie sie in der Nachrichtenansicht, im Kalender oder wie im GroupWise-Client direkt in der Nachrichtenliste: Ganz oben im Kontextmenü eines Termins, einer Aufgabe oder einer Notiz stehen `Akzeptieren`, `Vorläufig akzeptieren` (nur bei Terminen), `Ablehnen` und `Ablehnen mit Nachricht …`. Sie gelten für alle markierten Einladungen. Bei `Ablehnen mit Nachricht …` schreiben Sie dem Organisator, warum Sie ablehnen; er sieht den Text wie im GroupWise-Client im Zustellstatus der Besprechung. Hat er in seinen Sendeoptionen eine Benachrichtigung bei Ablehnung eingestellt, erhält er außerdem eine Nachricht. `Akzeptieren` übernimmt die Verfügbarkeit, die der Organisator vorgeschlagen hat (etwa „Beschäftigt“ oder „Frei“). Beantwortete Einladungen verschwinden wie im GroupWise-Client aus der Mailbox.
 
+- **Delegieren**: `Delegieren und löschen …` im selben Kontextmenü gibt eine Einladung an andere weiter, die an Ihrer Stelle teilnehmen. Wählen Sie die Delegierten aus (mit Adressvervollständigung, über `Delegierte:` auch aus dem Adressbuch) und schreiben Sie auf Wunsch einen Kommentar an den Organisator. GroupWise lädt die Delegierten ein, ihre Einladung trägt den Zusatz „-Delegated“ im Betreff; der Organisator erhält die Mitteilung, dass Teilnehmer hinzugekommen sind, und sieht Ihren Kommentar im Zustellstatus. Ihre Einladung wird danach gelöscht (sie kommt in den Papierkorb), damit sie nicht ein zweites Mal delegiert werden kann; eine gesendete Kopie der Delegierung steht in Ihrem Kalender – wie im GroupWise-Client.
+
 Evolution prüft regelmäßig auf neue Nachrichten. Zwischen zwei vollständigen Abgleichen (höchstens alle 15 Minuten) fragt es nur die Änderungen seit dem letzten Mal ab.
 
 ## 4.2 Schreiben und Senden
@@ -694,6 +696,8 @@ Klicken Sie in der Kalenderliste mit der rechten Maustaste auf einen Kalender Ih
 
 Besprechungen verschickt und beantwortet GroupWise selbst. Evolution sendet für diese Kalender keine eigenen Einladungs-E-Mails.
 
+- **Delegieren**: Eine empfangene Besprechung geben Sie mit `Besprechung delegieren …` im Kontextmenü des Termins weiter, oder in der Mailbox mit `Delegieren und löschen …` ([4.1](#mail-ordner)). GroupWise lädt die Delegierten ein und benachrichtigt den Organisator; Evolution verschickt dafür keine eigene E-Mail. Wie im GroupWise-Client wird die Besprechung danach bei Ihnen gelöscht.
+
 - **Einladen**: Legen Sie einen Termin mit Teilnehmern an und senden Sie ihn. Die Teilnehmer erhalten eine GroupWise-Einladung; ihre Antworten erscheinen am Termin. Wie im GroupWise-Client stehen Sie selbst – genauer: der Inhaber des gewählten Kalenders – bei einer neuen Besprechung bereits als Teilnehmer in der Liste, mit dem Status „Angenommen“. Wählen Sie oben einen anderen GroupWise-Kalender, tauscht Evolution den Eintrag aus. Lassen Sie den Eintrag stehen: An Ihrer eigenen Kopie der Besprechung hängen Ihre Erinnerung, Ihre Kategorien und Ihre Reisezeit ([5.7](#kal-reisezeit)). Ohne ihn hat die Besprechung keine Reisezeit – und wie im GroupWise-Client erscheint sie dann auch nicht in Ihrem Kalender, sondern nur in den Ausgangsnachrichten. Eine Annahmeregel für eigene Termine (z. B. „eigenen Termin akzeptieren“) greift wie beim GroupWise-Client.
 
 - **Ändern**: Eine geänderte Besprechung wird erneut an die Teilnehmer gesendet. Ihre persönlichen Angaben – Erinnerung und ein für sich selbst geänderter Betreff – betreffen nur Ihre eigene Kopie und lösen keinen neuen Versand aus.
@@ -923,7 +927,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 |---|---|
 | Benutzerdefinierte Serie nach einzelnen Daten („Datumsangaben“) | fehlt; Evolution legt Serien nach einer Regel an (täglich, wöchentlich, monatlich, jährlich), mit Ausnahmen. |
 | Regel einer Serie ändern, Termine zu einer Serie hinzufügen | nicht möglich; die nicht mehr gewünschten Termine löschen und eine neue Serie anlegen ([5.2](#kal-termine)). |
-| Einladungen delegieren, neue Zeit vorschlagen | fehlt; eine delegierte Einladung wird als Status angezeigt. |
+| Einladungen delegieren, neue Zeit vorschlagen | Delegieren ja ([5.3](#kal-besprechungen)); eine neue Zeit vorschlagen fehlt. |
 | Proxy-Kalender hinzufügen und beschreiben | ja ([5.1](#kal-proxy)), beschreibbar nach den gewährten Rechten. Ein in Evolution hinzugefügter Proxy-Kalender bleibt in Evolution und erscheint nicht im GroupWise-Client. |
 | Archiv | Das GroupWise-Archiv hat ein eigenes, nicht offengelegtes Format und lässt sich nur mit dem GroupWise-Client lesen. |
 | Besprechungen mit Teams, Zoom oder WebEx planen | fehlt. |

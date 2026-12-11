@@ -313,6 +313,8 @@ Evolution shows all folders of the GroupWise mailbox, like the GroupWise client,
 
 - **Invitations** in the Mailbox appear as messages; answer them in the message view, in the calendar or, like in the GroupWise client, right in the message list: the context menu of an appointment, task or note has `Accept`, `Accept Tentatively` (appointments only), `Decline` and `Decline with Message…` at the top. They apply to all selected invitations. With `Decline with Message…` you tell the organizer why you decline; like in the GroupWise client, the organizer sees the text in the meeting’s delivery status. With a return notification for declines set in the send options, the organizer also gets a message. `Accept` takes the availability the organizer suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the GroupWise client.
 
+- **Delegating**: `Delegate and Delete…` in the same context menu passes an invitation on to others, who attend in your place. Choose the delegates (with address completion, or from the address book through `Delegates:`) and, if you like, write a comment to the organizer. GroupWise invites the delegates; their invitation has “-Delegated” added to the subject. The organizer is told that attendees were added and sees your comment in the delivery status. Your invitation is then deleted (it goes to the Trash), so it cannot be delegated a second time; a sent copy of the delegation is in your calendar – as in the GroupWise client.
+
 Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only asks for the changes since the last time.
 
 ## 4.2 Writing and Sending
@@ -694,6 +696,8 @@ Right-click a calendar of your GroupWise account in the calendar list and choose
 
 GroupWise itself sends and answers meetings. Evolution does not send invitation e-mails of its own for these calendars.
 
+- **Delegating**: pass a received meeting on with `Delegate Meeting…` in the appointment's context menu, or in the Mailbox with `Delegate and Delete…` ([4.1](#mail-ordner)). GroupWise invites the delegates and tells the organizer; Evolution sends no e-mail of its own for it. As in the GroupWise client, the meeting is then deleted on your side.
+
 - **Inviting**: create an appointment with attendees and send it. The attendees get a GroupWise invitation; their replies appear on the appointment. As in the GroupWise client, you yourself – more precisely, the owner of the chosen calendar – already stand in the attendee list of a new meeting, with the status “Accepted”. Choose another GroupWise calendar at the top, and Evolution swaps the entry. Leave the entry in place: your own copy of the meeting carries your reminder, your categories and your travel time ([5.7](#kal-reisezeit)). Without it, the meeting has no travel time – and, as in the GroupWise client, it then does not appear in your calendar either, only in Sent Items. An acceptance rule for your own appointments (e.g. “accept own appointment”) applies as in the GroupWise client.
 
 - **Changing**: a changed meeting is sent to the attendees again. Your personal details – reminder and a subject changed only for yourself – affect only your own copy and do not trigger a new send.
@@ -923,7 +927,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 |---|---|
 | Custom recurrence by individual dates | missing; Evolution creates series by a rule (daily, weekly, monthly, yearly), with exceptions. |
 | Changing a series’ rule, adding appointments to a series | not possible; delete the appointments no longer wanted and create a new series ([5.2](#kal-termine)). |
-| Delegating invitations, proposing a new time | missing; a delegated invitation is shown as a status. |
+| Delegating invitations, proposing a new time | delegating yes ([5.3](#kal-besprechungen)); proposing a new time is missing. |
 | Adding and writing to proxy calendars | yes ([5.1](#kal-proxy)), writable according to the rights granted. A proxy calendar added in Evolution stays in Evolution and does not appear in the GroupWise client. |
 | Archive | GroupWise’s archive has its own, undisclosed format and can only be read with the GroupWise client. |
 | Scheduling meetings with Teams, Zoom or WebEx | missing. |

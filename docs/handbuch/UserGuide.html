@@ -591,6 +591,13 @@ created, renamed, moved and deleted. System folders such as the Mailbox or the T
 		notification for declines set in the send options, the organizer also gets a message. <span class="menu">Accept</span> takes the availability the organizer
 		suggested (such as “Busy” or “Free”). Answered invitations disappear from the Mailbox, like in the
 		GroupWise client.</li>
+	<li><b>Delegating</b>: <span class="menu">Delegate and Delete…</span> in the same context menu passes an invitation
+		on to others, who attend in your place. Choose the delegates (with address completion, or from the
+		address book through <span class="menu">Delegates:</span>) and, if you like, write a comment to the
+		organizer. GroupWise invites the delegates; their invitation has “-Delegated” added to the subject.
+		The organizer is told that attendees were added and sees your comment in the delivery status. Your
+		invitation is then deleted (it goes to the Trash), so it cannot be delegated a second time; a sent
+		copy of the delegation is in your calendar – as in the GroupWise client.</li>
 </ul>
 <p>Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only
 asks for the changes since the last time.</p>
@@ -1204,6 +1211,11 @@ you decide how the calendar appears in the list; the suggested name is the user�
 <p>GroupWise itself sends and answers meetings. Evolution does not send invitation e-mails of its own for
 these calendars.</p>
 <ul>
+	<li><b>Delegating</b>: pass a received meeting on with <span class="menu">Delegate Meeting…</span> in the
+		appointment's context menu, or in the Mailbox with <span class="menu">Delegate and Delete…</span>
+		(<a href="#mail-ordner">4.1</a>). GroupWise invites the delegates and tells the organizer; Evolution
+		sends no e-mail of its own for it. As in the GroupWise client, the meeting is then deleted on your
+		side.</li>
 	<li><b>Inviting</b>: create an appointment with attendees and send it. The attendees get a GroupWise
 		invitation; their replies appear on the appointment. As in the GroupWise client, you yourself – more
 		precisely, the owner of the chosen calendar – already stand in the attendee list of a new meeting,
@@ -1609,7 +1621,7 @@ April 2026) and reflects the state of <b>version 0.11.4</b>; it is kept up to da
 		<td>not possible; delete the appointments no longer wanted and create a new series
 		(<a href="#kal-termine">5.2</a>).</td></tr>
 	<tr><td>Delegating invitations, proposing a new time</td>
-		<td>missing; a delegated invitation is shown as a status.</td></tr>
+		<td>delegating yes (<a href="#kal-besprechungen">5.3</a>); proposing a new time is missing.</td></tr>
 	<tr><td>Adding and writing to proxy calendars</td>
 		<td>yes (<a href="#kal-proxy">5.1</a>), writable according to the rights granted. A proxy calendar
 		added in Evolution stays in Evolution and does not appear in the GroupWise client.</td></tr>

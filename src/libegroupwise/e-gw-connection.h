@@ -331,6 +331,16 @@ gboolean	e_gw_connection_decline_sync	(EGwConnection *cnc,
 						 GCancellable *cancellable,
 						 GError **error);
 
+/* Passes a received calendar item on to others (NULL-terminated e-mail
+ * addresses): they are invited instead of the user, the organizer is told
+ * with @comment; the user's item stays, marked delegated */
+gboolean	e_gw_connection_delegate_sync	(EGwConnection *cnc,
+						 const gchar *id,
+						 const gchar *comment,
+						 const gchar * const *emails,
+						 GCancellable *cancellable,
+						 GError **error);
+
 /* Withdraws an item the user sent from all mailboxes */
 gboolean	e_gw_connection_retract_sync	(EGwConnection *cnc,
 						 const gchar *id,
