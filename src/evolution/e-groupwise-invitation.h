@@ -21,6 +21,7 @@
 
 #include <camel/camel.h>
 #include <shell/e-shell-view.h>
+#include <libecal/libecal.h>
 
 G_BEGIN_DECLS
 
@@ -48,6 +49,15 @@ void		e_groupwise_invitation_answer	(EShellView *shell_view,
 						 CamelFolder *folder,
 						 GPtrArray *uids,
 						 EGroupwiseInvitationAnswer answer);
+
+/* "Delegate and Delete" for a received meeting in the calendar: @item_id
+ * of the GroupWise calendar @calendar; @client is refreshed afterwards */
+void		e_groupwise_invitation_delegate_event
+						(EShellView *shell_view,
+						 ESourceRegistry *registry,
+						 ESource *calendar,
+						 const gchar *item_id,
+						 ECalClient *client);
 
 G_END_DECLS
 

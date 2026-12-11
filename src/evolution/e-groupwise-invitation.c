@@ -54,6 +54,7 @@ typedef struct {
 	EGroupwiseInvitationAnswer answer;
 	gchar *comment;		/* to the organizer; NULL: none */
 	gchar **delegates;	/* the e-mail addresses to delegate to */
+	ECalClient *client;	/* (from the calendar) refreshed afterwards */
 } AnswerData;
 
 static void
@@ -68,6 +69,7 @@ answer_data_free (gpointer ptr)
 	g_clear_pointer (&data->uids, g_ptr_array_unref);
 	g_free (data->comment);
 	g_strfreev (data->delegates);
+	g_clear_object (&data->client);
 	g_free (data);
 }
 
@@ -169,7 +171,10 @@ answer_done_cb (GObject *source_object,
 
 	/* Answered, the item leaves the Mailbox (also after an error: the
 	 * items answered before it) */
-	camel_folder_refresh_info (data->folder, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
+	if (data->folder)
+		camel_folder_refresh_info (data->folder, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
+	if (data->client)
+		e_client_refresh (E_CLIENT (data->client), NULL, NULL, NULL);
 }
 
 /* The message to the organizer: NULL when the user cancels */
@@ -391,6 +396,42 @@ e_groupwise_invitation_answer (EShellView *shell_view,
 	data->account = g_object_ref (account);
 	data->folder = g_object_ref (folder);
 	data->answer = answer;
+
+	task = g_task_new (NULL, NULL, answer_done_cb, NULL);
+	g_task_set_task_data (task, data, answer_data_free);
+	g_task_run_in_thread (task, answer_thread);
+	g_object_unref (task);
+}
+
+void
+e_groupwise_invitation_delegate_event (EShellView *shell_view,
+				       ESourceRegistry *registry,
+				       ESource *calendar,
+				       const gchar *item_id,
+				       ECalClient *client)
+{
+	AnswerData *data;
+	GTask *task;
+
+	g_return_if_fail (E_IS_SHELL_VIEW (shell_view));
+	g_return_if_fail (E_IS_SOURCE (calendar));
+	g_return_if_fail (item_id != NULL);
+
+	data = g_new0 (AnswerData, 1);
+	data->uids = g_ptr_array_new_with_free_func (g_free);
+	g_ptr_array_add (data->uids, g_strdup (item_id));
+	data->delegates = ask_delegates (shell_view, &data->comment);
+	if (!data->delegates) {
+		answer_data_free (data);
+		return;
+	}
+
+	data->shell_view = g_object_ref (shell_view);
+	data->registry = g_object_ref (registry);
+	/* (the connection finds the account through the collection) */
+	data->account = g_object_ref (calendar);
+	data->client = client ? g_object_ref (client) : NULL;
+	data->answer = E_GROUPWISE_INVITATION_DELEGATE;
 
 	task = g_task_new (NULL, NULL, answer_done_cb, NULL);
 	g_task_set_task_data (task, data, answer_data_free);

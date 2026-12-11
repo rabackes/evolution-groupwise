@@ -95,6 +95,21 @@ connect_account_sync (ESourceRegistry *registry,
 		if (source != account_source)
 			e_source_lookup_password_sync (account_source, cancellable, &password, NULL);
 	}
+	/* Asked for a calendar or address book: the password may be kept
+	 * with the mail account of the collection */
+	if ((!password || !*password) && collection) {
+		GList *sources = e_source_registry_list_sources (registry, E_SOURCE_EXTENSION_MAIL_ACCOUNT), *link;
+
+		for (link = sources; link && (!password || !*password); link = g_list_next (link)) {
+			ESource *mail = link->data;
+
+			if (mail != account_source && g_strcmp0 (e_source_get_parent (mail), e_source_get_uid (collection)) == 0) {
+				g_clear_pointer (&password, e_util_safe_free_string);
+				e_source_lookup_password_sync (mail, cancellable, &password, NULL);
+			}
+		}
+		g_list_free_full (sources, g_object_unref);
+	}
 	if (!password || !*password) {
 		e_util_safe_free_string (password);
 		g_clear_object (&collection);

@@ -33,6 +33,7 @@
 #include <libemail-engine/libemail-engine.h>
 #include <mail/e-mail-backend.h>
 #include <mail/e-mail-reader.h>
+#include <calendar/gui/e-calendar-view.h>
 #include <mail/em-folder-tree.h>
 #include <mail/message-list.h>
 #include <shell/e-shell-sidebar.h>
@@ -71,6 +72,7 @@
 #define CALENDAR_SHARE_ACTION "groupwise-calendar-share"
 #define BOOK_SHARE_ACTION "groupwise-book-share"
 #define CALENDAR_RENAME_ACTION "groupwise-calendar-rename"
+#define EVENT_DELEGATE_ACTION "groupwise-event-delegate"
 #define CALENDAR_PROXY_ACTION "groupwise-calendar-add-proxy"
 #define BOOK_RENAME_ACTION "groupwise-book-rename"
 
@@ -220,9 +222,9 @@ action_restore_cb (EUIAction *action,
 static ESourceRegistry *
 shell_view_get_registry (EShellView *shell_view)
 {
-	EShellBackend *backend = e_shell_view_get_shell_backend (shell_view);
-
-	return e_mail_session_get_registry (e_mail_backend_get_session (E_MAIL_BACKEND (backend)));
+	/* (the shell's: in the calendar or contacts view there is no mail
+	 * backend to ask) */
+	return e_shell_get_registry (e_shell_backend_get_shell (e_shell_view_get_shell_backend (shell_view)));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1615,6 +1617,76 @@ action_calendar_add_proxy_cb (EUIAction *action,
 	}
 }
 
+/* The calendar view shown now (the one mapped among the views) */
+static ECalendarView *
+find_calendar_view (GtkWidget *widget)
+{
+	if (E_IS_CALENDAR_VIEW (widget) && gtk_widget_get_mapped (widget))
+		return E_CALENDAR_VIEW (widget);
+	if (GTK_IS_CONTAINER (widget)) {
+		GList *children = gtk_container_get_children (GTK_CONTAINER (widget)), *link;
+		ECalendarView *found = NULL;
+
+		for (link = children; link && !found; link = g_list_next (link))
+			found = find_calendar_view (link->data);
+		g_list_free (children);
+		return found;
+	}
+
+	return NULL;
+}
+
+/* The one selected event when it is a meeting the user received in an own
+ * GroupWise calendar (not a proxy calendar): its item ID, the client and
+ * the calendar; NULL otherwise */
+static gchar *
+dup_selected_received_event (EShellView *shell_view,
+			     ECalClient **out_client,
+			     ESource **out_calendar)
+{
+	ECalendarView *view = find_calendar_view (GTK_WIDGET (e_shell_view_get_shell_content (shell_view)));
+	GSList *selected = view ? e_calendar_view_get_selected_events (view) : NULL;
+	ECalendarViewSelectionData *sel = selected && !selected->next ? selected->data : NULL;
+	ESource *source = sel && sel->client ? e_client_get_source (E_CLIENT (sel->client)) : NULL;
+	gchar *id = NULL;
+
+	if (source && sel->icalcomp && e_source_has_extension (source, E_SOURCE_EXTENSION_GROUPWISE_FOLDER)) {
+		gchar *role = e_source_groupwise_folder_dup_role (e_source_get_extension (source, E_SOURCE_EXTENSION_GROUPWISE_FOLDER));
+		gchar *origin = e_cal_util_component_dup_x_property (sel->icalcomp, "X-GW-SOURCE");
+
+		if (g_strcmp0 (role, E_GW_SOURCE_ROLE_PROXY) != 0 && g_strcmp0 (origin, "received") == 0)
+			id = e_cal_util_component_dup_x_property (sel->icalcomp, "X-GW-ITEM-ID");
+		if (id && !*id)
+			g_clear_pointer (&id, g_free);
+		g_free (origin);
+		g_free (role);
+	}
+	if (id && out_client)
+		*out_client = g_object_ref (sel->client);
+	if (id && out_calendar)
+		*out_calendar = g_object_ref (source);
+	g_slist_free_full (selected, e_calendar_view_selection_data_free);
+
+	return id;
+}
+
+static void
+action_event_delegate_cb (EUIAction *action,
+			  GVariant *parameter,
+			  gpointer user_data)
+{
+	EShellView *shell_view = user_data;
+	ECalClient *client = NULL;
+	ESource *calendar = NULL;
+	gchar *id = dup_selected_received_event (shell_view, &client, &calendar);
+
+	if (id)
+		e_groupwise_invitation_delegate_event (shell_view, shell_view_get_registry (shell_view), calendar, id, client);
+	g_free (id);
+	g_clear_object (&client);
+	g_clear_object (&calendar);
+}
+
 static void
 calendar_update_actions_cb (EShellView *shell_view,
 			    gpointer user_data)
@@ -1628,6 +1700,12 @@ calendar_update_actions_cb (EShellView *shell_view,
 	calendar = ref_selected_own_collection (shell_view);
 	set_visible (action_group, CALENDAR_PROXY_ACTION, calendar != NULL);
 	g_clear_object (&calendar);
+	{
+		gchar *id = dup_selected_received_event (shell_view, NULL, NULL);
+
+		set_visible (action_group, EVENT_DELEGATE_ACTION, id != NULL);
+		g_free (id);
+	}
 }
 
 /* ------------------------------------------------------------------ */
@@ -1766,6 +1844,9 @@ setup_calendar_view (EShellView *shell_view)
 		      "<item action='" CALENDAR_PROXY_ACTION "'/>"
 		    "</placeholder>"
 		  "</menu>"
+		  "<menu id='calendar-event-popup' is-popup='true'>"
+		    "<item action='" EVENT_DELEGATE_ACTION "'/>"
+		  "</menu>"
 		"</eui>";
 
 	static const EUIActionEntry entries[] = {
@@ -1781,6 +1862,12 @@ setup_calendar_view (EShellView *shell_view)
 		  NULL,
 		  N_("Share the calendar with other GroupWise users, or see who shares it"),
 		  action_calendar_share_cb, NULL, NULL, NULL },
+		{ EVENT_DELEGATE_ACTION,
+		  NULL,
+		  N_("De_legate and Delete…"),
+		  NULL,
+		  N_("Pass the meeting on to others, who are invited in your place, and delete it"),
+		  action_event_delegate_cb, NULL, NULL, NULL },
 		{ CALENDAR_RENAME_ACTION,
 		  NULL,
 		  N_("_Rename…"),
@@ -1802,6 +1889,7 @@ setup_calendar_view (EShellView *shell_view)
 	e_ui_manager_add_actions_with_eui_data (e_shell_view_get_ui_manager (shell_view), "calendars", GETTEXT_PACKAGE,
 		entries, G_N_ELEMENTS (entries), shell_view, eui);
 	g_signal_connect (shell_view, "update-actions", G_CALLBACK (calendar_update_actions_cb), NULL);
+	move_item_after (e_shell_view_get_ui_manager (shell_view), "calendar-event-popup", EVENT_DELEGATE_ACTION, "event-delegate");
 
 	for (ii = 0; ii < G_N_ELEMENTS (untranslated); ii++) {
 		EUIAction *action = e_ui_manager_get_action (e_shell_view_get_ui_manager (shell_view), untranslated[ii].action);
