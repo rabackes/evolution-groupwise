@@ -287,6 +287,7 @@ werden, sonst lädt Evolution jedes Modul doppelt.</p>
 	<li>Schließen Sie den Assistenten ab und geben Sie beim ersten Verbinden Ihr Passwort ein. Evolution
 		kann es im Schlüsselbund speichern.</li>
 </ol>
+<figure><img src="Kontoassistent.png" alt="Kontoassistent, Seite „Abrufen von E-Mails“" style="width: 16cm"><figcaption>Kontoassistent, Seite „Abrufen von E-Mails“</figcaption></figure>
 <p>Eine Seite für den Postausgang gibt es nicht: Nachrichten werden über GroupWise selbst versendet.
 Das Konto erscheint anschließend in der E-Mail-Ansicht, und seine Adressbücher, Kalender, Aufgaben- und
 Notizlisten stehen unter der Überschrift des Kontos in den jeweiligen Ansichten.</p>
@@ -324,7 +325,7 @@ openssl x509 -in groupwise-ca.pem -noout -subject -fingerprint -sha256</pre>
 <p>Unter <span class="menu">Bearbeiten → Einstellungen → E-Mail-Konten → Bearbeiten</span> finden Sie:</p>
 <table>
 	<tr><th style="width:42%">Option</th><th>Bedeutung</th></tr>
-	<tr><td>Den Server alle … Sekunden nach Änderungen im Postfach fragen</td><td>GroupWise notiert auf
+	<tr><td>Den Server alle … Sekunden nach Änderungen fragen</td><td>GroupWise notiert auf
 		Wunsch, was im Postfach geschieht: neue, gelesene, verschobene und gelöschte Nachrichten. Mit dieser
 		Option fragt Evolution diese Liste im eingestellten Abstand ab (Vorgabe 60 Sekunden, mindestens 15)
 		und gleicht nur die betroffenen Ordner ab. Neue Nachrichten und alles, was Sie im GroupWise-Client
@@ -338,7 +339,7 @@ openssl x509 -in groupwise-ca.pem -noout -subject -fingerprint -sha256</pre>
 		wieder aus, entfernt Evolution die Notizen aus dem Postfach. Ihre Proxy-Konten (Abschnitt 4.8)
 		übernehmen diese Einstellung von Ihrem eigenen Konto, auch den Abstand: Sie stellen sie nur dort
 		ein.</td></tr>
-	<tr><td>Der Server meldet Änderungen sofort, an Port … dieses Rechners</td><td>Zusätzlich zur Abfrage
+	<tr><td>Der Server meldet Änderungen sofort an Port …</td><td>Zusätzlich zur Abfrage
 		oben: GroupWise meldet sich von selbst bei Evolution, sobald im Postfach etwas geschieht; neue
 		Nachrichten erscheinen dann nach ein bis zwei Sekunden. Dazu baut der GroupWise-Server (POA) eine
 		Verbindung <i>zu Ihrem Rechner</i> auf, an den angegebenen TCP-Port (Vorgabe 5221). Das
@@ -369,6 +370,7 @@ openssl x509 -in groupwise-ca.pem -noout -subject -fingerprint -sha256</pre>
 	<tr><td>Regeln für das Öffnen und Schließen von Ordnern ausführen</td><td>Ebenso für die Ereignisse
 		<i>Ordner öffnen</i> und <i>Ordner schließen</i>.</td></tr>
 </table>
+<figure><img src="Kontooptionen.png" alt="Konteneditor, Seite „Empfangsoptionen“" style="width: 16cm"><figcaption>Konteneditor, Seite „Empfangsoptionen“</figcaption></figure>
 <div class="note"><b>Mehrere Rechner am selben Postfach:</b> Für die Abfrage der Änderungen legt Evolution im
 Postfach einen Merkzettel an, der zu genau einem Rechner gehört; sein Name enthält eine Kennung des Rechners
 (aus der Maschinen-ID des Systems) und Ihren Anmeldenamen. Greifen Sie von zwei Rechnern auf dasselbe
@@ -513,6 +515,7 @@ wie <i>Werkzeuge → Mailbox-Größe überprüfen</i> im GroupWise-Client:</p>
 		die von Ihnen angelegten Ordner; die Ausgangsnachrichten, andere Sichten auf das Postfach und
 		Ordner, die andere Benutzer für Sie freigegeben haben, zählt es nicht.</li>
 </ul>
+<figure><img src="Einstellungen-Postfach.png" alt="GroupWise-Einstellungen, Registerkarte Postfach und Passwort" style="width: 16cm"><figcaption>GroupWise-Einstellungen, Registerkarte Postfach und Passwort</figcaption></figure>
 <p>Die Zahlen sind der Stand beim Öffnen des Fensters. Bei einem Proxy-Konto beschreiben sie das andere
 Postfach.</p>
 <p><span class="menu">Passwort ändern …</span> öffnet den Dialog <b>Passwort des Postfachs ändern</b>:
@@ -540,6 +543,7 @@ prüft, ob die Sofort-Meldungen des Servers ankommen. Eingeschaltet werden beide
 	<tr><td>Letzte Meldung</td><td>wann zuletzt eine Sofort-Meldung des Servers ankam</td></tr>
 	<tr><td>Letzte Abfrage</td><td>wann Evolution zuletzt nach Änderungen gefragt hat</td></tr>
 </table>
+<figure><img src="Einstellungen-Benachrichtigung.png" alt="GroupWise-Einstellungen, Registerkarte Benachrichtigung" style="width: 16cm"><figcaption>GroupWise-Einstellungen, Registerkarte Benachrichtigung</figcaption></figure>
 <p>Die Angaben laufen mit, solange die Registerkarte offen ist.
 <span class="menu">Benachrichtigung prüfen</span> setzt bei einer Nachricht der Mailbox eine Kategorie und
 nimmt sie sofort wieder weg; danach ist die Nachricht wie vorher. Eine solche Änderung meldet der Server
@@ -621,6 +625,8 @@ bleiben, wie sie sind.</p>
 		gelöscht (sie kommt in den Papierkorb), damit sie nicht ein zweites Mal delegiert werden kann; eine
 		gesendete Kopie der Delegierung steht in Ihrem Kalender – wie im GroupWise-Client.</li>
 </ul>
+<figure><img src="Kontextmenue-Einladung.png" alt="Kontextmenü einer Einladung in der Mailbox" style="width: 7.5cm"><figcaption>Kontextmenü einer Einladung in der Mailbox</figcaption></figure>
+<figure><img src="Delegieren.png" alt="Delegieren und löschen" style="width: 11.5cm"><figcaption>Delegieren und löschen</figcaption></figure>
 <p>Evolution prüft regelmäßig auf neue Nachrichten. Zwischen zwei vollständigen Abgleichen (höchstens
 alle 15 Minuten) fragt es nur die Änderungen seit dem letzten Mal ab.</p>
 
@@ -663,11 +669,13 @@ Kontextmenü einer Nachricht und im Menü <span class="menu">Nachricht</span>:</
 		außerhalb von GroupWise haben die Nachricht bereits erhalten. Bei einem nur lesbaren Konto
 		fehlt der Eintrag.</li>
 </ul>
+<figure><img src="Zustellstatus.png" alt="Zustellstatus einer gesendeten Nachricht" style="width: 11.5cm"><figcaption>Zustellstatus einer gesendeten Nachricht</figcaption></figure>
 <h3 id="mail-sendeoptionen">GroupWise-Sendeoptionen</h3>
 <p>Die Sendeoptionen des GroupWise-Clients für Mail stellen Sie im Nachrichtenfenster mit dem Knopf
 <b>GroupWise-Sendeoptionen</b> in der Kopfzeile ein, links neben dem Menüknopf, oder mit
 <span class="menu">Optionen → GroupWise-Sendeoptionen …</span>. Knopf und Eintrag gibt es nur, solange im
 Feld „Von“ ein GroupWise-Konto steht. Die Auswahl gilt für diese eine Nachricht:</p>
+<figure><img src="Sendeoptionen.png" alt="GroupWise-Sendeoptionen im Nachrichtenfenster" style="width: 13cm"><figcaption>GroupWise-Sendeoptionen im Nachrichtenfenster</figcaption></figure>
 <table>
 	<tr><th style="width:34%">Option</th><th>Wirkung</th></tr>
 	<tr><td>Privat</td><td>Wer Proxy-Zugriff auf das Postfach eines Empfängers hat, sieht die Nachricht
@@ -707,6 +715,7 @@ richtet sich an einen SMTP-Server; GroupWise verfolgt jede Nachricht selbst, sie
 Klassifizierung: Vertraulich
 Antwort angefordert bis 14.12.2026
 Verfällt am 10.01.2027 14:23</pre>
+<figure><img src="Sendeoptionen-empfangen.png" alt="Empfangene Nachricht mit den Sendeoptionen des Absenders" style="width: 16cm"><figcaption>Empfangene Nachricht mit den Sendeoptionen des Absenders</figcaption></figure>
 <p>In den Ausgangsnachrichten steht bei einer verzögerten Nachricht „Zustellung verzögert bis …“.
 Nachrichten ohne Optionen bleiben unverändert. Der Absatz entsteht, wenn Evolution die Nachricht vom
 Server lädt; eine schon vorher geladene Nachricht zeigt ihn nicht.</p>
@@ -739,6 +748,7 @@ zugestellt bekommen, geöffnet oder gelöscht hat.</p>
 		<b>Hat zurückgerufen</b>, <b>Möchte Sie sprechen</b>, <b>War hier</b> und <b>Dringend</b>.</li>
 	<li><b>Nachricht</b> – der Text.</li>
 </ul>
+<figure><img src="Telefonnachricht.png" alt="Der Dialog Telefonnachricht" style="width: 11cm"><figcaption>Der Dialog Telefonnachricht</figcaption></figure>
 <p><span class="menu">Senden</span> schickt sie über GroupWise ab. Einen eigenen Betreff hat eine
 Telefonnachricht nicht: Wie im GroupWise-Client stehen dafür der Anrufer und die Telefonnummer. Die
 Empfänger sehen sie im GroupWise-Client als Telefonnachricht und in Evolution als Nachricht mit den Angaben
@@ -872,6 +882,7 @@ Kontextmenü einer Nachricht hat, direkt unter Evolutions eigenen Einträgen, da
 	<li><span class="menu">Junkmail-Einstellungen …</span> – öffnet die GroupWise-Einstellungen des Kontos
 		auf der Registerkarte „Junkmail“.</li>
 </ul>
+<figure><img src="Kontextmenue-Junkmail.png" alt="Das Untermenü GroupWise-Junkmail" style="width: 14.5cm"><figcaption>Das Untermenü GroupWise-Junkmail</figcaption></figure>
 <p>Ein Dialog fragt jeweils, ob nur die Adresse oder die ganze Domain (mit ihren Subdomains) eingetragen
 wird. In den Ordnern eines Proxy-Kontos (Abschnitt 4.8) wirkt das Untermenü auf die Listen des anderen
 Postfachs; dafür braucht es das Proxy-Recht „Einstellungen, Regeln und Ordner ändern“.</p>
@@ -956,6 +967,7 @@ Kalender und Adressbücher dieses Kontos vor. Bei Proxy-Konten fehlt er, sie wer
 		Nachrichten dann von selbst; ein erneutes Vorbereiten ist nicht nötig. Ist der Haken schon gesetzt
 		und Sie nehmen ihn heraus, schaltet das die Kontooption wieder aus.</td></tr>
 </table>
+<figure><img src="Offline-vorbereiten.png" alt="Für den Offline-Betrieb vorbereiten" style="width: 10.5cm"><figcaption>Für den Offline-Betrieb vorbereiten</figcaption></figure>
 <p>Mit <span class="menu">Vorbereiten</span> läuft die Arbeit im Hintergrund; die Statuszeile zeigt den
 Fortschritt, mit dem Knopf daneben brechen Sie ab. Am Ende meldet ein Fenster, wie viele Nachrichten geladen
 wurden und welche Kalender und Adressbücher abgeglichen sind, und was gegebenenfalls nicht geklappt hat.
@@ -1062,6 +1074,7 @@ Augenblick nach dem Dialog, sobald der Server geantwortet hat.</p>
 	<li><b>Alle Unterordner freigeben</b>: lässt sich nur zusammen mit neuen Benutzern setzen – der
 		Server übernimmt die Angabe später nicht mehr.</li>
 </ul>
+<figure><img src="Ordner-Freigabe.png" alt="Ordnereigenschaften, Reiter Freigabe" style="width: 14.5cm"><figcaption>Ordnereigenschaften, Reiter Freigabe</figcaption></figure>
 <p>Der Eigenschaftendialog von Evolution kennt nur <span class="menu">Schließen</span>, kein
 „Abbrechen“. Die Freigabe hat deshalb einen eigenen Knopf: <span class="menu">Freigabe übernehmen</span>
 sendet, was Sie eingestellt haben, an den Server; die Liste zeigt danach den neuen Stand. Sind neue Benutzer
@@ -1125,6 +1138,7 @@ Zugriffsrechte, und fragt:</p>
 		dieser Ebene sind zur Orientierung grau mit aufgeführt; in sie lässt sich nichts einhängen. Die Reihenfolge innerhalb eines Ordners bestimmt Evolution selbst, „Nach
 		oben/Nach unten“ wie im GroupWise-Client gibt es deshalb nicht.</li>
 </ul>
+<figure><img src="Freigabe-installieren.png" alt="Freigegebenen Ordner installieren" style="width: 12.5cm"><figcaption>Freigegebenen Ordner installieren</figcaption></figure>
 <p><span class="menu">Installieren</span> nimmt die Freigabe an: Der Ordner erscheint in der Ordnerliste,
 und die Benachrichtigung verschwindet aus der Mailbox. Ablehnen müssen Sie eine Freigabe nicht – wer sie
 nicht annimmt, lässt die Nachricht liegen oder löscht sie. Das geht auch in einem Proxy-Konto, etwa um
@@ -1168,6 +1182,7 @@ Evolution die Nachrichtenliste dieses Ordners deshalb beim nächsten Start einma
 	<li><b>Freigegebene Kalender</b> – Kalender, die andere Benutzer für Sie freigegeben haben, mit dem
 		Namen des Besitzers in Klammern.</li>
 </ol>
+<figure><img src="Kalenderliste.png" alt="Die Kalender eines Kontos: Hauptkalender, Unterkalender, freigegebener Kalender" style="width: 6.5cm"><figcaption>Die Kalender eines Kontos: Hauptkalender, Unterkalender, freigegebener Kalender</figcaption></figure>
 <p>In einem Proxy-Kalender können Sie so viel, wie der andere Benutzer Ihnen als Proxy für Termine
 erlaubt hat: mit dem Schreibrecht legen Sie dort Termine an, ändern und löschen sie, sonst ist der Kalender
 nur lesbar. In einem freigegebenen Kalender gilt, was der Eigentümer Ihnen erlaubt hat (siehe
@@ -1175,7 +1190,7 @@ nur lesbar. In einem freigegebenen Kalender gilt, was der Eigentümer Ihnen erla
 Kalender kann Evolution bei Bedarf direkt abonnieren.</p>
 <p>Evolution gleicht die Kalender alle 15 Minuten mit dem Server ab, sodass Änderungen aus dem
 GroupWise-Client von selbst erscheinen. Schneller geht es mit der Kontooption „Den Server alle … Sekunden
-nach Änderungen im Postfach fragen“ (Kapitel 3, Kontooptionen): Dann erscheinen sie innerhalb des dort
+nach Änderungen fragen“ (Kapitel 3, Kontooptionen): Dann erscheinen sie innerhalb des dort
 eingestellten Abstands, mit der Sofort-Meldung des Servers nach wenigen Sekunden. Abgeglichen
 wird dabei nur der Kalender, in dem sich etwas geändert hat; alle Kalender des Postfachs nur dann, wenn der
 Server keinen nennt (bei Antworten auf Einladungen und erledigten Aufgaben). Das Intervall können Sie in den Eigenschaften eines Kalenders
@@ -1188,6 +1203,7 @@ Benutzer und Ressourcen an, die Ihnen Proxy-Rechte gegeben haben und deren Kalen
 ist. Mit <span class="menu">Name</span> und <span class="menu">Farbe</span> legen Sie fest, wie der Kalender
 in der Liste erscheint; vorgeschlagen wird der Name des Benutzers mit dem Zusatz „(Proxy)“, zum Beispiel
 „Erika Muster (Proxy)“; <span class="menu">Hinzufügen</span> richtet ihn ein.</p>
+<figure><img src="Proxy-Kalender.png" alt="Proxy-Kalender hinzufügen" style="width: 8.5cm"><figcaption>Proxy-Kalender hinzufügen</figcaption></figure>
 <ul>
 	<li>Über das Kontextmenü des Proxy-Kalenders ändern Sie später den Namen
 		(<span class="menu">Umbenennen …</span>) und die Farbe (<span class="menu">Eigenschaften</span>);
@@ -1350,6 +1366,7 @@ eigenen Einladungs-E-Mails.</p>
 		<span class="menu">Trotzdem speichern</span> speichern Sie, mit <span class="menu">Abbrechen</span>
 		kehren Sie in den Editor zurück. Termine mit „Frei“, abgelehnte und ganztägige Termine zählen nicht.</li>
 </ul>
+<figure><img src="Besprechung-loeschen.png" alt="Rückfrage beim Löschen einer eigenen Besprechung" style="width: 15cm"><figcaption>Rückfrage beim Löschen einer eigenen Besprechung</figcaption></figure>
 
 <h2 id="kal-verschieben">5.4&nbsp;&nbsp;Termine zwischen Kalendern verschieben</h2>
 <p>Einen Termin verschieben Sie zwischen dem Hauptkalender und Ihren Unterkalendern auf zwei Wegen:</p>
@@ -1418,6 +1435,7 @@ Setzen Sie eine Zeit auf 0, verschwindet der zugehörige Termin wieder – wie i
 Bei einer neuen Besprechung setzt Evolution die Reisezeit an Ihrer eigenen Kopie, sobald diese beim
 nächsten Abgleich – gleich nach dem Senden – vorliegt; die Termine „Before:“ und „After:“ erscheinen
 daher einen Moment später.</p>
+<figure><img src="Reisezeit.png" alt="Termin-Editor, Registerkarte Reisezeit" style="width: 16cm"><figcaption>Termin-Editor, Registerkarte Reisezeit</figcaption></figure>
 <ul>
 	<li>Die Reisezeit gehört <b>nur Ihnen</b>: Laden Sie zu einer Besprechung ein, erhalten die Teilnehmer
 		sie nicht. Umgekehrt können Sie auch bei einer erhaltenen Einladung Ihre eigene Reisezeit eintragen.</li>
@@ -1564,7 +1582,7 @@ Kontaktansicht. Ein nur zum Lesen freigegebenes Adressbuch ist in Evolution schr
 		sind, als Absender (4.8), verknüpft GroupWise die Antwort nicht mit dem Original (4.2).</td></tr>
 	<tr><td>Proxy-Konten</td><td>Neue Nachrichten werden bei jedem Abgleich über die ganze Ordnerliste ermittelt, da der
 		POA in Proxy-Sitzungen keine Änderungsabfrage beantwortet. Mit der Kontooption „Den Server alle …
-		Sekunden nach Änderungen im Postfach fragen“ erscheinen sie trotzdem sofort.</td></tr>
+		Sekunden nach Änderungen fragen“ erscheinen sie trotzdem sofort.</td></tr>
 	<tr><td>Geklonte Rechner</td><td>Zwei Rechner mit derselben Maschinen-ID stören sich bei der Abfrage der
 		Änderungen am selben Postfach gegenseitig (siehe Kontooptionen in Kapitel 3).</td></tr>
 	<tr><td>Signierte oder verschlüsselte Nachrichten</td><td>können nicht über GroupWise gesendet werden;

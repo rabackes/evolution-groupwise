@@ -811,14 +811,52 @@ dup_name_for_server (ESource *child,
 }
 
 static gboolean
+create_signature_source (ECollectionBackend *backend,
+			 ESource *source,
+			 GError **error)
+{
+	ESourceRegistryServer *server = e_collection_backend_ref_server (backend);
+	GFile *file = e_server_side_source_new_user_file (e_source_get_uid (source));
+	ESource *child = NULL;
+	gchar *data;
+	gboolean success;
+
+	e_source_set_parent (source, e_source_get_uid (e_backend_get_source (E_BACKEND (backend))));
+	data = e_source_to_string (source, NULL);
+
+	success = g_file_replace_contents (file, data, strlen (data), NULL, FALSE, G_FILE_CREATE_PRIVATE, NULL, NULL, error);
+	if (success)
+		child = e_server_side_source_new (server, file, error);
+	success = child != NULL;
+	if (success)
+		e_source_registry_server_add_source (server, child);
+
+	g_clear_object (&child);
+	g_object_unref (file);
+	g_object_unref (server);
+	g_free (data);
+
+	return success;
+}
+
+static gboolean
 gw_collection_create_resource_sync (ECollectionBackend *backend,
 				    ESource *source,
 				    GCancellable *cancellable,
 				    GError **error)
 {
 	EGwConnection *cnc;
-	gchar *name = g_strstrip (e_source_dup_display_name (source)), *id = NULL;
+	gchar *name, *id = NULL;
 
+	/* A new signature (the "Add" of the signature tab or of Evolution's
+	 * preferences): Evolution asks the collection to make it, because the
+	 * collection can make calendars. It becomes an ordinary source below
+	 * the collection, with the UID the signature editor writes the text
+	 * for; the signature sync of the UI module takes it to GroupWise */
+	if (e_source_has_extension (source, E_SOURCE_EXTENSION_MAIL_SIGNATURE))
+		return create_signature_source (backend, source, error);
+
+	name = g_strstrip (e_source_dup_display_name (source));
 	if (!*name || (!e_source_has_extension (source, E_SOURCE_EXTENSION_CALENDAR) &&
 	    !e_source_has_extension (source, E_SOURCE_EXTENSION_ADDRESS_BOOK))) {
 		g_free (name);
@@ -1238,9 +1276,13 @@ gw_collection_child_added (ECollectionBackend *backend,
 	 * settings window removes it and makes it anew as an account of its own */
 	if (child_is_proxy_account (child))
 		e_server_side_source_set_removable (E_SERVER_SIDE_SOURCE (child), TRUE);
-	/* A signature can be removed in Evolution; Evolution removes it in GroupWise */
-	if (e_source_has_extension (child, E_SOURCE_EXTENSION_MAIL_SIGNATURE))
+	/* A signature can be removed in Evolution; Evolution removes it in
+	 * GroupWise. The UI module writes the GroupWise ID and checksum into
+	 * it after creating or changing it there */
+	if (e_source_has_extension (child, E_SOURCE_EXTENSION_MAIL_SIGNATURE)) {
 		e_server_side_source_set_removable (E_SERVER_SIDE_SOURCE (child), TRUE);
+		e_server_side_source_set_writable (E_SERVER_SIDE_SOURCE (child), TRUE);
+	}
 }
 
 static void

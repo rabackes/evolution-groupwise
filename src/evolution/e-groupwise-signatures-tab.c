@@ -163,11 +163,24 @@ editor_ready_cb (GObject *source_object,
 {
 	GError *error = NULL;
 	GtkWidget *editor = e_mail_signature_editor_new_finish (result, &error);
+	gchar *collection_uid = user_data;
 
 	if (!editor) {
 		g_warning ("GroupWise: signature editor: %s", error ? error->message : "?");
 		g_clear_error (&error);
+		g_free (collection_uid);
 		return;
+	}
+
+	/* A new signature: the editor makes a source of its own instead of
+	 * the one it was given, without parent; below the collection, it goes
+	 * to GroupWise */
+	if (collection_uid) {
+		ESource *source = e_mail_signature_editor_get_source (E_MAIL_SIGNATURE_EDITOR (editor));
+
+		e_source_set_parent (source, collection_uid);
+		e_source_mail_signature_set_mime_type (e_source_get_extension (source, E_SOURCE_EXTENSION_MAIL_SIGNATURE), "text/html");
+		g_free (collection_uid);
 	}
 
 	gtk_window_set_position (GTK_WINDOW (editor), GTK_WIN_POS_CENTER);
@@ -178,13 +191,9 @@ static void
 add_clicked_cb (GtkButton *button,
 		SignaturesTab *tab)
 {
-	ESource *source = e_source_new (NULL, NULL, NULL);
-
-	/* Below the collection: then it goes to GroupWise */
-	e_source_set_parent (source, tab->collection_uid);
-	e_source_mail_signature_set_mime_type (e_source_get_extension (source, E_SOURCE_EXTENSION_MAIL_SIGNATURE), "text/html");
-	e_mail_signature_editor_new (tab->registry, source, editor_ready_cb, NULL);
-	g_object_unref (source);
+	/* (the editor makes the new source itself; editor_ready_cb puts it
+	 * below the collection, then it goes to GroupWise) */
+	e_mail_signature_editor_new (tab->registry, NULL, editor_ready_cb, g_strdup (tab->collection_uid));
 }
 
 static void

@@ -129,6 +129,8 @@ For developers and for testing, the module can be built with CMake and installed
 
 4. Finish the assistant and enter your password the first time it connects. Evolution can store it in the keyring.
 
+![Account assistant, “Receiving Email” page](Kontoassistent-en.png)
+
 There is no page for outgoing mail: messages are sent through GroupWise itself. The account then appears in the mail view, and its address books, calendars, task lists and memo lists appear under the account’s heading in their respective views.
 
 ## Certificate of the POA
@@ -167,6 +169,8 @@ Under `Edit → Preferences → Mail Accounts → Edit` you will find:
 | Run the rules for startup and exit when Evolution starts and quits | See section “Rules”: Evolution lets GroupWise run the rules with the *Startup* and *Exit* event. Off unless you turn it on. |
 | Run the rules for opening and closing folders | Likewise for the *Folder Open* and *Folder Close* events. |
 
+![Account Editor, “Receiving Options” page](Kontooptionen-en.png)
+
 > **Several computers on the same mailbox:** For polling changes, Evolution creates a marker in the mailbox that belongs to exactly one computer; its name contains an identifier of the computer (from the system’s machine ID) and your login name. Accessing the same mailbox from two computers, each has its own — that works. Problematic are **cloned computers** (copied virtual machines, rolled-out images): they have the same machine ID and take each other’s changes away, so each only gets part of them; the instant notification, too, then goes to only one of the two. Give a cloned computer a new machine ID. To do that, first turn the option off in Evolution (then Evolution removes the old marker from the mailbox), set a new machine ID as administrator, reboot the computer and turn the option back on:
 
 ```
@@ -186,7 +190,7 @@ For a proxy account (section 4.8), `GroupWise Settings…` shows the Out of Offi
 
 The **Out of Office** tab corresponds to the out-of-office rule of the GroupWise client:
 
-![GroupWise Settings, Out of Office tab](Einstellungen-Abwesenheit.png)
+![GroupWise Settings, Out of Office tab](Einstellungen-Abwesenheit-en.png)
 
 - **Turn on my out of office rule** – while the rule is turned on (and the period is running, if one is set), GroupWise automatically answers incoming mail, each sender only once.
 
@@ -200,7 +204,7 @@ The **Out of Office** tab corresponds to the out-of-office rule of the GroupWise
 
 The **Rules** tab corresponds to *Tools → Rules* in the GroupWise client. GroupWise runs the rules itself, for every program, in the order of the list.
 
-![GroupWise Settings, Rules tab](Einstellungen-Regeln.png)
+![GroupWise Settings, Rules tab](Einstellungen-Regeln-en.png)
 
 - **List**: the *Active* checkbox turns a rule on or off; `Move Up` and `Move Down` change the order; `New…`, `Edit…` (or double-click), `Copy` and `Delete` work as usual. Evolution sends all changes to GroupWise with `OK`.
 
@@ -208,7 +212,7 @@ The **Rules** tab corresponds to *Tools → Rules* in the GroupWise client. Grou
 
 The **Rule Editor** does not have quite the scope of the GroupWise client, but is noticeably easier to use and should be enough for everyday use:
 
-![The Rule Editor](Regel-Editor.png)
+![The Rule Editor](Regel-Editor-en.png)
 
 - **Event**: *New Item* (with the sources Received, Sent, Personal, Draft), *Filed Item*, *Folder Open*, *Folder Close* (each for one folder or for any), *Completed Item*, *Startup*, *Exit* and *User Activated*.
 
@@ -240,7 +244,7 @@ The events *Startup*, *Exit*, *Folder Open* and *Folder Close* are triggered by 
 
 The **Proxy Access** tab corresponds to proxy access in the security options of the GroupWise client: it determines who may open your mailbox as a proxy, and with what rights.
 
-![GroupWise Settings, Proxy Access tab](Einstellungen-Proxy-Zugriff.png)
+![GroupWise Settings, Proxy Access tab](Einstellungen-Proxy-Zugriff-en.png)
 
 - The list shows the users with access; at the very top is **All Users**, the rights given to everyone in the GroupWise system (typically: read appointments, for free/busy scheduling).
 
@@ -260,6 +264,8 @@ The **Mailbox and Password** tab of the GroupWise settings shows the mailbox in 
 
 - A **list of folders** with messages and unread ones, fullest first; clicking a column heading re-sorts it. GroupWise counts the Mailbox, the Calendar, Work In Progress and the folders you created; Sent Items, other views of the mailbox, and folders other users have shared with you, are not counted.
 
+![GroupWise Settings, Mailbox and Password tab](Einstellungen-Postfach-en.png)
+
 The figures are the state when the window was opened. For a proxy account, they describe the other mailbox.
 
 `Change Password…` opens the **Change the Password of the Mailbox** dialog: old password, new password and its repetition, then `Change`. GroupWise changes the password at once – independent of `OK` or `Cancel` of the settings window. Evolution remembers the new password in the keyring, also for your proxy accounts; other programs and devices that use the mailbox (GroupWise Web, mobile devices) need it as well. The button only appears for your own account.
@@ -278,6 +284,8 @@ The **Notification** tab shows how Evolution learns about changes in the mailbox
 | Evolution listens | whether Evolution waits at the port; if another program uses it, it says so here |
 | Last notification | when an immediate report of the server last arrived |
 | Last question for changes | when Evolution last asked for changes |
+
+![GroupWise Settings, Notification tab](Einstellungen-Benachrichtigung-en.png)
 
 The items are kept current while the tab is open. `Check the Notification` adds a category to a message of the Mailbox and takes it away again at once; afterwards the message is as before. The server reports such a change at once. If its report arrives within 15 seconds, the tab says after how many seconds; otherwise the firewall of this computer most likely does not let the server in, or the server cannot reach the computer at all, as from outside the company network.
 
@@ -315,6 +323,10 @@ Evolution shows all folders of the GroupWise mailbox, like the GroupWise client,
 
 - **Delegating**: `Delegate and Delete…` in the same context menu passes an invitation on to others, who attend in your place. Choose the delegates (with address completion, or from the address book through `Delegates:`) and, if you like, write a comment to the organizer. GroupWise invites the delegates; their invitation has “-Delegated” added to the subject. The organizer is told that attendees were added and sees your comment in the delivery status. Your invitation is then deleted (it goes to the Trash), so it cannot be delegated a second time; a sent copy of the delegation is in your calendar – as in the GroupWise client.
 
+![Context menu of an invitation in the Mailbox](Kontextmenue-Einladung-en.png)
+
+![Delegate and Delete](Delegieren-en.png)
+
 Evolution checks for new messages regularly. Between two full syncs (at most every 15 minutes), it only asks for the changes since the last time.
 
 ## 4.2 Writing and Sending
@@ -341,9 +353,13 @@ As in the GroupWise client, for sent messages you can see what happened to them 
 
 - `Retract…` pulls the selected messages back out of the recipients’ mailboxes in GroupWise, after a confirmation. The sent message stays in Sent Items; its delivery status then shows the recipients as “Retracted”. Recipients outside GroupWise have already received the message. For a read-only account, the entry is missing.
 
+![Delivery status of a sent message](Zustellstatus-en.png)
+
 ### GroupWise Send Options
 
 You set the send options of the GroupWise client for mail in the message window with the **GroupWise Send Options** button in the header bar, left of the menu button, or with `Options → GroupWise Send Options…`. The button and the entry appear only while a GroupWise account is in the “From” field. The choice applies to this one message:
+
+![GroupWise send options in the composer](Sendeoptionen-en.png)
 
 | Option | Effect |
 |---|---|
@@ -367,6 +383,8 @@ Reply requested by 12/14/2026
 Expires on 01/10/2027 14:23
 ```
 
+![Received message with the sender’s options](Sendeoptionen-empfangen-en.png)
+
 In Sent Items, a delayed message shows “Delivery delayed until …”. Messages without options stay as they are. The paragraph is added when Evolution loads the message from the server; a message loaded before does not show it.
 
 ### Notification When the Recipient Opens It
@@ -389,6 +407,8 @@ A phone message records, for someone, who called while they were away. Choose `F
 
 - **Message** – the text.
 
+![The Phone Message dialog](Telefonnachricht-en.png)
+
 `Send` sends it through GroupWise. A phone message has no subject of its own: as in the GroupWise client, the caller and the phone number stand in for it. Recipients see it in the GroupWise client as a phone message and in Evolution as a message with the call details above the text; for you, it lies in Sent Items. At least one recipient and either the caller or a text are required.
 
 ### Signatures
@@ -397,7 +417,7 @@ Your signatures from GroupWise are available in Evolution: in the `Signature:` f
 
 Edit signatures in the **GroupWise Settings** window, **Signatures** tab:
 
-![GroupWise Settings, Signatures tab](Einstellungen-Signaturen.png)
+![GroupWise Settings, Signatures tab](Einstellungen-Signaturen-en.png)
 
 - `Add…` and `Edit…` open Evolution’s signature editor; on save, Evolution sends the signature to GroupWise.
 
@@ -474,13 +494,15 @@ As in the GroupWise client, you can also specifically classify an address or a w
 
 - `Junk Mail Settings…` – opens the account’s GroupWise settings on the “Junk Mail” tab.
 
+![The GroupWise Junk Mail submenu](Kontextmenue-Junkmail-en.png)
+
 A dialog asks each time whether only the address or the whole domain (with its subdomains) is entered. In the folders of a proxy account ([4.8](#mail-proxy)), the submenu acts on the lists of the other mailbox; this needs the proxy right “Modify options, rules and folders”.
 
 Below that is `Add sender to address book` (elsewhere in Evolution only in the `Message` menu): a dialog lets you choose the destination address book; completing the entry lets you add further details. With the setting “Mail from senders who are not in any personal address book is junk”, a sender in one of your personal GroupWise address books counts as wanted.
 
 The settings and lists themselves are edited in the **GroupWise Settings** window, opened from the context menu of the GroupWise account in the folder list (`GroupWise Settings…`). On the **Junk Mail** tab, you can
 
-![GroupWise Settings, Junk Mail tab](Einstellungen-Junkmail.png)
+![GroupWise Settings, Junk Mail tab](Einstellungen-Junkmail-en.png)
 
 - turn the junk list and block list on or off,
 
@@ -527,6 +549,8 @@ Like “Hit the Road” in the GroupWise client, `File → Prepare for Offline W
 | Synchronize the address books | Brings the own and the shared address books up to date. The GroupWise Address Book of the system only on request, since it can be large. |
 | Keep it up to date from now on | Switches on the account option “Copy folder content locally for offline operation”, limited to the same number of days. Evolution then downloads new messages by itself; there is no need to prepare again. If the box was ticked and you untick it, the account option is switched off again. |
 
+![Prepare for Offline Work](Offline-vorbereiten-en.png)
+
 With `Prepare` the work runs in the background; the status bar shows the progress, and the button next to it cancels. At the end a window reports how many messages were downloaded, which calendars and address books are synchronized, and anything that went wrong. Then you can take Evolution off the network.
 
 ## 4.8 Proxy Access to Other Mailboxes
@@ -541,7 +565,7 @@ To set up a proxy account:
 
 3. Select the user and click `Add as Account` (or `Remove Account`). With `OK`, Evolution creates or removes the account.
 
-![GroupWise Settings, Proxy Accounts tab](Einstellungen-Proxy-Konten.png)
+![GroupWise Settings, Proxy Accounts tab](Einstellungen-Proxy-Konten-en.png)
 
 A proxy account is called “*Name* (Proxy)” and is a standalone account: you can rename, disable or remove it under `Edit → Preferences → Mail Accounts` – with its calendars and address books – without touching your own account. It logs in to the other mailbox as a proxy with your own password; when setting it up, Evolution also stores your password for the proxy account in the keyring. If you change your GroupWise password, Evolution asks for it once for the proxy account. The account comes with a sending identity carrying the other user’s name and address:
 
@@ -589,6 +613,8 @@ As in the GroupWise client, sharing is a tab of the folder properties. Choose `S
 
 - **Share all subfolders**: can only be set together with new users – the server no longer takes over this setting afterwards.
 
+![Folder Properties, Sharing tab](Ordner-Freigabe-en.png)
+
 Evolution’s properties dialog only has `Close`, no “Cancel”. Sharing therefore has a button of its own: `Apply Sharing` sends what you have set to the server; the list then shows the new state. If new users are involved, Evolution first asks for the subject and message of the **Shared Folder Notification** these users receive; `Cancel` there sends nothing. If you close the properties with changes not yet applied, Evolution asks whether it should `Apply` or `Discard` them.
 
 **Proxy accounts:** the folders of a proxy account (4.8) can be shared the same way, as far as your proxy rights in that mailbox reach – important, for instance, for resources that are only managed through proxy access. The notification then comes from the proxy account’s mailbox.
@@ -628,6 +654,8 @@ If another user shares a folder with you, you get the message **Shared Folder No
 
 - **Position** – the folder in which the new folder is created; the Cabinet is preselected. The tree starts, as in the GroupWise client, with the mailbox’s root folder: select it to create the folder beside the Cabinet. The other system folders at this level are listed in gray for orientation; nothing can be put into them. The order within a folder is decided by Evolution itself, so there is no “Move Up/Move Down” as in the GroupWise client.
 
+![Install Shared Folder](Freigabe-installieren-en.png)
+
 `Install` accepts the share: the folder appears in the folder list, and the notification disappears from the Mailbox. You do not have to decline a share – if you do not accept it, just leave the message or delete it. This also works in a proxy account, for example to accept a share for a resource.
 
 For a folder another user has shared with you, the tab shows the owner and your rights; nothing can be changed there.
@@ -652,6 +680,8 @@ The calendar view lists, under the account’s name, in this order:
 
 4. **Shared calendars** – calendars other users have shared with you, with the owner’s name in parentheses.
 
+![The calendars of an account: main calendar, sub-calendar, shared calendar](Kalenderliste-en.png)
+
 In a proxy calendar, you can do as much as the other user has allowed you as a proxy for appointments: with the write right, you create, change and delete appointments there; otherwise the calendar is read-only. In a shared calendar, what the owner has allowed you applies (see [5.8](#kal-freigabe)). Neither has reminders. Subscribed Internet calendars that GroupWise itself fetches are not shown – Evolution can subscribe to such calendars directly if needed.
 
 Evolution syncs the calendars with the server every 15 minutes, so changes from the GroupWise client appear by themselves. It is faster with the account option “Ask the server every … seconds for changes in the mailbox” (chapter 3, Account Options): then they appear within the set interval, with the server’s instant report after a few seconds. Only the calendar where something changed is synced; all calendars of the mailbox only when the server names none (for replies to invitations and completed tasks). You can change the interval in the properties of a calendar.
@@ -659,6 +689,8 @@ Evolution syncs the calendars with the server every 15 minutes, so changes from 
 ### Adding a Proxy Calendar
 
 Right-click a calendar of your GroupWise account in the calendar list and choose `Add Proxy Calendar…`. The `Add Proxy Calendar` dialog offers, under `User`, every user and resource who has given you proxy rights and whose calendar is not yet set up. With `Name` and `Color`, you decide how the calendar appears in the list; the suggested name is the user’s name with the suffix “(Proxy)”, for example “Jane Doe (Proxy)”; `Add` sets it up.
+
+![Add Proxy Calendar](Proxy-Kalender-en.png)
 
 - Via the proxy calendar’s context menu, you can later change the name (`Rename…`) and the color (`Properties`); `Delete Calendar` removes it from the list again after a confirmation. Nothing is deleted in the other user’s mailbox by this.
 
@@ -718,6 +750,8 @@ GroupWise itself sends and answers meetings. Evolution does not send invitation 
 
 - **Overlaps**: when you save a new appointment, or one with a changed time, Evolution checks, as the GroupWise client does, whether it – including its preparation and travel time – overlaps busy time in your calendars (main calendar and subcalendars), including the travel time of other appointments. It then asks, with a list of the affected appointments; `Save Anyway` saves it, `Cancel` returns to the editor. Appointments marked “Free”, declined ones, and all-day appointments do not count.
 
+![Question when deleting a meeting you scheduled](Besprechung-loeschen-en.png)
+
 ## 5.4 Moving Appointments Between Calendars
 
 Move an appointment between the main calendar and your subcalendars in two ways:
@@ -755,6 +789,8 @@ This applies to your own subcalendars and to calendars others have shared with y
 As in the GroupWise client, an appointment can have preparation or travel time before and after it. GroupWise occupies these times with appointments of its own, “Before: *Subject*” and “After: *Subject*”, and Evolution shows them the same way – as busy time right before and after the appointment.
 
 **Setting it:** the appointment editor of a GroupWise calendar has the `Travel Time` tab with the red car – the icon the GroupWise client also uses for travel time. There you enter hours and minutes, separately for `Before the appointment` and `After the appointment`; the minutes step by 5 with the arrows. If `Travel times before/after the appointment are the same` is checked, the time after takes over the time before. On save, GroupWise creates the “Before:” and “After:” appointments or adjusts them. Set a time to 0, and the matching appointment disappears again – as in the GroupWise client. For a new meeting, Evolution sets the travel time on your own copy as soon as it is available at the next sync – right after sending; the “Before:” and “After:” appointments therefore appear a moment later.
+
+![Appointment editor, Travel Time tab](Reisezeit-en.png)
 
 - The travel time belongs **only to you**: if you invite to a meeting, the attendees do not get it. Conversely, you can enter your own travel time even on a received invitation.
 

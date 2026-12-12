@@ -379,12 +379,12 @@ msgstr "_Filter und Junk-Prüfung auf neue Nachrichten in der Mailbox anwenden"
 #: src/camel/camel-groupwise-provider.c:31
 #, c-format
 msgid "Ask the server for _changes of the mailbox every %s seconds"
-msgstr "Den Server alle %s Sekunden nach _Änderungen im Postfach fragen"
+msgstr "Den Server alle %s Sekunden nach _Änderungen fragen"
 
 #: src/camel/camel-groupwise-provider.c:33
 #, c-format
 msgid "Let the server tell at _once, on port %s of this computer"
-msgstr "Der Server meldet Änderungen s_ofort, an Port %s dieses Rechners"
+msgstr "Der Server meldet Änderungen s_ofort an Port %s"
 
 #: src/camel/camel-groupwise-provider.c:35
 msgid "Options"
