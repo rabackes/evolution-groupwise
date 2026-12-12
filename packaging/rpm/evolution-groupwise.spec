@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        0.11.4
+Version:        1.0.0
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -100,6 +100,23 @@ line tool.
 %endif
 
 %changelog
+* Sat Dec 12 2026 Rainer Backes <rbackes@bond.de> - 1.0.0-0
+- The password never goes over the network unencrypted: Evolution checks
+  whether the post office requires SSL before logging in, and the account
+  keeps SSL. An unreachable post office is reported after ten seconds.
+- GroupWise send options in the composer: private, classification,
+  categories, reply requested, expiry, delayed delivery, hidden subject,
+  notification on deletion. Received messages show the sender's options.
+- Prepare for Offline Work, like Hit the Road in the GroupWise client: loads
+  the messages of the last days and syncs calendars and address books.
+- Delete and Purge (Shift+Delete) removes messages at once, without the
+  Trash.
+- Delegate and Delete for invitations, in the Mailbox and in the calendar.
+- Adding a signature in the GroupWise Settings works; it goes to GroupWise.
+- Server functions of the calendar and contacts views found no password.
+- Flatpak extension for Evolution from Flathub.
+- Manual with screenshots, in German and English.
+
 * Sat Nov 28 2026 Rainer Backes <rbackes@bond.de> - 0.11.4-0
 - Invitations can be accepted, accepted tentatively, declined or declined
   with a message right from the context menu of the message list.
