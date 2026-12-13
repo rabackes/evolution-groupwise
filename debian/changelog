@@ -1,3 +1,13 @@
+evolution-groupwise (1.1.0) trixie; urgency=medium
+
+  * Signed and encrypted messages (S/MIME and PGP) can be sent, with
+    Evolution's own signing and encryption. Recipients on the Internet get
+    the message unchanged, so the signature stays valid; recipients with
+    the GroupWise client verify or decrypt S/MIME messages there.
+  * Manual: setting up S/MIME certificates and PGP keys.
+
+ -- Rainer Backes <rbackes@bond.de>  Sun, 13 Dec 2026 16:30:00 +0100
+
 evolution-groupwise (1.0.0) trixie; urgency=medium
 
   * The password never goes over the network unencrypted: Evolution checks

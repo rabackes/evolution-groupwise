@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        1.0.0
+Version:        1.1.0
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -100,6 +100,13 @@ line tool.
 %endif
 
 %changelog
+* Sun Dec 13 2026 Rainer Backes <rbackes@bond.de> - 1.1.0-0
+- Signed and encrypted messages (S/MIME and PGP) can be sent, with
+  Evolution's own signing and encryption. Recipients on the Internet get
+  the message unchanged, so the signature stays valid; recipients with
+  the GroupWise client verify or decrypt S/MIME messages there.
+- Manual: setting up S/MIME certificates and PGP keys.
+
 * Sat Dec 12 2026 Rainer Backes <rbackes@bond.de> - 1.0.0-0
 - The password never goes over the network unencrypted: Evolution checks
   whether the post office requires SSL before logging in, and the account
