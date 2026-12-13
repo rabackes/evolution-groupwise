@@ -32,6 +32,13 @@ ESource *	e_groupwise_ui_ref_account_source
 						(ESourceRegistry *registry,
 						 CamelService *service);
 
+/* The password of the GroupWise account from the keyring (kept with its
+ * collection or a mail account of it); NULL: there is none */
+gchar *		e_groupwise_ui_lookup_password_sync
+						(ESourceRegistry *registry,
+						 ESource *account_source,
+						 GCancellable *cancellable);
+
 /* A connection of its own to the POA of @account_source, logged in with the
  * password of the account from the keyring (for settings of the server);
  * for a proxy account a proxy login, which needs the right to change the

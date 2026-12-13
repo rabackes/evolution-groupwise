@@ -47,6 +47,7 @@
 #include "e-gw-filr.h"
 
 #include "e-groupwise-filr.h"
+#include "e-groupwise-ui-utils.h"
 
 #define FILR_ACTION "groupwise-filr"
 #define MEGABYTE (1024 * 1024)
@@ -86,6 +87,8 @@ password_uid (const gchar *url,
 gchar *
 e_groupwise_filr_lookup_password_sync (const gchar *url,
 				       const gchar *user,
+				       ESourceRegistry *registry,
+				       ESource *account_source,
 				       GCancellable *cancellable)
 {
 	gchar *uid = password_uid (url, user), *password = NULL;
@@ -96,8 +99,37 @@ e_groupwise_filr_lookup_password_sync (const gchar *url,
 		g_clear_error (&error);
 	}
 	g_free (uid);
+	if (password && !*password)
+		g_clear_pointer (&password, e_util_safe_free_string);
+
+	/* The one of the GroupWise account, for the same user */
+	if (!password && registry && account_source && user) {
+		CamelGroupwiseSettings *settings = e_gw_backend_ref_settings (registry, account_source);
+		gchar *gw_user = settings ? camel_network_settings_dup_user (CAMEL_NETWORK_SETTINGS (settings)) : NULL;
+
+		if (gw_user && g_ascii_strcasecmp (gw_user, user) == 0)
+			password = e_groupwise_ui_lookup_password_sync (registry, account_source, cancellable);
+		g_free (gw_user);
+		g_clear_object (&settings);
+	}
 
 	return password;
+}
+
+/* Each setting named, for the administrator who has to change it */
+const gchar *
+e_groupwise_filr_policy_problem (const EGwFilrInfo *info)
+{
+	if (!info->enabled)
+		return _("The Filr server does not accept attachments from mail programs. Its administrator "
+			 "can switch them on in the Office and mail settings.");
+	if (!info->anonymous)
+		return _("The Filr server does not allow links that open without logging in, as the recipients of "
+			 "a message need them. Its administrator can allow them in the Office and mail settings.");
+	if (!info->folder_id)
+		return _("The Filr server has no folder for mail attachments for this user.");
+
+	return NULL;
 }
 
 gboolean
@@ -127,6 +159,21 @@ get_composer (EGroupwiseFilr *extension)
 	return E_MSG_COMPOSER (e_extension_get_extensible (E_EXTENSION (extension)));
 }
 
+/* The identity (mail account) that sends; NULL: none chosen */
+static ESource *
+ref_identity (EMsgComposer *composer)
+{
+	ESourceRegistry *registry = e_shell_get_registry (e_msg_composer_get_shell (composer));
+	gchar *identity_uid;
+	ESource *identity;
+
+	identity_uid = e_composer_header_table_dup_identity_uid (e_msg_composer_get_header_table (composer), NULL, NULL);
+	identity = identity_uid ? e_source_registry_ref_source (registry, identity_uid) : NULL;
+	g_free (identity_uid);
+
+	return identity;
+}
+
 /* The settings of the GroupWise account that sends, when Filr is set up
  * there; NULL otherwise */
 static CamelGroupwiseSettings *
@@ -134,16 +181,13 @@ ref_filr_settings (EMsgComposer *composer)
 {
 	ESourceRegistry *registry = e_shell_get_registry (e_msg_composer_get_shell (composer));
 	CamelGroupwiseSettings *settings = NULL;
-	ESource *identity;
-	gchar *identity_uid, *url;
+	ESource *identity = ref_identity (composer);
+	gchar *url;
 
-	identity_uid = e_composer_header_table_dup_identity_uid (e_msg_composer_get_header_table (composer), NULL, NULL);
-	identity = identity_uid ? e_source_registry_ref_source (registry, identity_uid) : NULL;
 	if (identity) {
 		settings = e_gw_backend_ref_settings (registry, identity);
 		g_object_unref (identity);
 	}
-	g_free (identity_uid);
 
 	url = settings ? camel_groupwise_settings_dup_filr_url (settings) : NULL;
 	if (!url)
@@ -420,6 +464,8 @@ ask_password (EMsgComposer *composer,
 typedef struct {
 	gchar *url;
 	gchar *user;
+	ESourceRegistry *registry;	/* for the password of the GroupWise account */
+	ESource *identity;
 	gchar *password;	/* typed by the user, NULL: from the keyring */
 	gboolean remember;
 	GPtrArray *items;	/* not owned; the thread sets Item.file */
@@ -562,9 +608,8 @@ upload_items_sync (Upload *upload,
 	if (upload->password)
 		keep_password (upload);
 
-	if (!info->enabled || !info->anonymous || !info->folder_id) {
-		g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
-			_("The administrator of the Filr server does not allow links for mail attachments"));
+	if (e_groupwise_filr_policy_problem (info)) {
+		g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, e_groupwise_filr_policy_problem (info));
 		e_gw_filr_info_free (info);
 		return FALSE;
 	}
@@ -621,7 +666,7 @@ upload_thread (GTask *task,
 	gboolean success = FALSE;
 
 	password = upload->password ? g_strdup (upload->password) :
-		e_groupwise_filr_lookup_password_sync (upload->url, upload->user, cancellable);
+		e_groupwise_filr_lookup_password_sync (upload->url, upload->user, upload->registry, upload->identity, cancellable);
 	if (password && *password)
 		filr = e_gw_filr_new (upload->url, upload->user, password, &error);
 	else
@@ -775,6 +820,8 @@ upload_items (EMsgComposer *composer,
 		return FALSE;
 	}
 	upload.items = items;
+	upload.registry = g_object_ref (e_shell_get_registry (e_msg_composer_get_shell (composer)));
+	upload.identity = ref_identity (composer);
 	g_mutex_init (&upload.lock);
 	for (ii = 0; ii < items->len; ii++) {
 		Item *item = items->pdata[ii];
@@ -805,6 +852,8 @@ upload_items (EMsgComposer *composer,
 	g_free (upload.url);
 	g_free (upload.user);
 	g_free (upload.status);
+	g_clear_object (&upload.registry);
+	g_clear_object (&upload.identity);
 	g_mutex_clear (&upload.lock);
 
 	return success;
@@ -989,6 +1038,8 @@ replace_content (EMsgComposer *composer,
 
 typedef struct {
 	gchar *url, *user;
+	ESourceRegistry *registry;
+	ESource *identity;
 	GPtrArray *items;
 } Cleanup;
 
@@ -997,6 +1048,8 @@ cleanup_free (Cleanup *cleanup)
 {
 	g_free (cleanup->url);
 	g_free (cleanup->user);
+	g_clear_object (&cleanup->registry);
+	g_clear_object (&cleanup->identity);
 	g_ptr_array_unref (cleanup->items);
 	g_free (cleanup);
 }
@@ -1008,7 +1061,8 @@ cleanup_thread (GTask *task,
 		GCancellable *cancellable)
 {
 	Cleanup *cleanup = task_data;
-	gchar *password = e_groupwise_filr_lookup_password_sync (cleanup->url, cleanup->user, NULL);
+	gchar *password = e_groupwise_filr_lookup_password_sync (cleanup->url, cleanup->user,
+		cleanup->registry, cleanup->identity, NULL);
 	EGwFilr *filr = password ? e_gw_filr_new (cleanup->url, cleanup->user, password, NULL) : NULL;
 
 	if (filr)
@@ -1020,7 +1074,8 @@ cleanup_thread (GTask *task,
 
 /* Deletes uploaded files nobody gets a link to, in the background */
 static void
-cleanup_files (CamelGroupwiseSettings *settings,
+cleanup_files (EMsgComposer *composer,
+	       CamelGroupwiseSettings *settings,
 	       GPtrArray *items)
 {
 	Cleanup *cleanup = g_new0 (Cleanup, 1);
@@ -1028,6 +1083,8 @@ cleanup_files (CamelGroupwiseSettings *settings,
 
 	cleanup->url = camel_groupwise_settings_dup_filr_url (settings);
 	cleanup->user = dup_filr_user (settings);
+	cleanup->registry = g_object_ref (e_shell_get_registry (e_msg_composer_get_shell (composer)));
+	cleanup->identity = ref_identity (composer);
 	cleanup->items = g_ptr_array_ref (items);
 	g_task_set_task_data (task, cleanup, (GDestroyNotify) cleanup_free);
 	if (cleanup->url && cleanup->user)
@@ -1069,7 +1126,7 @@ replace_attachments (EMsgComposer *composer,
 	if (hash)
 		e_content_editor_util_free_content_hash (hash);
 	if (!success) {
-		cleanup_files (settings, items);
+		cleanup_files (composer, settings, items);
 		show_error (composer, _("The links to the files in Filr cannot be put into the text"),
 			_("The attachments are still there; nothing was sent."));
 	}

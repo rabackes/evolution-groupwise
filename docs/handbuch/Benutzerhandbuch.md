@@ -299,7 +299,7 @@ Große Anlagen können statt mit der Nachricht über einen OpenText-Filr-Server 
 |---|---|
 | Filr-Server | die Adresse, die Sie auch im Browser benutzen, zum Beispiel *filr.example.com*. Die Verbindung ist immer verschlüsselt (https). Leer: Die Funktion ist ausgeschaltet. |
 | Benutzername | Ihr Benutzername in Filr; leer: der des GroupWise-Kontos |
-| Passwort | Ihr Filr-Passwort. Evolution legt es im Schlüsselbund ab. Bleibt das Feld leer, gilt das gespeicherte Passwort; gibt es keins, fragt Evolution beim ersten Hochladen. |
+| Passwort | Ihr Filr-Passwort. Evolution legt es im Schlüsselbund ab. Bleibt das Feld leer, gilt das gespeicherte Passwort. Gibt es keins und ist der Benutzername derselbe wie in GroupWise, nimmt Evolution das Passwort des GroupWise-Kontos, denn meist melden sich beide am selben Verzeichnis (etwa eDirectory) an. Passt auch das nicht, fragt Evolution beim ersten Hochladen. |
 | Nachfragen, wenn Anlagen größer sind als | ab welcher Gesamtgröße Evolution beim Senden fragt |
 
 `Verbindung prüfen` meldet sich an, zeigt die Filr-Version und wie lange Links gelten, und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgibt. Gespeichert wird mit `OK`.
@@ -461,6 +461,8 @@ Mit `Optionen → Anlagen als Filr-Links …` geht das jederzeit und auch für k
 Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht schon hochgeladene Dateien wieder.
 
 Bei signierten oder verschlüsselten Nachrichten fragt Evolution nicht, denn die Dateien in Filr sind weder das eine noch das andere. Der Menüeintrag steht auch dort zur Verfügung und weist darauf hin.
+
+Der GroupWise-Client macht es beim Senden anders: Er ersetzt jede Datei durch eine kleine HTML-Anlage mit dem Namen der Datei und der Endung *.htm*, in der der Link steht. Evolution zeigt solche Anlagen als HTML-Dokument, das sich in der Nachricht aufklappen lässt; darin steht der Link zum Herunterladen. Evolution selbst schreibt die Links in den Text, weil das auch Empfänger mit anderen Mailprogrammen ohne Weiteres verstehen.
 
 ### Signieren und verschlüsseln (S/MIME, PGP)
 

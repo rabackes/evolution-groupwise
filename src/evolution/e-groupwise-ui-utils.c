@@ -72,19 +72,13 @@ e_groupwise_ui_is_proxy_store (CamelService *service)
 	return is_proxy;
 }
 
-static EGwConnection *
-connect_account_sync (ESourceRegistry *registry,
-		      ESource *account_source,
-		      gboolean for_settings,
-		      GCancellable *cancellable,
-		      GError **error)
+gchar *
+e_groupwise_ui_lookup_password_sync (ESourceRegistry *registry,
+				     ESource *account_source,
+				     GCancellable *cancellable)
 {
-	CamelGroupwiseSettings *settings;
-	ENamedParameters *credentials;
-	ESourceAuthenticationResult result = E_SOURCE_AUTHENTICATION_ERROR;
 	ESource *collection, *source;
-	EGwConnection *cnc;
-	gchar *password = NULL, *proxy;
+	gchar *password = NULL;
 
 	/* The password is kept with the collection of the account (or with a
 	 * single mail account, like a proxy account) */
@@ -110,8 +104,30 @@ connect_account_sync (ESourceRegistry *registry,
 		}
 		g_list_free_full (sources, g_object_unref);
 	}
-	if (!password || !*password) {
-		e_util_safe_free_string (password);
+	g_clear_object (&collection);
+	if (password && !*password)
+		g_clear_pointer (&password, e_util_safe_free_string);
+
+	return password;
+}
+
+static EGwConnection *
+connect_account_sync (ESourceRegistry *registry,
+		      ESource *account_source,
+		      gboolean for_settings,
+		      GCancellable *cancellable,
+		      GError **error)
+{
+	CamelGroupwiseSettings *settings;
+	ENamedParameters *credentials;
+	ESourceAuthenticationResult result = E_SOURCE_AUTHENTICATION_ERROR;
+	ESource *collection;
+	EGwConnection *cnc;
+	gchar *password, *proxy;
+
+	collection = e_source_registry_find_extension (registry, account_source, E_SOURCE_EXTENSION_COLLECTION);
+	password = e_groupwise_ui_lookup_password_sync (registry, account_source, cancellable);
+	if (!password) {
 		g_clear_object (&collection);
 		g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
 			_("The password of the account is not in the keyring; let Evolution remember it"));
@@ -133,7 +149,7 @@ connect_account_sync (ESourceRegistry *registry,
 	/* A proxy account: the settings of the other mailbox, in a proxy login.
 	 * The trust in the server certificate is kept in the collection. */
 	proxy = camel_groupwise_settings_dup_proxy (settings);
-	cnc = e_gw_backend_connect_sync (registry, source, settings, proxy, credentials, &result,
+	cnc = e_gw_backend_connect_sync (registry, collection ? collection : account_source, settings, proxy, credentials, &result,
 		NULL, NULL, cancellable, error);
 	e_named_parameters_free (credentials);
 	g_object_unref (settings);

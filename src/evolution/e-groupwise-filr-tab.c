@@ -106,7 +106,7 @@ check_thread (GTask *task,
 	url = e_gw_filr_normalize_url (data->url, &error);
 	if (url) {
 		password = data->password ? g_strdup (data->password) :
-			e_groupwise_filr_lookup_password_sync (url, data->user, cancellable);
+			e_groupwise_filr_lookup_password_sync (url, data->user, data->registry, data->source, cancellable);
 		if (password && *password)
 			filr = e_gw_filr_new (url, data->user, password, &error);
 		else
@@ -149,8 +149,9 @@ check_done_cb (GObject *source_object,
 
 	if (!info) {
 		text = g_strdup (error->message);
-	} else if (!info->enabled || !info->anonymous || !info->folder_id) {
-		text = g_strdup (_("The login works, but the administrator of the Filr server does not allow links for mail attachments."));
+	} else if (e_groupwise_filr_policy_problem (info)) {
+		/* TRANSLATORS: %s is what of the server's settings is missing */
+		text = g_strdup_printf (_("The login works, but: %s"), e_groupwise_filr_policy_problem (info));
 	} else {
 		if (info->limit_mb)
 			gtk_spin_button_set_value (GTK_SPIN_BUTTON (tab->limit), info->limit_mb);
@@ -241,7 +242,7 @@ filr_new_tab (void)
 	tab->password = add_row (GTK_GRID (grid), 2, _("_Password:"), gtk_entry_new ());
 	gtk_entry_set_visibility (GTK_ENTRY (tab->password), FALSE);
 	gtk_entry_set_input_purpose (GTK_ENTRY (tab->password), GTK_INPUT_PURPOSE_PASSWORD);
-	gtk_entry_set_placeholder_text (GTK_ENTRY (tab->password), _("empty: as in the keyring, or ask for it"));
+	gtk_entry_set_placeholder_text (GTK_ENTRY (tab->password), _("empty: as in the keyring, or that of the GroupWise account"));
 
 	limit_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
 	tab->limit = gtk_spin_button_new_with_range (1, CAMEL_GROUPWISE_FILR_LIMIT_MAX, 1);

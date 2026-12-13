@@ -20,17 +20,24 @@
 #define E_GROUPWISE_FILR_H
 
 #include <gio/gio.h>
+#include <libedataserver/libedataserver.h>
+
+#include "e-gw-filr.h"
 
 G_BEGIN_DECLS
 
 void		e_groupwise_filr_type_register	(GTypeModule *type_module);
 
 /* The password in the keyring, kept for the server and the user name: after
- * a change of the address it does not go to the new server.
- * NULL: there is none */
+ * a change of the address it does not go to the new server. Without one,
+ * and when @user is the user of the GroupWise account @account_source (may
+ * be NULL), the password of that account: Filr and GroupWise usually log in
+ * against the same directory. NULL: there is none */
 gchar *		e_groupwise_filr_lookup_password_sync
 						(const gchar *url,
 						 const gchar *user,
+						 ESourceRegistry *registry,
+						 ESource *account_source,
 						 GCancellable *cancellable);
 /* @permanently: FALSE keeps it for the session */
 gboolean	e_groupwise_filr_store_password_sync
@@ -40,6 +47,10 @@ gboolean	e_groupwise_filr_store_password_sync
 						 gboolean permanently,
 						 GCancellable *cancellable,
 						 GError **error);
+
+/* What of the Filr server's settings keeps links for mail attachments
+ * from working, for the user; NULL: nothing */
+const gchar *	e_groupwise_filr_policy_problem	(const EGwFilrInfo *info);
 
 G_END_DECLS
 

@@ -299,7 +299,7 @@ Large attachments can go through an OpenText Filr server instead of with the mes
 |---|---|
 | Filr server | the address you also use in the browser, for example *filr.example.com*. The connection is always encrypted (https). Empty: switched off. |
 | User name | your user name in Filr; empty: the one of the GroupWise account |
-| Password | your Filr password. Evolution keeps it in the keyring. If the field stays empty, the stored password is used; if there is none, Evolution asks at the first upload. |
+| Password | your Filr password. Evolution keeps it in the keyring. If the field stays empty, the stored password is used. If there is none and the user name is the same as in GroupWise, Evolution uses the password of the GroupWise account, as both usually log in against the same directory (such as eDirectory). If that does not fit either, Evolution asks at the first upload. |
 | Ask when attachments are larger than | the total size from which Evolution asks on sending |
 
 `Check the Connection` signs in, shows the Filr version and how long links are valid, and takes over the size the Filr administration set for mail attachments. `OK` saves the settings.
@@ -461,6 +461,8 @@ If a Filr server is set up for the account ([chapter 3](#filr)), Evolution asks 
 Whoever has the link can download the file without a login until it expires; the Filr administration sets how long that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is sent, the attachments stay with the message, and Evolution deletes files already uploaded.
 
 For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is available there too and points this out.
+
+The GroupWise client does it differently when sending: it replaces each file with a small HTML attachment named after the file with the extension *.htm*, which contains the link. Evolution shows such attachments as an HTML document that can be expanded in the message; it contains the download link. Evolution itself puts the links into the text, because recipients with other mail programs understand that straight away.
 
 ### Signing and Encrypting (S/MIME, PGP)
 

@@ -553,7 +553,9 @@ nothing about them.</p>
 		connection is always encrypted (https). Empty: switched off.</td></tr>
 	<tr><td>User name</td><td>your user name in Filr; empty: the one of the GroupWise account</td></tr>
 	<tr><td>Password</td><td>your Filr password. Evolution keeps it in the keyring. If the field stays empty, the
-		stored password is used; if there is none, Evolution asks at the first upload.</td></tr>
+		stored password is used. If there is none and the user name is the same as in GroupWise, Evolution uses
+		the password of the GroupWise account, as both usually log in against the same directory (such as
+		eDirectory). If that does not fit either, Evolution asks at the first upload.</td></tr>
 	<tr><td>Ask when attachments are larger than</td><td>the total size from which Evolution asks on
 		sending</td></tr>
 </table>
@@ -801,6 +803,10 @@ that is. The files are in a hidden folder of your Filr account. If the upload fa
 sent, the attachments stay with the message, and Evolution deletes files already uploaded.</p>
 <p>For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is
 available there too and points this out.</p>
+<p>The GroupWise client does it differently when sending: it replaces each file with a small HTML attachment
+named after the file with the extension <i>.htm</i>, which contains the link. Evolution shows such attachments as
+an HTML document that can be expanded in the message; it contains the download link. Evolution itself puts the
+links into the text, because recipients with other mail programs understand that straight away.</p>
 
 <h3 id="mail-krypto">Signing and Encrypting (S/MIME, PGP)</h3>
 <p>Evolution signs and encrypts messages itself, with S/MIME certificates or PGP keys. You enter the
