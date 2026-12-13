@@ -760,8 +760,23 @@ signature again (for example “None” and then the signature once more) fetche
 bottom, turn on <span class="menu">Keep signature above the original message</span> (see
 <a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a>).</p>
 
-<div class="note"><b>Note:</b> Signed or encrypted messages (S/MIME, PGP) cannot be sent through GroupWise,
-because the POA assembles the message for the recipients itself. Evolution reports this when sending.</div>
+<h3 id="mail-krypto">Signing and Encrypting (S/MIME, PGP)</h3>
+<p>Evolution signs and encrypts messages itself, with S/MIME certificates or PGP keys. You enter the
+certificate or key ID once for the account: <span class="menu">Edit → Preferences → Mail Accounts</span>,
+<span class="menu">Edit</span> the GroupWise account, page <span class="menu">Security</span>. In the
+message window you then turn on <span class="menu">S/MIME Sign</span>,
+<span class="menu">S/MIME Encrypt</span>, <span class="menu">PGP Sign</span> or <span class="menu">PGP Encrypt</span> in the
+<span class="menu">Options</span> menu.</p>
+<p>A signed or encrypted message reaches recipients on the Internet unchanged: the plugin hands it to
+GroupWise as the original, and the GWIA sends this original instead of a message it builds itself. The
+signature thus stays valid. In Sent Items, Evolution shows the message as signed or encrypted as well.</p>
+<p>Recipients in your own GroupWise system who use the GroupWise client see an S/MIME message like one
+from the GroupWise client: the client verifies the signature or decrypts the message if it has the right
+certificate. The icon for signed or encrypted appears in its message list only after the message has been
+opened once, though. Messages encrypted with PGP cannot be read by the GroupWise client; it shows only a
+note.</p>
+<p>Signed and encrypted messages from the Internet are verified or decrypted by Evolution itself when you
+read them.</p>
 
 <h2 id="mail-papierkorb">4.3&nbsp;&nbsp;Deleting and the Trash</h2>
 <p>Deleted messages move into the GroupWise Trash, as in the GroupWise client.</p>
@@ -1511,8 +1526,9 @@ Evolution.</p>
 		server every … seconds for changes in the mailbox”, they still appear at once.</td></tr>
 	<tr><td>Cloned computers</td><td>Two computers with the same machine ID interfere with each other when
 		polling for changes on the same mailbox (see Account Options in chapter 3).</td></tr>
-	<tr><td>Signed or encrypted messages</td><td>cannot be sent through GroupWise; received ones are
-		shown.</td></tr>
+	<tr><td>Signed or encrypted messages</td><td>In the recipient’s GroupWise client, the icon for signed or
+		encrypted appears only after the first opening; messages encrypted with PGP cannot be read there
+		(see 4.2).</td></tr>
 	<tr><td>Search result folders</td><td>show only part of the hits over SOAP (see 4.6).</td></tr>
 	<tr><td>Recurring appointments</td><td>appear as a series with their rule and can be changed and deleted
 		for one, all, or the following appointments (5.2). Adding appointments and changing the rule to
@@ -1576,6 +1592,8 @@ April 2026) and reflects the state of <b>version 1.0.0</b>; it is kept up to dat
 		(<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Sending and receiving phone messages</td>
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
+	<tr><td>S/MIME: sending and receiving signed or encrypted messages</td>
+		<td>yes, with Evolution’s own S/MIME, and PGP as well (<a href="#mail-krypto">4.2</a>)</td></tr>
 	<tr><td>Send options for mail</td>
 		<td>yes: private, classification, categories, “reply requested”, expiration date, delayed delivery,
 		concealed subject and notification on deletion (<a href="#mail-sendeoptionen">4.2</a>); priority
@@ -1647,7 +1665,6 @@ April 2026) and reflects the state of <b>version 1.0.0</b>; it is kept up to dat
 		<td>GroupWise’s archive has its own, undisclosed format and can only be read with the GroupWise
 		client.</td></tr>
 	<tr><td>Scheduling meetings with Teams, Zoom or WebEx</td><td>missing.</td></tr>
-	<tr><td>S/MIME: sending signed or encrypted</td><td>missing; received messages are shown.</td></tr>
 	<tr><td>Choosing the sender (“From”): mailboxes you are a proxy for (users and resources)</td>
 		<td>present: in the “From” field of your own account, see section 4.8.</td></tr>
 	<tr><td>Alternative (secondary) sender addresses of a mailbox</td><td>missing.</td></tr>

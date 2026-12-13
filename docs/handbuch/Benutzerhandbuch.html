@@ -789,9 +789,25 @@ Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) hol
 unten, schalten Sie <span class="menu">Signatur über der Original-Nachricht behalten</span> ein (siehe
 <a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a>).</p>
 
-<div class="note"><b>Hinweis:</b> Signierte oder verschlüsselte Nachrichten (S/MIME, PGP) können nicht über
-GroupWise versendet werden, weil der POA die Nachricht für die Empfänger selbst zusammenbaut. Evolution
-meldet das beim Senden.</div>
+<h3 id="mail-krypto">Signieren und verschlüsseln (S/MIME, PGP)</h3>
+<p>Evolution signiert und verschlüsselt Nachrichten selbst, mit S/MIME-Zertifikaten oder PGP-Schlüsseln.
+Das Zertifikat bzw. die Schlüssel-ID tragen Sie einmal beim Konto ein: <span class="menu">Bearbeiten →
+Einstellungen → E-Mail-Konten</span>, das GroupWise-Konto <span class="menu">Bearbeiten</span>, Seite
+<span class="menu">Sicherheit</span>. Im Nachrichtenfenster schalten Sie dann im Menü
+<span class="menu">Optionen</span> <span class="menu">Mit S/MIME signieren</span>,
+<span class="menu">Mit S/MIME verschlüsseln</span> bzw. <span class="menu">Mit PGP signieren</span>,
+<span class="menu">Mit PGP verschlüsseln</span> ein.</p>
+<p>Eine signierte oder verschlüsselte Nachricht geht unverändert an die Empfänger im Internet: Das Plugin
+gibt sie GroupWise als Original mit, und der GWIA sendet dieses Original statt einer selbst gebauten
+Nachricht. Die Signatur bleibt damit gültig. Unter Gesendete Objekte zeigt Evolution die Nachricht
+ebenfalls als signiert bzw. verschlüsselt an.</p>
+<p>Empfänger im eigenen GroupWise-System, die den GroupWise-Client benutzen, sehen eine S/MIME-Nachricht
+wie eine aus dem GroupWise-Client: Der Client prüft die Signatur bzw. entschlüsselt die Nachricht, wenn er
+das passende Zertifikat hat. Das Symbol für signiert bzw. verschlüsselt erscheint in seiner
+Nachrichtenliste allerdings erst, nachdem die Nachricht einmal geöffnet wurde. Mit PGP verschlüsselte
+Nachrichten kann der GroupWise-Client nicht lesen; er zeigt nur einen Hinweis.</p>
+<p>Signierte und verschlüsselte Nachrichten aus dem Internet prüft bzw. entschlüsselt Evolution beim
+Lesen selbst.</p>
 
 <h2 id="mail-papierkorb">4.3&nbsp;&nbsp;Löschen und Papierkorb</h2>
 <p>Gelöschte Nachrichten wandern in den GroupWise-Papierkorb, wie im GroupWise-Client.</p>
@@ -1585,8 +1601,9 @@ Kontaktansicht. Ein nur zum Lesen freigegebenes Adressbuch ist in Evolution schr
 		Sekunden nach Änderungen fragen“ erscheinen sie trotzdem sofort.</td></tr>
 	<tr><td>Geklonte Rechner</td><td>Zwei Rechner mit derselben Maschinen-ID stören sich bei der Abfrage der
 		Änderungen am selben Postfach gegenseitig (siehe Kontooptionen in Kapitel 3).</td></tr>
-	<tr><td>Signierte oder verschlüsselte Nachrichten</td><td>können nicht über GroupWise gesendet werden;
-		empfangene werden angezeigt.</td></tr>
+	<tr><td>Signierte oder verschlüsselte Nachrichten</td><td>Im GroupWise-Client des Empfängers erscheint das
+		Symbol für signiert bzw. verschlüsselt erst nach dem ersten Öffnen; PGP-verschlüsselte Nachrichten
+		kann er nicht lesen (siehe 4.2).</td></tr>
 	<tr><td>Suchergebnisordner</td><td>zeigen über SOAP nur einen Teil der Treffer (siehe 4.6).</td></tr>
 	<tr><td>Serientermine</td><td>erscheinen als Serie mit ihrer Regel und lassen sich für einen, alle oder
 		die folgenden Termine ändern und löschen (5.2). Termine hinzufügen und die Regel auf andere Tage
@@ -1651,6 +1668,8 @@ fortgeschrieben.</p>
 		verknüpft (<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Telefonnachrichten senden und empfangen</td>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>
+	<tr><td>S/MIME: signiert oder verschlüsselt senden und empfangen</td>
+		<td>ja, mit Evolutions eigenem S/MIME, dazu PGP (<a href="#mail-krypto">4.2</a>)</td></tr>
 	<tr><td>Sendeoptionen für Mail</td>
 		<td>ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte
 		Zustellung, verborgener Betreff und Rückmeldung beim Löschen (<a href="#mail-sendeoptionen">4.2</a>);
@@ -1720,7 +1739,6 @@ fortgeschrieben.</p>
 		<td>Das GroupWise-Archiv hat ein eigenes, nicht offengelegtes Format und lässt sich nur mit dem
 		GroupWise-Client lesen.</td></tr>
 	<tr><td>Besprechungen mit Teams, Zoom oder WebEx planen</td><td>fehlt.</td></tr>
-	<tr><td>S/MIME: signiert oder verschlüsselt senden</td><td>fehlt; empfangene Nachrichten werden angezeigt.</td></tr>
 	<tr><td>Absender wählen („Von“): Postfächer, für die man Proxy ist (Benutzer und Ressourcen)</td>
 		<td>vorhanden: im Feld „Von“ des eigenen Kontos, siehe Abschnitt 4.8.</td></tr>
 	<tr><td>Alternative (sekundäre) Absenderadressen eines Postfachs</td><td>fehlt.</td></tr>

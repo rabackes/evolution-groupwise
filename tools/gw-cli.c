@@ -79,7 +79,7 @@ static const gchar *summary =
 	"  item ID [VIEW]            print an item as XML\n"
 	"  mime ID                   write an item as RFC 822 to stdout\n"
 	"  attachment ID             write an attachment to stdout\n"
-	"  raw ACTION [INNER-XML]    send ACTIONRequest, print the response\n"
+	"  raw ACTION [INNER-XML]    send ACTIONRequest, print the response (@FILE: XML from a file)\n"
 	"\n"
 	"The password is read from $GW_PASSWORD or asked for.";
 
@@ -595,8 +595,18 @@ run_command (EGwConnection *cnc,
 		return cmd_download (cnc, argv[2], TRUE, error);
 	if (g_str_equal (cmd, "attachment") && argc >= 3)
 		return cmd_download (cnc, argv[2], FALSE, error);
-	if (g_str_equal (cmd, "raw") && argc >= 3)
-		return cmd_response (e_gw_connection_call_sync (cnc, argv[2], argc >= 4 ? argv[3] : "", NULL, error), error);
+	if (g_str_equal (cmd, "raw") && argc >= 3) {
+		g_autofree gchar *contents = NULL;
+		const gchar *inner = argc >= 4 ? argv[3] : "";
+
+		/* "@FILE": the inner XML from a file (too long for an argument) */
+		if (*inner == '@') {
+			if (!g_file_get_contents (inner + 1, &contents, NULL, error))
+				return FALSE;
+			inner = contents;
+		}
+		return cmd_response (e_gw_connection_call_sync (cnc, argv[2], inner, NULL, error), error);
+	}
 
 	g_set_error (error, G_OPTION_ERROR, G_OPTION_ERROR_BAD_VALUE, "Unknown command or missing argument: %s", cmd);
 	return FALSE;

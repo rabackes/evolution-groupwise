@@ -431,7 +431,15 @@ Auch Änderungen und Löschungen unter `Editoreinstellungen → Signaturen` übe
 
 Damit die Signatur in Antworten wie bei GroupWise über der zitierten Nachricht steht und nicht ganz unten, schalten Sie `Signatur über der Original-Nachricht behalten` ein (siehe [Evolution wie den GroupWise-Client einstellen](#gw-gewohnheiten)).
 
-> **Hinweis:** Signierte oder verschlüsselte Nachrichten (S/MIME, PGP) können nicht über GroupWise versendet werden, weil der POA die Nachricht für die Empfänger selbst zusammenbaut. Evolution meldet das beim Senden.
+### Signieren und verschlüsseln (S/MIME, PGP)
+
+Evolution signiert und verschlüsselt Nachrichten selbst, mit S/MIME-Zertifikaten oder PGP-Schlüsseln. Das Zertifikat bzw. die Schlüssel-ID tragen Sie einmal beim Konto ein: `Bearbeiten → Einstellungen → E-Mail-Konten`, das GroupWise-Konto `Bearbeiten`, Seite `Sicherheit`. Im Nachrichtenfenster schalten Sie dann im Menü `Optionen` `Mit S/MIME signieren`, `Mit S/MIME verschlüsseln` bzw. `Mit PGP signieren`, `Mit PGP verschlüsseln` ein.
+
+Eine signierte oder verschlüsselte Nachricht geht unverändert an die Empfänger im Internet: Das Plugin gibt sie GroupWise als Original mit, und der GWIA sendet dieses Original statt einer selbst gebauten Nachricht. Die Signatur bleibt damit gültig. Unter Gesendete Objekte zeigt Evolution die Nachricht ebenfalls als signiert bzw. verschlüsselt an.
+
+Empfänger im eigenen GroupWise-System, die den GroupWise-Client benutzen, sehen eine S/MIME-Nachricht wie eine aus dem GroupWise-Client: Der Client prüft die Signatur bzw. entschlüsselt die Nachricht, wenn er das passende Zertifikat hat. Das Symbol für signiert bzw. verschlüsselt erscheint in seiner Nachrichtenliste allerdings erst, nachdem die Nachricht einmal geöffnet wurde. Mit PGP verschlüsselte Nachrichten kann der GroupWise-Client nicht lesen; er zeigt nur einen Hinweis.
+
+Signierte und verschlüsselte Nachrichten aus dem Internet prüft bzw. entschlüsselt Evolution beim Lesen selbst.
 
 ## 4.3 Löschen und Papierkorb
 
@@ -876,7 +884,7 @@ Ein Doppelklick auf die Nachricht **Benachrichtigung über freigegebenes Adressb
 | Antworten mit anderem Absender | Antworten Sie mit einem Postfach, für das Sie Proxy sind, als Absender (4.8), verknüpft GroupWise die Antwort nicht mit dem Original (4.2). |
 | Proxy-Konten | Neue Nachrichten werden bei jedem Abgleich über die ganze Ordnerliste ermittelt, da der POA in Proxy-Sitzungen keine Änderungsabfrage beantwortet. Mit der Kontooption „Den Server alle … Sekunden nach Änderungen fragen“ erscheinen sie trotzdem sofort. |
 | Geklonte Rechner | Zwei Rechner mit derselben Maschinen-ID stören sich bei der Abfrage der Änderungen am selben Postfach gegenseitig (siehe Kontooptionen in Kapitel 3). |
-| Signierte oder verschlüsselte Nachrichten | können nicht über GroupWise gesendet werden; empfangene werden angezeigt. |
+| Signierte oder verschlüsselte Nachrichten | Im GroupWise-Client des Empfängers erscheint das Symbol für signiert bzw. verschlüsselt erst nach dem ersten Öffnen; PGP-verschlüsselte Nachrichten kann er nicht lesen (siehe 4.2). |
 | Suchergebnisordner | zeigen über SOAP nur einen Teil der Treffer (siehe 4.6). |
 | Serientermine | erscheinen als Serie mit ihrer Regel und lassen sich für einen, alle oder die folgenden Termine ändern und löschen (5.2). Termine hinzufügen und die Regel auf andere Tage ändern geht nicht. Sehr alte Serien ohne Regel erscheinen als einzelne Termine. |
 | Abonnierte Internet-Kalender | werden ausgelassen. |
@@ -934,6 +942,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 | Ordnerliste und Systemordner; Ordner anlegen, umbenennen, verschieben, löschen | ja, in der Reihenfolge des Clients ([4.1](#mail-ordner)) |
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
+| S/MIME: signiert oder verschlüsselt senden und empfangen | ja, mit Evolutions eigenem S/MIME, dazu PGP ([4.2](#mail-krypto)) |
 | Sendeoptionen für Mail | ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte Zustellung, verborgener Betreff und Rückmeldung beim Löschen ([4.2](#mail-sendeoptionen)); Priorität und „Lesebestätigung anfordern“ (Rückmeldung beim Öffnen, [4.2](#mail-lesebestaetigung)) im Menü „Optionen“. Bei empfangenen Nachrichten stehen die Optionen über dem Text; einen verborgenen Betreff zeigt Evolution normal an. |
 | Gesendete Objekte: Zustellstatus, Zurückziehen, Erneut senden | ja ([4.2](#mail-senden)) |
 | Signaturen | ja, mit GroupWise abgeglichen; Platz in Antworten wie bei GroupWise nach einer Einstellung ([Kapitel 3](#gw-gewohnheiten)) |
@@ -967,7 +976,6 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 | Proxy-Kalender hinzufügen und beschreiben | ja ([5.1](#kal-proxy)), beschreibbar nach den gewährten Rechten. Ein in Evolution hinzugefügter Proxy-Kalender bleibt in Evolution und erscheint nicht im GroupWise-Client. |
 | Archiv | Das GroupWise-Archiv hat ein eigenes, nicht offengelegtes Format und lässt sich nur mit dem GroupWise-Client lesen. |
 | Besprechungen mit Teams, Zoom oder WebEx planen | fehlt. |
-| S/MIME: signiert oder verschlüsselt senden | fehlt; empfangene Nachrichten werden angezeigt. |
 | Absender wählen („Von“): Postfächer, für die man Proxy ist (Benutzer und Ressourcen) | vorhanden: im Feld „Von“ des eigenen Kontos, siehe Abschnitt 4.8. |
 | Alternative (sekundäre) Absenderadressen eines Postfachs | fehlt. |
 | Nachrichten als privat markieren; Kategorien an Kontakten | fehlt. |

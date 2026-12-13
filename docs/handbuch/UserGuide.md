@@ -431,7 +431,15 @@ Changes and deletions under `Composer Preferences → Signatures` are also sent 
 
 To have the signature in replies above the quoted message, as in GroupWise, and not at the very bottom, turn on `Keep signature above the original message` (see [Setting Up Evolution Like the GroupWise Client](#gw-gewohnheiten)).
 
-> **Note:** Signed or encrypted messages (S/MIME, PGP) cannot be sent through GroupWise, because the POA assembles the message for the recipients itself. Evolution reports this when sending.
+### Signing and Encrypting (S/MIME, PGP)
+
+Evolution signs and encrypts messages itself, with S/MIME certificates or PGP keys. You enter the certificate or key ID once for the account: `Edit → Preferences → Mail Accounts`, `Edit` the GroupWise account, page `Security`. In the message window you then turn on `S/MIME Sign`, `S/MIME Encrypt`, `PGP Sign` or `PGP Encrypt` in the `Options` menu.
+
+A signed or encrypted message reaches recipients on the Internet unchanged: the plugin hands it to GroupWise as the original, and the GWIA sends this original instead of a message it builds itself. The signature thus stays valid. In Sent Items, Evolution shows the message as signed or encrypted as well.
+
+Recipients in your own GroupWise system who use the GroupWise client see an S/MIME message like one from the GroupWise client: the client verifies the signature or decrypts the message if it has the right certificate. The icon for signed or encrypted appears in its message list only after the message has been opened once, though. Messages encrypted with PGP cannot be read by the GroupWise client; it shows only a note.
+
+Signed and encrypted messages from the Internet are verified or decrypted by Evolution itself when you read them.
 
 ## 4.3 Deleting and the Trash
 
@@ -876,7 +884,7 @@ Double-clicking the message **Shared Address Book Notification: …** in the Mai
 | Replying with a different sender | If you reply with a mailbox for which you are a proxy, as sender (4.8), GroupWise does not link the reply to the original (4.2). |
 | Proxy accounts | New messages are determined, at every sync, from the whole folder list, because the POA does not answer a change query in proxy sessions. With the account option “Ask the server every … seconds for changes in the mailbox”, they still appear at once. |
 | Cloned computers | Two computers with the same machine ID interfere with each other when polling for changes on the same mailbox (see Account Options in chapter 3). |
-| Signed or encrypted messages | cannot be sent through GroupWise; received ones are shown. |
+| Signed or encrypted messages | In the recipient’s GroupWise client, the icon for signed or encrypted appears only after the first opening; messages encrypted with PGP cannot be read there (see 4.2). |
 | Search result folders | show only part of the hits over SOAP (see 4.6). |
 | Recurring appointments | appear as a series with their rule and can be changed and deleted for one, all, or the following appointments (5.2). Adding appointments and changing the rule to other days is not possible. Very old series without a rule appear as single appointments. |
 | Subscribed Internet calendars | are left out. |
@@ -934,6 +942,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 | Folder list and system folders; creating, renaming, moving, deleting folders | yes, in the client’s order ([4.1](#mail-ordner)) |
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
+| S/MIME: sending and receiving signed or encrypted messages | yes, with Evolution’s own S/MIME, and PGP as well ([4.2](#mail-krypto)) |
 | Send options for mail | yes: private, classification, categories, “reply requested”, expiration date, delayed delivery, concealed subject and notification on deletion ([4.2](#mail-sendeoptionen)); priority and “Request Read Receipt” (notification on opening, [4.2](#mail-lesebestaetigung)) in the “Options” menu. For received messages the options appear above the text; Evolution shows a concealed subject as usual. |
 | Sent items: delivery status, retracting, resending | yes ([4.2](#mail-senden)) |
 | Signatures | yes, synced with GroupWise; placement in replies as in GroupWise after one setting ([chapter 3](#gw-gewohnheiten)) |
@@ -967,7 +976,6 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 | Adding and writing to proxy calendars | yes ([5.1](#kal-proxy)), writable according to the rights granted. A proxy calendar added in Evolution stays in Evolution and does not appear in the GroupWise client. |
 | Archive | GroupWise’s archive has its own, undisclosed format and can only be read with the GroupWise client. |
 | Scheduling meetings with Teams, Zoom or WebEx | missing. |
-| S/MIME: sending signed or encrypted | missing; received messages are shown. |
 | Choosing the sender (“From”): mailboxes you are a proxy for (users and resources) | present: in the “From” field of your own account, see section 4.8. |
 | Alternative (secondary) sender addresses of a mailbox | missing. |
 | Marking messages private; categories on contacts | missing. |

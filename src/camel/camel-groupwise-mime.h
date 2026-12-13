@@ -27,8 +27,11 @@ G_BEGIN_DECLS
  * POA: recipients, the plain text as the message, an HTML body as the
  * hidden attachment Text.htm with its pictures (hidden, with content IDs),
  * everything else as attachments. The POA builds the MIME for Internet
- * recipients itself: own headers do not survive, signed or encrypted
- * messages are refused.
+ * recipients itself: own headers do not survive. A signed or encrypted
+ * message (S/MIME, PGP) goes along as it is, as the hidden attachment
+ * Mime.822, which the GWIA sends instead. For the GroupWise client the item
+ * is built as it builds its own: the signed content with the hidden
+ * smime.p7s, or the smime.p7m as attachment; PGP encrypted only a note.
  *
  * @recipients: the envelope (with Bcc) when sending; NULL takes To, Cc and
  * Bcc of the message. With @draft the item is saved, not sent. @link_xml is

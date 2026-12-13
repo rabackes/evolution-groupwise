@@ -43,6 +43,9 @@ typedef struct {
 	CamelGroupwiseEmbedFunc embed_func;
 	gpointer embed_data;
 	gchar *link;		/* marks a forwarded item as forwarded */
+	gboolean secured;	/* signed or encrypted (S/MIME, PGP) */
+	gboolean encrypted;	/* no readable content */
+	gboolean unreadable;	/* not for GroupWise clients either (PGP) */
 } Parts;
 
 static void
@@ -190,15 +193,63 @@ collect_parts (CamelMimePart *part,
 	if (!content)
 		return TRUE;
 
-	/* The POA builds the MIME for the recipients itself: a signature or an
-	 * encryption would not survive. Better no mail than a silently unsigned
-	 * or unreadable one. */
-	if (camel_content_type_is (ct, "multipart", "signed") || camel_content_type_is (ct, "multipart", "encrypted") ||
-	    camel_content_type_is (ct, "application", "pkcs7-mime") || camel_content_type_is (ct, "application", "x-pkcs7-mime")) {
-		g_set_error_literal (error, CAMEL_SERVICE_ERROR, CAMEL_SERVICE_ERROR_INVALID,
-			_("GroupWise cannot send signed or encrypted messages: the server builds the message for the "
-			  "recipients itself. Send it without signature and encryption."));
-		return FALSE;
+	/* Signed or encrypted (S/MIME, PGP/MIME): the message goes to the
+	 * recipients as it is, as the hidden Mime.822 (see
+	 * camel_groupwise_item_from_message_full()); the item gets what can be
+	 * read for GroupWise clients: the signed content, nothing of an
+	 * encrypted one */
+	if (camel_content_type_is (ct, "multipart", "signed")) {
+		CamelMimePart *signature;
+
+		parts->secured = TRUE;
+		if (!CAMEL_IS_MULTIPART (content) ||
+		    camel_multipart_get_number (CAMEL_MULTIPART (content)) <= CAMEL_MULTIPART_SIGNED_SIGNATURE)
+			return TRUE;
+		if (!collect_parts (camel_multipart_get_part (CAMEL_MULTIPART (content), CAMEL_MULTIPART_SIGNED_CONTENT),
+				    in_related, parts, cancellable, error))
+			return FALSE;
+
+		/* An S/MIME signature as the GroupWise client keeps it: the
+		 * hidden smime.p7s, by which the client knows the message as
+		 * signed (a visible one made it crash) */
+		signature = camel_multipart_get_part (CAMEL_MULTIPART (content), CAMEL_MULTIPART_SIGNED_SIGNATURE);
+		ct = camel_mime_part_get_content_type (signature);
+		if (camel_content_type_is (ct, "application", "pkcs7-signature") ||
+		    camel_content_type_is (ct, "application", "x-pkcs7-signature")) {
+			bytes = decoded_bytes (camel_medium_get_content (CAMEL_MEDIUM (signature)), cancellable, error);
+			if (!bytes)
+				return FALSE;
+			attachment = g_new0 (Attachment, 1);
+			attachment->data = bytes;
+			attachment->content_type = g_strdup ("application/pkcs7-signature");
+			attachment->name = g_strdup ("smime.p7s");
+			attachment->hidden = TRUE;
+			g_ptr_array_add (parts->attachments, attachment);
+		}
+		return TRUE;
+	}
+	/* S/MIME encrypted: as the GroupWise client keeps it, the smime.p7m as
+	 * an attachment as well; by it the client knows the message and
+	 * decrypts it (the smimeType of the item cannot be set over SOAP) */
+	if (camel_content_type_is (ct, "application", "pkcs7-mime") || camel_content_type_is (ct, "application", "x-pkcs7-mime")) {
+		parts->secured = TRUE;
+		parts->encrypted = TRUE;
+		bytes = decoded_bytes (content, cancellable, error);
+		if (!bytes)
+			return FALSE;
+		attachment = g_new0 (Attachment, 1);
+		attachment->data = bytes;
+		attachment->content_type = g_strdup ("application/x-pkcs7-mime");
+		attachment->name = g_strdup ("smime.p7m");
+		g_ptr_array_add (parts->attachments, attachment);
+		return TRUE;
+	}
+	/* PGP/MIME encrypted: nothing a GroupWise client can read */
+	if (camel_content_type_is (ct, "multipart", "encrypted")) {
+		parts->secured = TRUE;
+		parts->encrypted = TRUE;
+		parts->unreadable = TRUE;
+		return TRUE;
 	}
 
 	if (CAMEL_IS_MULTIPART (content)) {
@@ -326,6 +377,83 @@ add_attachment_xml (GString *xml,
 	g_string_append_printf (xml, "<data>%s</data></attachment>", encoded);
 
 	g_free (encoded);
+}
+
+/* Inline PGP: the armor must reach the recipients unchanged as well */
+static gboolean
+has_pgp_armor (const gchar *text)
+{
+	return text && (strstr (text, "-----BEGIN PGP SIGNED MESSAGE-----") || strstr (text, "-----BEGIN PGP MESSAGE-----"));
+}
+
+static gboolean
+is_private_header (const gchar *line)
+{
+	return g_ascii_strncasecmp (line, "Bcc:", 4) == 0 ||
+		g_ascii_strncasecmp (line, "X-GroupWise-", 12) == 0 ||
+		g_ascii_strncasecmp (line, "X-Evolution-", 12) == 0;
+}
+
+/* Lines end in CRLF throughout, as in the Mime.822 of the GroupWise
+ * client: Camel ends the header block with a bare LF, and the client
+ * cannot read the signature of such a message. Signatures are computed on
+ * CRLF lines, so they stay valid. Frees @text. */
+static GBytes *
+crlf_bytes (GString *text)
+{
+	GString *out = g_string_sized_new (text->len + text->len / 32);
+	gsize ii;
+
+	for (ii = 0; ii < text->len; ii++) {
+		if (text->str[ii] == '\n' && (ii == 0 || text->str[ii - 1] != '\r'))
+			g_string_append_c (out, '\r');
+		g_string_append_c (out, text->str[ii]);
+	}
+	g_string_free (text, TRUE);
+
+	return g_string_free_to_bytes (out);
+}
+
+/* The message as the recipients get it (the hidden Mime.822 the GWIA sends
+ * on as it is): without Bcc and the headers for this provider and for
+ * Evolution. Only the header lines go, the body stays byte for byte, so a
+ * signature stays valid (it does not cover the headers of the message). */
+static GBytes *
+original_mime (CamelMimeMessage *message,
+	       GCancellable *cancellable,
+	       GError **error)
+{
+	GBytes *bytes = written_bytes (CAMEL_DATA_WRAPPER (message), cancellable, error);
+	GString *out;
+	gsize size, pos = 0;
+	const gchar *data;
+	gboolean skipping = FALSE;
+
+	if (!bytes)
+		return NULL;
+
+	data = g_bytes_get_data (bytes, &size);
+	out = g_string_sized_new (size);
+	while (pos < size) {
+		const gchar *eol = memchr (data + pos, '\n', size - pos);
+		gsize len = eol ? (gsize) (eol - (data + pos)) + 1 : size - pos;
+		const gchar *line = data + pos;
+
+		/* The empty line: the body follows */
+		if (line[0] == '\n' || (line[0] == '\r' && len > 1 && line[1] == '\n')) {
+			g_string_append_len (out, line, size - pos);
+			break;
+		}
+		/* A folded line belongs to the header before */
+		if (line[0] != ' ' && line[0] != '\t')
+			skipping = is_private_header (line);
+		if (!skipping)
+			g_string_append_len (out, line, len);
+		pos += len;
+	}
+	g_bytes_unref (bytes);
+
+	return crlf_bytes (out);
 }
 
 static void
@@ -539,7 +667,8 @@ camel_groupwise_item_from_message_full (CamelMimeMessage *message,
 					GCancellable *cancellable,
 					GError **error)
 {
-	Parts parts = { NULL, NULL, NULL, NULL, embed_func, embed_data, NULL };
+	Parts parts = { NULL, NULL, NULL, NULL, embed_func, embed_data, NULL, FALSE, FALSE, FALSE };
+	GBytes *original = NULL;
 	GString *xml;
 	const gchar *priority;
 	SendOptions options;
@@ -646,8 +775,25 @@ camel_groupwise_item_from_message_full (CamelMimeMessage *message,
 	g_free (options.security);
 	g_free (options.delay);
 
-	/* The text part; for an HTML-only message its text */
-	text = parts.text ? g_strdup (parts.text) : parts.html ? html_to_text (parts.html) : NULL;
+	if (has_pgp_armor (parts.text))
+		parts.secured = TRUE;
+	if (parts.secured) {
+		original = original_mime (message, cancellable, error);
+		if (!original) {
+			g_string_free (xml, TRUE);
+			g_ptr_array_unref (parts.images);
+			g_ptr_array_unref (parts.attachments);
+			g_free (parts.text);
+			g_free (parts.html);
+			g_free (parts.link);
+			return NULL;
+		}
+	}
+
+	/* The text part; for an HTML-only message its text; for a PGP
+	 * encrypted one a word for GroupWise clients, which cannot open it */
+	text = parts.text ? g_strdup (parts.text) : parts.html ? html_to_text (parts.html) :
+		parts.unreadable ? g_strdup (_("This message is encrypted. Open it in an e-mail program that can decrypt it.")) : NULL;
 	if (text && *text) {
 		gchar *encoded = g_base64_encode ((const guchar *) text, strlen (text));
 
@@ -657,7 +803,7 @@ camel_groupwise_item_from_message_full (CamelMimeMessage *message,
 	}
 	g_free (text);
 
-	if (parts.html || parts.images->len || parts.attachments->len) {
+	if (parts.html || parts.images->len || parts.attachments->len || original) {
 		g_string_append (xml, "<attachments>");
 		if (parts.html) {
 			gchar *html = html_with_charset (parts.html);
@@ -672,6 +818,13 @@ camel_groupwise_item_from_message_full (CamelMimeMessage *message,
 			add_attachment_xml (xml, parts.images->pdata[ii]);
 		for (ii = 0; ii < parts.attachments->len; ii++)
 			add_attachment_xml (xml, parts.attachments->pdata[ii]);
+		/* As the POA keeps the original of a message from the Internet:
+		 * the GWIA sends this one instead of building the MIME itself */
+		if (original) {
+			Attachment mime = { (gchar *) "Mime.822", (gchar *) "Message/RFC822", NULL, NULL, original, TRUE };
+
+			add_attachment_xml (xml, &mime);
+		}
 		g_string_append (xml, "</attachments>");
 	}
 	/* One link: a reply's before that of a message forwarded in it */
@@ -679,6 +832,9 @@ camel_groupwise_item_from_message_full (CamelMimeMessage *message,
 		g_string_append (xml, link_xml);
 	else if (parts.link)
 		g_string_append (xml, parts.link);
+	/* No <smimeType>: the POA drops it, sent and with modifyItem */
+	if (original)
+		g_bytes_unref (original);
 
 	g_string_append (xml, "</item>");
 

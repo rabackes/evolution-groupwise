@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-12-11 18:17+0100\n"
+"POT-Creation-Date: 2026-12-13 15:11+0100\n"
 "PO-Revision-Date: 2026-09-27 18:27+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -355,18 +355,16 @@ msgstr "Die Nachricht %s kann nicht gelesen werden"
 msgid "Cannot create folder cache %s: %s"
 msgstr "Der Ordner-Cache %s kann nicht angelegt werden: %s"
 
-#: src/camel/camel-groupwise-mime.c:199
-msgid ""
-"GroupWise cannot send signed or encrypted messages: the server builds the "
-"message for the recipients itself. Send it without signature and encryption."
-msgstr ""
-"GroupWise kann keine signierten oder verschlüsselten Nachrichten senden: Der "
-"Server baut die Nachricht für die Empfänger selbst zusammen. Senden Sie sie "
-"ohne Signatur und Verschlüsselung."
-
-#: src/camel/camel-groupwise-mime.c:611
+#: src/camel/camel-groupwise-mime.c:740
 msgid "The message has no recipients"
 msgstr "Die Nachricht hat keine Empfänger"
+
+#: src/camel/camel-groupwise-mime.c:796
+msgid ""
+"This message is encrypted. Open it in an e-mail program that can decrypt it."
+msgstr ""
+"Diese Nachricht ist verschlüsselt. Öffnen Sie sie in einem E-Mail-Programm, "
+"das sie entschlüsseln kann."
 
 #: src/camel/camel-groupwise-provider.c:27
 msgid "Checking for New Mail"
@@ -426,6 +424,59 @@ msgid ""
 msgstr ""
 "Für den Zugriff auf GroupWise-Postfächer über die SOAP-Schnittstelle des "
 "Post Office Agent."
+
+#: src/camel/camel-groupwise-store-summary.c:393
+#: src/evolution/e-groupwise-ui-utils.c:224
+msgid "Mailbox"
+msgstr "Mailbox"
+
+#: src/camel/camel-groupwise-store-summary.c:394
+#: src/evolution/e-groupwise-junk-tab.c:528
+#: src/evolution/e-groupwise-ui-utils.c:225
+msgid "Junk Mail"
+msgstr "Junkmail"
+
+#: src/camel/camel-groupwise-store-summary.c:395
+#: src/evolution/e-groupwise-ui-utils.c:226
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: src/camel/camel-groupwise-store-summary.c:396
+#: src/evolution/e-groupwise-ui-utils.c:227
+msgid "Sent Items"
+msgstr "Ausgangsnachrichten"
+
+#: src/camel/camel-groupwise-store-summary.c:397
+#: src/evolution/e-groupwise-ui-utils.c:228
+msgid "Work In Progress"
+msgstr "In Arbeit"
+
+#: src/camel/camel-groupwise-store-summary.c:398
+#: src/evolution/e-groupwise-ui-utils.c:229
+msgid "Cabinet"
+msgstr "Aktenschrank"
+
+#: src/camel/camel-groupwise-store-summary.c:399
+#: src/camel/camel-groupwise-store-summary.c:400
+#: src/evolution/e-groupwise-ui-utils.c:230
+msgid "Tasklist"
+msgstr "Jobliste"
+
+#: src/camel/camel-groupwise-store-summary.c:401
+#: src/evolution/e-groupwise-ui-utils.c:231
+#: src/registry/module-groupwise-backend.c:343
+msgid "Calendar"
+msgstr "Kalender"
+
+#: src/camel/camel-groupwise-store-summary.c:402
+#: src/evolution/e-groupwise-ui-utils.c:232
+msgid "Contacts"
+msgstr "Kontakte"
+
+#: src/camel/camel-groupwise-store-summary.c:403
+#: src/evolution/e-groupwise-ui-utils.c:233
+msgid "Documents"
+msgstr "Dokumente"
 
 #: src/camel/camel-groupwise-store.c:65
 msgid "Password"
@@ -500,59 +551,6 @@ msgstr "%s ist ein Systemordner von GroupWise"
 msgid "A folder name must not contain \"/\""
 msgstr "Ein Ordnername darf kein „/“ enthalten"
 
-#: src/camel/camel-groupwise-store-summary.c:393
-#: src/evolution/e-groupwise-ui-utils.c:209
-msgid "Mailbox"
-msgstr "Mailbox"
-
-#: src/camel/camel-groupwise-store-summary.c:394
-#: src/evolution/e-groupwise-junk-tab.c:528
-#: src/evolution/e-groupwise-ui-utils.c:210
-msgid "Junk Mail"
-msgstr "Junkmail"
-
-#: src/camel/camel-groupwise-store-summary.c:395
-#: src/evolution/e-groupwise-ui-utils.c:211
-msgid "Trash"
-msgstr "Papierkorb"
-
-#: src/camel/camel-groupwise-store-summary.c:396
-#: src/evolution/e-groupwise-ui-utils.c:212
-msgid "Sent Items"
-msgstr "Ausgangsnachrichten"
-
-#: src/camel/camel-groupwise-store-summary.c:397
-#: src/evolution/e-groupwise-ui-utils.c:213
-msgid "Work In Progress"
-msgstr "In Arbeit"
-
-#: src/camel/camel-groupwise-store-summary.c:398
-#: src/evolution/e-groupwise-ui-utils.c:214
-msgid "Cabinet"
-msgstr "Aktenschrank"
-
-#: src/camel/camel-groupwise-store-summary.c:399
-#: src/camel/camel-groupwise-store-summary.c:400
-#: src/evolution/e-groupwise-ui-utils.c:215
-msgid "Tasklist"
-msgstr "Jobliste"
-
-#: src/camel/camel-groupwise-store-summary.c:401
-#: src/evolution/e-groupwise-ui-utils.c:216
-#: src/registry/module-groupwise-backend.c:343
-msgid "Calendar"
-msgstr "Kalender"
-
-#: src/camel/camel-groupwise-store-summary.c:402
-#: src/evolution/e-groupwise-ui-utils.c:217
-msgid "Contacts"
-msgstr "Kontakte"
-
-#: src/camel/camel-groupwise-store-summary.c:403
-#: src/evolution/e-groupwise-ui-utils.c:218
-msgid "Documents"
-msgstr "Dokumente"
-
 #: src/camel/camel-groupwise-transport.c:93
 msgid "No session"
 msgstr "Keine Sitzung"
@@ -609,9 +607,9 @@ msgstr "Proxy-Zugriff gewähren"
 #: src/evolution/e-groupwise-invitation.c:192
 #: src/evolution/e-groupwise-invitation.c:250
 #: src/evolution/e-groupwise-junk-tab.c:70
-#: src/evolution/e-groupwise-mailbox-tab.c:302
 #: src/evolution/e-groupwise-mail-ui.c:527
 #: src/evolution/e-groupwise-mail-ui.c:706
+#: src/evolution/e-groupwise-mailbox-tab.c:302
 #: src/evolution/e-groupwise-offline-prep.c:691
 #: src/evolution/e-groupwise-phone-message.c:320
 #: src/evolution/e-groupwise-proxy-calendar.c:205
@@ -625,7 +623,7 @@ msgstr "Proxy-Zugriff gewähren"
 #: src/evolution/e-groupwise-share-accept.c:338
 #: src/evolution/e-groupwise-share-tab.c:815
 #: src/evolution/e-groupwise-share-tab.c:920
-#: src/evolution/e-groupwise-signatures-tab.c:228
+#: src/evolution/e-groupwise-signatures-tab.c:237
 #: src/evolution/e-groupwise-travel-page.c:1092
 msgid "_Cancel"
 msgstr "_Abbrechen"
@@ -670,7 +668,7 @@ msgstr ""
 #: src/evolution/e-groupwise-proxy-tab.c:167
 #: src/evolution/e-groupwise-rules-tab.c:404
 #: src/evolution/e-groupwise-share-tab.c:1234
-#: src/evolution/e-groupwise-signatures-tab.c:285
+#: src/evolution/e-groupwise-signatures-tab.c:294
 msgid "Name"
 msgstr "Name"
 
@@ -1102,14 +1100,14 @@ msgid "Address or domain"
 msgstr "Adresse oder Domain"
 
 #: src/evolution/e-groupwise-junk-tab.c:262
-#: src/evolution/e-groupwise-signatures-tab.c:303
+#: src/evolution/e-groupwise-signatures-tab.c:312
 msgid "A_dd…"
 msgstr "_Hinzufügen …"
 
 #: src/evolution/e-groupwise-junk-tab.c:266
 #: src/evolution/e-groupwise-rules-tab.c:422
-#: src/evolution/e-groupwise-signatures-tab.c:228
-#: src/evolution/e-groupwise-signatures-tab.c:305
+#: src/evolution/e-groupwise-signatures-tab.c:237
+#: src/evolution/e-groupwise-signatures-tab.c:314
 msgid "_Remove"
 msgstr "_Entfernen"
 
@@ -1177,155 +1175,6 @@ msgstr ""
 #: src/evolution/e-groupwise-junk-tab.c:329
 msgid "Trust List"
 msgstr "Vertrauensliste"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:177
-msgid "The old password is not right."
-msgstr "Das alte Passwort stimmt nicht."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:199
-msgid "The password of the mailbox is changed"
-msgstr "Das Passwort des Postfachs ist geändert"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:202
-msgid ""
-"Evolution remembers the new password. Other programs and devices using this "
-"mailbox need it as well."
-msgstr ""
-"Evolution merkt sich das neue Passwort. Andere Programme und Geräte, die "
-"dieses Postfach nutzen, brauchen es ebenfalls."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:207
-#, c-format
-msgid "The password was not changed: %s"
-msgstr "Das Passwort wurde nicht geändert: %s"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:267
-msgid "The new password and its repetition differ."
-msgstr "Das neue Passwort und seine Wiederholung stimmen nicht überein."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:267
-msgid "Type the new password."
-msgstr "Geben Sie das neue Passwort ein."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:300
-msgid "Change the Password of the Mailbox"
-msgstr "Passwort des Postfachs ändern"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:302
-msgid "C_hange"
-msgstr "Ä_ndern"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:308
-msgid ""
-"The password you log in to GroupWise with. Where your organization keeps the "
-"passwords in a directory, change it there; GroupWise then refuses the change "
-"here."
-msgstr ""
-"Das Passwort, mit dem Sie sich an GroupWise anmelden. Verwaltet Ihre "
-"Organisation die Passwörter in einem Verzeichnisdienst, ändern Sie es dort; "
-"GroupWise lehnt die Änderung hier dann ab."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:323
-msgid "_Old password:"
-msgstr "_Altes Passwort:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:324
-msgid "_New password:"
-msgstr "_Neues Passwort:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:325
-msgid "New password _again:"
-msgstr "Neues Passwort _wiederholen:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:359
-msgid "Messages in the folders:"
-msgstr "Nachrichten in den Ordnern:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:360
-msgid "Unread:"
-msgstr "Ungelesen:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:361
-msgid "Entries in the Calendar:"
-msgstr "Einträge im Kalender:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:362
-msgid "Folders:"
-msgstr "Ordner:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:363
-msgid "Calendars:"
-msgstr "Kalender:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:364
-msgid "Address books:"
-msgstr "Adressbücher:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:365
-msgid "Contacts:"
-msgstr "Kontakte:"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:377
-msgid "Space"
-msgstr "Speicherplatz"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:387
-msgid "Content"
-msgstr "Inhalt"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:413
-msgid "Folder"
-msgstr "Ordner"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:420
-msgid "Messages"
-msgstr "Nachrichten"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:426
-msgid "Unread"
-msgstr "Ungelesen"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:439
-msgid ""
-"GroupWise counts the Mailbox, the Calendar, the Work In Progress folder and "
-"the folders you made; the Sent Items, other views onto the mailbox and "
-"folders other users share with you it does not count."
-msgstr ""
-"GroupWise zählt die Mailbox, den Kalender, den Ordner „In Arbeit“ und die "
-"von Ihnen angelegten Ordner; die Ausgangsnachrichten, andere Sichten auf das "
-"Postfach und Ordner, die andere Benutzer für Sie freigegeben haben, zählt es "
-"nicht."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:448
-msgid "Change _Password…"
-msgstr "_Passwort ändern …"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:449
-msgid "Change the password you log in to GroupWise with"
-msgstr "Das Passwort ändern, mit dem Sie sich an GroupWise anmelden"
-
-#: src/evolution/e-groupwise-mailbox-tab.c:554
-#, c-format
-msgid "%s MB of %s MB used (%d %%). GroupWise warns you from %d %%."
-msgstr "%s MB von %s MB belegt (%d %%). GroupWise warnt Sie ab %d %%."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:558
-#, c-format
-msgid "%s MB of %s MB used (%d %%)."
-msgstr "%s MB von %s MB belegt (%d %%)."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:562
-#, c-format
-msgid "%s MB used; the mailbox has no limit."
-msgstr "%s MB belegt; das Postfach hat keine Größenbegrenzung."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:565
-msgid "The server does not tell the size of the mailbox."
-msgstr "Der Server nennt die Größe des Postfachs nicht."
-
-#: src/evolution/e-groupwise-mailbox-tab.c:646
-msgid "Mailbox and Password"
-msgstr "Postfach und Passwort"
 
 #: src/evolution/e-groupwise-mail-ui.c:181
 msgid "restoring messages"
@@ -1679,6 +1528,155 @@ msgid ""
 msgstr ""
 "Den Ordner annehmen, den diese Benachrichtigung anbietet: Er wird in die "
 "Ordnerliste aufgenommen"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:177
+msgid "The old password is not right."
+msgstr "Das alte Passwort stimmt nicht."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:199
+msgid "The password of the mailbox is changed"
+msgstr "Das Passwort des Postfachs ist geändert"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:202
+msgid ""
+"Evolution remembers the new password. Other programs and devices using this "
+"mailbox need it as well."
+msgstr ""
+"Evolution merkt sich das neue Passwort. Andere Programme und Geräte, die "
+"dieses Postfach nutzen, brauchen es ebenfalls."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:207
+#, c-format
+msgid "The password was not changed: %s"
+msgstr "Das Passwort wurde nicht geändert: %s"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:267
+msgid "The new password and its repetition differ."
+msgstr "Das neue Passwort und seine Wiederholung stimmen nicht überein."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:267
+msgid "Type the new password."
+msgstr "Geben Sie das neue Passwort ein."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:300
+msgid "Change the Password of the Mailbox"
+msgstr "Passwort des Postfachs ändern"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:302
+msgid "C_hange"
+msgstr "Ä_ndern"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:308
+msgid ""
+"The password you log in to GroupWise with. Where your organization keeps the "
+"passwords in a directory, change it there; GroupWise then refuses the change "
+"here."
+msgstr ""
+"Das Passwort, mit dem Sie sich an GroupWise anmelden. Verwaltet Ihre "
+"Organisation die Passwörter in einem Verzeichnisdienst, ändern Sie es dort; "
+"GroupWise lehnt die Änderung hier dann ab."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:323
+msgid "_Old password:"
+msgstr "_Altes Passwort:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:324
+msgid "_New password:"
+msgstr "_Neues Passwort:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:325
+msgid "New password _again:"
+msgstr "Neues Passwort _wiederholen:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:359
+msgid "Messages in the folders:"
+msgstr "Nachrichten in den Ordnern:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:360
+msgid "Unread:"
+msgstr "Ungelesen:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:361
+msgid "Entries in the Calendar:"
+msgstr "Einträge im Kalender:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:362
+msgid "Folders:"
+msgstr "Ordner:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:363
+msgid "Calendars:"
+msgstr "Kalender:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:364
+msgid "Address books:"
+msgstr "Adressbücher:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:365
+msgid "Contacts:"
+msgstr "Kontakte:"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:377
+msgid "Space"
+msgstr "Speicherplatz"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:387
+msgid "Content"
+msgstr "Inhalt"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:413
+msgid "Folder"
+msgstr "Ordner"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:420
+msgid "Messages"
+msgstr "Nachrichten"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:426
+msgid "Unread"
+msgstr "Ungelesen"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:439
+msgid ""
+"GroupWise counts the Mailbox, the Calendar, the Work In Progress folder and "
+"the folders you made; the Sent Items, other views onto the mailbox and "
+"folders other users share with you it does not count."
+msgstr ""
+"GroupWise zählt die Mailbox, den Kalender, den Ordner „In Arbeit“ und die "
+"von Ihnen angelegten Ordner; die Ausgangsnachrichten, andere Sichten auf das "
+"Postfach und Ordner, die andere Benutzer für Sie freigegeben haben, zählt es "
+"nicht."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:448
+msgid "Change _Password…"
+msgstr "_Passwort ändern …"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:449
+msgid "Change the password you log in to GroupWise with"
+msgstr "Das Passwort ändern, mit dem Sie sich an GroupWise anmelden"
+
+#: src/evolution/e-groupwise-mailbox-tab.c:554
+#, c-format
+msgid "%s MB of %s MB used (%d %%). GroupWise warns you from %d %%."
+msgstr "%s MB von %s MB belegt (%d %%). GroupWise warnt Sie ab %d %%."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:558
+#, c-format
+msgid "%s MB of %s MB used (%d %%)."
+msgstr "%s MB von %s MB belegt (%d %%)."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:562
+#, c-format
+msgid "%s MB used; the mailbox has no limit."
+msgstr "%s MB belegt; das Postfach hat keine Größenbegrenzung."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:565
+msgid "The server does not tell the size of the mailbox."
+msgstr "Der Server nennt die Größe des Postfachs nicht."
+
+#: src/evolution/e-groupwise-mailbox-tab.c:646
+msgid "Mailbox and Password"
+msgstr "Postfach und Passwort"
 
 #: src/evolution/e-groupwise-name-selector.c:115
 msgid "Automatic"
@@ -2736,7 +2734,7 @@ msgid "_New…"
 msgstr "_Neu …"
 
 #: src/evolution/e-groupwise-rules-tab.c:420
-#: src/evolution/e-groupwise-signatures-tab.c:304
+#: src/evolution/e-groupwise-signatures-tab.c:313
 msgid "_Edit…"
 msgstr "_Bearbeiten …"
 
@@ -3479,12 +3477,12 @@ msgstr "Freigabe"
 msgid "Sharing of “%s”"
 msgstr "Freigabe von „%s“"
 
-#: src/evolution/e-groupwise-signatures-tab.c:227
+#: src/evolution/e-groupwise-signatures-tab.c:236
 #, c-format
 msgid "Remove the signature “%s” from GroupWise?"
 msgstr "Die Signatur „%s“ aus GroupWise entfernen?"
 
-#: src/evolution/e-groupwise-signatures-tab.c:276
+#: src/evolution/e-groupwise-signatures-tab.c:285
 msgid ""
 "These signatures are kept in GroupWise and apply to every client. Changes "
 "made here or in Evolution's signature preferences go to GroupWise. Evolution "
@@ -3495,15 +3493,15 @@ msgstr ""
 "Evolution an GroupWise. Die Standardsignatur fügt Evolution in neue "
 "Nachrichten dieses Kontos ein."
 
-#: src/evolution/e-groupwise-signatures-tab.c:289
+#: src/evolution/e-groupwise-signatures-tab.c:298
 msgid "Default"
 msgstr "Standard"
 
-#: src/evolution/e-groupwise-signatures-tab.c:306
+#: src/evolution/e-groupwise-signatures-tab.c:315
 msgid "Make _Default"
 msgstr "Als _Standard"
 
-#: src/evolution/e-groupwise-signatures-tab.c:471
+#: src/evolution/e-groupwise-signatures-tab.c:480
 msgid "Signatures"
 msgstr "Signaturen"
 
@@ -3565,33 +3563,33 @@ msgstr "_Trotzdem speichern"
 msgid "_Travel Time"
 msgstr "_Reisezeit"
 
-#: src/evolution/e-groupwise-ui-utils.c:102
+#: src/evolution/e-groupwise-ui-utils.c:117
 msgid ""
 "The password of the account is not in the keyring; let Evolution remember it"
 msgstr ""
 "Das Passwort des Kontos steht nicht im Schlüsselbund; lassen Sie es von "
 "Evolution speichern"
 
-#: src/evolution/e-groupwise-ui-utils.c:110
-#: src/registry/module-groupwise-backend.c:1077
+#: src/evolution/e-groupwise-ui-utils.c:125
+#: src/registry/module-groupwise-backend.c:1115
 msgid "The account has no GroupWise settings"
 msgstr "Das Konto hat keine GroupWise-Einstellungen"
 
-#: src/evolution/e-groupwise-ui-utils.c:129
+#: src/evolution/e-groupwise-ui-utils.c:144
 msgid "The password was not accepted"
 msgstr "Das Passwort wurde nicht angenommen"
 
-#: src/evolution/e-groupwise-ui-utils.c:130
+#: src/evolution/e-groupwise-ui-utils.c:145
 msgid "Cannot connect to the GroupWise server"
 msgstr "Keine Verbindung zum GroupWise-Server"
 
-#: src/evolution/e-groupwise-ui-utils.c:135
+#: src/evolution/e-groupwise-ui-utils.c:150
 #, c-format
 msgid "%s has not granted you the right to change settings, rules and folders"
 msgstr ""
 "%s hat Ihnen kein Recht gegeben, Einstellungen, Regeln und Ordner zu ändern"
 
-#: src/evolution/e-groupwise-ui-utils.c:228
+#: src/evolution/e-groupwise-ui-utils.c:243
 #, c-format
 msgid "%s Home"
 msgstr "%s Basisordner"
@@ -3819,15 +3817,15 @@ msgstr "Signatur"
 msgid "Notes"
 msgstr "Notizen"
 
-#: src/registry/module-groupwise-backend.c:826
+#: src/registry/module-groupwise-backend.c:864
 msgid "GroupWise can make calendars and address books, with a name"
 msgstr "GroupWise kann Kalender und Adressbücher anlegen, mit einem Namen"
 
-#: src/registry/module-groupwise-backend.c:851
+#: src/registry/module-groupwise-backend.c:889
 msgid "The mailbox has no Calendar"
 msgstr "Das Postfach hat keinen Kalender"
 
-#: src/registry/module-groupwise-backend.c:882
+#: src/registry/module-groupwise-backend.c:920
 msgid "This calendar or address book cannot be deleted in GroupWise"
 msgstr ""
 "Dieser Kalender bzw. dieses Adressbuch kann in GroupWise nicht gelöscht "

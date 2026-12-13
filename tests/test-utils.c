@@ -737,38 +737,133 @@ test_mime_draft (void)
 	xmlFreeDoc (doc);
 }
 
-static void
-assert_refused (const gchar *raw)
+/* The hidden Mime.822 of a signed or encrypted item, decoded */
+static gchar *
+original_of (xmlNode *item)
 {
-	CamelMimeMessage *message = parse_message (raw);
-	GError *error = NULL;
+	xmlNode *node;
 
-	g_assert_null (camel_groupwise_item_from_message (message, NULL, FALSE, NULL, NULL, NULL, NULL, &error));
-	g_assert_error (error, CAMEL_SERVICE_ERROR, CAMEL_SERVICE_ERROR_INVALID);
-	g_clear_error (&error);
-	g_object_unref (message);
+	for (node = e_gw_xml_first_child (e_gw_xml_find (item, "attachments"), "attachment"); node;
+	     node = e_gw_xml_next_sibling (node, "attachment")) {
+		gchar *name = e_gw_xml_dup_text (node, "name");
+
+		if (g_strcmp0 (name, "Mime.822") == 0) {
+			gchar *data = e_gw_xml_dup_text (node, "data");
+			gsize len = 0;
+			guchar *raw = g_base64_decode (data, &len);
+			gchar *text = g_strndup ((const gchar *) raw, len);
+
+			assert_text (node, "hidden", "1");
+			assert_text (node, "contentType", "Message/RFC822");
+			g_free (data);
+			g_free (raw);
+			g_free (name);
+			return text;
+		}
+		g_free (name);
+	}
+
+	return NULL;
+}
+
+static gchar *
+message_text_of (xmlNode *item)
+{
+	gchar *data = e_gw_xml_dup_text (item, "message/part");
+	gsize len = 0;
+	guchar *raw = data ? g_base64_decode (data, &len) : NULL;
+	gchar *text = raw ? g_strndup ((const gchar *) raw, len) : NULL;
+
+	g_free (data);
+	g_free (raw);
+
+	return text;
 }
 
 static void
 test_mime_signed (void)
 {
-	/* The POA cannot pass a signature or an encryption on: refused, not
-	 * sent unsigned or as an unreadable attachment */
-	assert_refused (
-		"To: RBackes@example.com\r\nSubject: signiert\r\n"
-		"Content-Type: multipart/signed; protocol=\"application/pkcs7-signature\"; boundary=\"S\"\r\n\r\n"
-		"--S\r\nContent-Type: text/plain\r\n\r\nInhalt\r\n"
+	static const gchar *signed_body =
+		"--S\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nInhalt\r\n"
 		"--S\r\nContent-Type: application/pkcs7-signature; name=smime.p7s\r\n"
-		"Content-Disposition: attachment; filename=smime.p7s\r\n\r\nSIG\r\n--S--\r\n");
-	assert_refused (
-		"To: RBackes@example.com\r\nSubject: S/MIME\r\n"
+		"Content-Disposition: attachment; filename=smime.p7s\r\n\r\nSIG\r\n--S--\r\n";
+	gchar *raw = g_strconcat ("To: RBackes@example.com\r\nBcc: geheim@example.com\r\nSubject: signiert\r\n"
+		"X-GroupWise-Send-Options: private=1\r\nX-Evolution-Identity: x\r\n"
+		"MIME-Version: 1.0\r\n"
+		"Content-Type: multipart/signed; protocol=\"application/pkcs7-signature\";\r\n boundary=\"S\"\r\n\r\n",
+		signed_body, NULL);
+	gchar *original, *text;
+	xmlDoc *doc;
+	xmlNode *item;
+
+	/* Signed: the signed content for GroupWise clients, the message as it
+	 * is for the GWIA, without Bcc and private headers */
+	item = item_of (raw, NULL, FALSE, &doc);
+	text = message_text_of (item);
+	g_assert_cmpstr (text, ==, "Inhalt");
+	g_free (text);
+	original = original_of (item);
+	g_assert_nonnull (original);
+	g_assert_nonnull (strstr (original, "Subject: signiert"));
+	g_assert_nonnull (strstr (original, "boundary=\"S\""));
+	g_assert_null (strstr (original, "geheim@"));
+	g_assert_null (strstr (original, "X-GroupWise-"));
+	g_assert_null (strstr (original, "X-Evolution-"));
+	g_assert_nonnull (strstr (original, "Inhalt"));
+	/* CRLF throughout, as the GroupWise client wants it */
+	for (const gchar *lf = strchr (original, '\n'); lf; lf = strchr (lf + 1, '\n'))
+		g_assert_true (lf > original && lf[-1] == '\r');
+	g_assert_nonnull (strstr (original, "SIG"));
+	/* The signature hidden, as the GroupWise client keeps it, then Mime.822 */
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "name", "smime.p7s");
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "hidden", "1");
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "contentType", "application/pkcs7-signature");
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 1), "name", "Mime.822");
+	g_assert_null (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 2));
+	g_free (original);
+	xmlFreeDoc (doc);
+	g_free (raw);
+
+	/* S/MIME encrypted: as the GroupWise client keeps it, the smime.p7m
+	 * as an attachment, by which the client decrypts it; no text */
+	item = item_of ("To: RBackes@example.com\r\nSubject: S/MIME\r\nMIME-Version: 1.0\r\n"
 		"Content-Type: application/pkcs7-mime; smime-type=enveloped-data; name=smime.p7m\r\n"
-		"Content-Transfer-Encoding: base64\r\n\r\nMIAGCSqGSIb3DQEHA6CAMIACAQA=\r\n");
-	assert_refused (
-		"To: RBackes@example.com\r\nSubject: PGP\r\n"
+		"Content-Transfer-Encoding: base64\r\n\r\nMIAGCSqGSIb3DQEHA6CAMIACAQA=\r\n", NULL, FALSE, &doc);
+	g_assert_null (message_text_of (item));
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "name", "smime.p7m");
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "contentType", "application/x-pkcs7-mime");
+	assert_text (nth_child (e_gw_xml_find (item, "attachments"), "attachment", 0), "data", "MIAGCSqGSIb3DQEHA6CAMIACAQA=");
+	original = original_of (item);
+	g_assert_nonnull (strstr (original, "MIAGCSqGSIb3DQEHA6CAMIACAQA="));
+	g_free (original);
+	xmlFreeDoc (doc);
+
+	/* PGP/MIME encrypted */
+	item = item_of ("To: RBackes@example.com\r\nSubject: PGP\r\nMIME-Version: 1.0\r\n"
 		"Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\"; boundary=\"E\"\r\n\r\n"
 		"--E\r\nContent-Type: application/pgp-encrypted\r\n\r\nVersion: 1\r\n"
-		"--E\r\nContent-Type: application/octet-stream\r\n\r\n-----BEGIN PGP MESSAGE-----\r\n--E--\r\n");
+		"--E\r\nContent-Type: application/octet-stream\r\n\r\n-----BEGIN PGP MESSAGE-----\r\n--E--\r\n", NULL, FALSE, &doc);
+	text = message_text_of (item);
+	g_assert_nonnull (text);
+	g_free (text);
+	original = original_of (item);
+	g_assert_nonnull (strstr (original, "-----BEGIN PGP MESSAGE-----"));
+	g_free (original);
+	xmlFreeDoc (doc);
+
+	/* Inline PGP: also as it is */
+	item = item_of ("To: RBackes@example.com\r\nSubject: inline\r\n\r\n"
+		"-----BEGIN PGP SIGNED MESSAGE-----\r\nHash: SHA256\r\n\r\nHallo\r\n", NULL, FALSE, &doc);
+	original = original_of (item);
+	g_assert_nonnull (original);
+	g_free (original);
+	xmlFreeDoc (doc);
+
+	/* A plain message has none */
+	item = item_of ("To: RBackes@example.com\r\nSubject: x\r\n\r\nText\r\n", NULL, FALSE, &doc);
+	g_assert_null (original_of (item));
+	g_assert_null (e_gw_xml_find (item, "smimeType"));
+	xmlFreeDoc (doc);
 }
 
 /* A signature as the GroupWise client writes it: HTML with a picture */
