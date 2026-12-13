@@ -441,6 +441,10 @@ Empfänger im eigenen GroupWise-System, die den GroupWise-Client benutzen, sehen
 
 Signierte und verschlüsselte Nachrichten aus dem Internet prüft bzw. entschlüsselt Evolution beim Lesen selbst.
 
+**S/MIME-Zertifikate** verwaltet Evolution selbst: `Bearbeiten → Einstellungen → Zertifikate`. Das eigene Zertifikat (mit privatem Schlüssel, meist eine `.p12`- oder `.pfx`-Datei) importieren Sie unter `Ihre Zertifikate`; das Zertifikat der ausstellenden Stelle, falls Evolution sie nicht schon kennt, unter `Zertifizierungsstellen`, mit dem Vertrauen für E-Mail-Benutzer. Evolution bietet in der Kontoeinstellung nur Zertifikate an, die für E-Mail gültig sind und deren Aussteller es vertraut.
+
+**PGP-Schlüssel** liegen im Schlüsselbund von GnuPG (`~/.gnupg`), auch beim Flatpak. Erzeugt und importiert werden sie mit einem eigenen Programm, zum Beispiel Kleopatra (KDE), „Passwörter und Schlüssel“ (GNOME) oder `gpg --import`. In der Kontoeinstellung tragen Sie die Schlüssel-ID unter `Pretty Good Privacy (OpenPGP)` im Feld `OpenPGP-Schlüsselkennung` ein; mit `Schlüsseln des eigenen Schlüsselbunds beim Verschlüsseln immer vertrauen` fragt Evolution nicht bei jedem noch nicht beglaubigten Empfängerschlüssel nach.
+
 ## 4.3 Löschen und Papierkorb
 
 Gelöschte Nachrichten wandern in den GroupWise-Papierkorb, wie im GroupWise-Client.

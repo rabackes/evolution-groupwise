@@ -441,6 +441,10 @@ Recipients in your own GroupWise system who use the GroupWise client see an S/MI
 
 Signed and encrypted messages from the Internet are verified or decrypted by Evolution itself when you read them.
 
+**S/MIME certificates** are managed by Evolution itself: `Edit → Preferences → Certificates`. Import your own certificate (with its private key, usually a `.p12` or `.pfx` file) under `Your Certificates`; the certificate of the issuing authority, if Evolution does not know it yet, under `Authorities`, trusted for identifying e-mail users. In the account settings Evolution offers only certificates that are valid for e-mail and whose issuer it trusts.
+
+**PGP keys** are kept in the GnuPG keyring (`~/.gnupg`), with the Flatpak as well. They are created and imported with a separate program, for example Kleopatra (KDE), “Passwords and Keys” (GNOME) or `gpg --import`. In the account settings you enter the key ID under `Pretty Good Privacy (OpenPGP)` in the field `OpenPGP Key ID`; with `Always trust keys in my keyring when encrypting`, Evolution does not ask about every recipient key that has not been certified yet.
+
 ## 4.3 Deleting and the Trash
 
 Deleted messages move into the GroupWise Trash, as in the GroupWise client.

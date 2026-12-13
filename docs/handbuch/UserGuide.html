@@ -777,6 +777,18 @@ opened once, though. Messages encrypted with PGP cannot be read by the GroupWise
 note.</p>
 <p>Signed and encrypted messages from the Internet are verified or decrypted by Evolution itself when you
 read them.</p>
+<p><b>S/MIME certificates</b> are managed by Evolution itself: <span class="menu">Edit → Preferences →
+Certificates</span>. Import your own certificate (with its private key, usually a <code>.p12</code> or
+<code>.pfx</code> file) under <span class="menu">Your Certificates</span>; the certificate of the issuing
+authority, if Evolution does not know it yet, under <span class="menu">Authorities</span>, trusted for
+identifying e-mail users. In the account settings Evolution offers only certificates that are valid for
+e-mail and whose issuer it trusts.</p>
+<p><b>PGP keys</b> are kept in the GnuPG keyring (<code>~/.gnupg</code>), with the Flatpak as well. They are
+created and imported with a separate program, for example Kleopatra (KDE), “Passwords and Keys” (GNOME)
+or <code>gpg --import</code>. In the account settings you enter the key ID under
+<span class="menu">Pretty Good Privacy (OpenPGP)</span> in the field <span class="menu">OpenPGP Key ID</span>; with <span class="menu">Always trust keys in my
+keyring when encrypting</span>, Evolution does not ask about every recipient key that has not been
+certified yet.</p>
 
 <h2 id="mail-papierkorb">4.3&nbsp;&nbsp;Deleting and the Trash</h2>
 <p>Deleted messages move into the GroupWise Trash, as in the GroupWise client.</p>
