@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-12-13 15:11+0100\n"
+"POT-Creation-Date: 2026-12-13 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -390,59 +390,6 @@ msgid ""
 "Office Agent."
 msgstr ""
 
-#: src/camel/camel-groupwise-store-summary.c:393
-#: src/evolution/e-groupwise-ui-utils.c:224
-msgid "Mailbox"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:394
-#: src/evolution/e-groupwise-junk-tab.c:528
-#: src/evolution/e-groupwise-ui-utils.c:225
-msgid "Junk Mail"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:395
-#: src/evolution/e-groupwise-ui-utils.c:226
-msgid "Trash"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:396
-#: src/evolution/e-groupwise-ui-utils.c:227
-msgid "Sent Items"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:397
-#: src/evolution/e-groupwise-ui-utils.c:228
-msgid "Work In Progress"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:398
-#: src/evolution/e-groupwise-ui-utils.c:229
-msgid "Cabinet"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:399
-#: src/camel/camel-groupwise-store-summary.c:400
-#: src/evolution/e-groupwise-ui-utils.c:230
-msgid "Tasklist"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:401
-#: src/evolution/e-groupwise-ui-utils.c:231
-#: src/registry/module-groupwise-backend.c:343
-msgid "Calendar"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:402
-#: src/evolution/e-groupwise-ui-utils.c:232
-msgid "Contacts"
-msgstr ""
-
-#: src/camel/camel-groupwise-store-summary.c:403
-#: src/evolution/e-groupwise-ui-utils.c:233
-msgid "Documents"
-msgstr ""
-
 #: src/camel/camel-groupwise-store.c:65
 msgid "Password"
 msgstr ""
@@ -512,6 +459,59 @@ msgstr ""
 msgid "A folder name must not contain \"/\""
 msgstr ""
 
+#: src/camel/camel-groupwise-store-summary.c:393
+#: src/evolution/e-groupwise-ui-utils.c:224
+msgid "Mailbox"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:394
+#: src/evolution/e-groupwise-junk-tab.c:528
+#: src/evolution/e-groupwise-ui-utils.c:225
+msgid "Junk Mail"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:395
+#: src/evolution/e-groupwise-ui-utils.c:226
+msgid "Trash"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:396
+#: src/evolution/e-groupwise-ui-utils.c:227
+msgid "Sent Items"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:397
+#: src/evolution/e-groupwise-ui-utils.c:228
+msgid "Work In Progress"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:398
+#: src/evolution/e-groupwise-ui-utils.c:229
+msgid "Cabinet"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:399
+#: src/camel/camel-groupwise-store-summary.c:400
+#: src/evolution/e-groupwise-ui-utils.c:230
+msgid "Tasklist"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:401
+#: src/evolution/e-groupwise-ui-utils.c:231
+#: src/registry/module-groupwise-backend.c:343
+msgid "Calendar"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:402
+#: src/evolution/e-groupwise-ui-utils.c:232
+msgid "Contacts"
+msgstr ""
+
+#: src/camel/camel-groupwise-store-summary.c:403
+#: src/evolution/e-groupwise-ui-utils.c:233
+msgid "Documents"
+msgstr ""
+
 #: src/camel/camel-groupwise-transport.c:93
 msgid "No session"
 msgstr ""
@@ -565,12 +565,14 @@ msgid "Grant Proxy Access"
 msgstr ""
 
 #: src/evolution/e-groupwise-access-tab.c:157
+#: src/evolution/e-groupwise-filr.c:286 src/evolution/e-groupwise-filr.c:378
+#: src/evolution/e-groupwise-filr.c:719
 #: src/evolution/e-groupwise-invitation.c:192
 #: src/evolution/e-groupwise-invitation.c:250
 #: src/evolution/e-groupwise-junk-tab.c:70
+#: src/evolution/e-groupwise-mailbox-tab.c:302
 #: src/evolution/e-groupwise-mail-ui.c:527
 #: src/evolution/e-groupwise-mail-ui.c:706
-#: src/evolution/e-groupwise-mailbox-tab.c:302
 #: src/evolution/e-groupwise-offline-prep.c:691
 #: src/evolution/e-groupwise-phone-message.c:320
 #: src/evolution/e-groupwise-proxy-calendar.c:205
@@ -579,7 +581,7 @@ msgstr ""
 #: src/evolution/e-groupwise-send-options.c:374
 #: src/evolution/e-groupwise-sent-items.c:460
 #: src/evolution/e-groupwise-sent-items.c:511
-#: src/evolution/e-groupwise-settings-window.c:377
+#: src/evolution/e-groupwise-settings-window.c:378
 #: src/evolution/e-groupwise-share-accept.c:326
 #: src/evolution/e-groupwise-share-accept.c:338
 #: src/evolution/e-groupwise-share-tab.c:815
@@ -933,6 +935,209 @@ msgstr ""
 msgid "Notification"
 msgstr ""
 
+#: src/evolution/e-groupwise-filr.c:206
+msgid "Attachment"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:284 src/evolution/e-groupwise-filr.c:718
+msgid "Attachments as Filr Links"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:288
+msgid "Send as _Attachments"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:289
+msgid "_Upload and Send Links"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:289
+msgid "_Upload and Insert Links"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:298
+#, c-format
+msgid "The attachments are larger than %u MB. Send links to the files instead?"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:300
+msgid "Send links to the files instead of these attachments?"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:311
+#, c-format
+msgid ""
+"The files are uploaded to %s. Everybody who has the link can download them, "
+"without a login, until it expires."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:321
+msgid "The message is signed or encrypted; the files in Filr are not."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:376
+msgid "Filr Password"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:379
+#: src/evolution/e-groupwise-send-options.c:375
+#: src/evolution/e-groupwise-settings-window.c:381
+msgid "_OK"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:391
+#, c-format
+msgid "Password of %s on %s:"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:403
+msgid "_Remember the password in the keyring"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:567
+msgid ""
+"The administrator of the Filr server does not allow links for mail "
+"attachments"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:582
+#, c-format
+msgid "Uploading “%s” to Filr…"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:681
+msgid "Cancelling…"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:724
+msgid "Connecting to Filr…"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:772
+msgid "The user name for Filr is missing"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:773
+msgid "Enter it in the GroupWise Settings of the account, tab Filr."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:800
+msgid "The message was not sent: the attachments cannot be uploaded to Filr"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:801
+msgid "The attachments cannot be uploaded to Filr"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:861
+#, c-format
+msgid "Attached file, to download until %s:"
+msgid_plural "Attached files, to download until %s:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/evolution/e-groupwise-filr.c:866
+msgid "Attached file, to download:"
+msgid_plural "Attached files, to download:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/evolution/e-groupwise-filr.c:1073
+msgid "The links to the files in Filr cannot be put into the text"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1074
+msgid "The attachments are still there; nothing was sent."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1141
+msgid "Filr is not set up for this account"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1142
+msgid ""
+"Enter the address of the Filr server in the GroupWise Settings of the "
+"account, tab Filr."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1144
+msgid "The message has no attachments"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1145
+msgid "Attach the files first; links then take their place."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1195
+msgid "Attachments as _Filr Links…"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr.c:1197
+msgid "Upload the attachments to Filr and send links to them instead"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:113
+msgid "Enter the password"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:153
+msgid ""
+"The login works, but the administrator of the Filr server does not allow "
+"links for mail attachments."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:158
+#, c-format
+msgid "Connected to Filr %s as %s. Links expire after %u day."
+msgid_plural "Connected to Filr %s as %s. Links expire after %u days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/evolution/e-groupwise-filr-tab.c:225
+msgid ""
+"Large attachments can go to a Filr server; the message then contains links "
+"to the files, which expire. The composer asks before it does so. Without an "
+"address this is switched off."
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:237
+msgid "Filr _server:"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:240
+msgid "_User name:"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:241
+msgid "_Password:"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:244
+msgid "empty: as in the keyring, or ask for it"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:249
+msgid "MB"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:250
+msgid "_Ask when attachments are larger than:"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:253
+msgid "C_heck the Connection"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:371
+#: src/evolution/e-groupwise-ui-utils.c:125
+#: src/registry/module-groupwise-backend.c:1115
+msgid "The account has no GroupWise settings"
+msgstr ""
+
+#: src/evolution/e-groupwise-filr-tab.c:414
+msgid "Filr"
+msgstr ""
+
 #: src/evolution/e-groupwise-invitation.c:166
 msgid "declining the invitation"
 msgstr ""
@@ -1080,6 +1285,146 @@ msgstr ""
 
 #: src/evolution/e-groupwise-junk-tab.c:329
 msgid "Trust List"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:177
+msgid "The old password is not right."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:199
+msgid "The password of the mailbox is changed"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:202
+msgid ""
+"Evolution remembers the new password. Other programs and devices using this "
+"mailbox need it as well."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:207
+#, c-format
+msgid "The password was not changed: %s"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:267
+msgid "The new password and its repetition differ."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:267
+msgid "Type the new password."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:300
+msgid "Change the Password of the Mailbox"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:302
+msgid "C_hange"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:308
+msgid ""
+"The password you log in to GroupWise with. Where your organization keeps the "
+"passwords in a directory, change it there; GroupWise then refuses the change "
+"here."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:323
+msgid "_Old password:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:324
+msgid "_New password:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:325
+msgid "New password _again:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:359
+msgid "Messages in the folders:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:360
+msgid "Unread:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:361
+msgid "Entries in the Calendar:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:362
+msgid "Folders:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:363
+msgid "Calendars:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:364
+msgid "Address books:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:365
+msgid "Contacts:"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:377
+msgid "Space"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:387
+msgid "Content"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:413
+msgid "Folder"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:420
+msgid "Messages"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:426
+msgid "Unread"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:439
+msgid ""
+"GroupWise counts the Mailbox, the Calendar, the Work In Progress folder and "
+"the folders you made; the Sent Items, other views onto the mailbox and "
+"folders other users share with you it does not count."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:448
+msgid "Change _Password…"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:449
+msgid "Change the password you log in to GroupWise with"
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:554
+#, c-format
+msgid "%s MB of %s MB used (%d %%). GroupWise warns you from %d %%."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:558
+#, c-format
+msgid "%s MB of %s MB used (%d %%)."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:562
+#, c-format
+msgid "%s MB used; the mailbox has no limit."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:565
+msgid "The server does not tell the size of the mailbox."
+msgstr ""
+
+#: src/evolution/e-groupwise-mailbox-tab.c:646
+msgid "Mailbox and Password"
 msgstr ""
 
 #: src/evolution/e-groupwise-mail-ui.c:181
@@ -1387,146 +1732,6 @@ msgstr ""
 #: src/evolution/e-groupwise-mail-ui.c:2111
 msgid ""
 "Accept the folder this notification offers: it is added to the folder list"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:177
-msgid "The old password is not right."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:199
-msgid "The password of the mailbox is changed"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:202
-msgid ""
-"Evolution remembers the new password. Other programs and devices using this "
-"mailbox need it as well."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:207
-#, c-format
-msgid "The password was not changed: %s"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:267
-msgid "The new password and its repetition differ."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:267
-msgid "Type the new password."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:300
-msgid "Change the Password of the Mailbox"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:302
-msgid "C_hange"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:308
-msgid ""
-"The password you log in to GroupWise with. Where your organization keeps the "
-"passwords in a directory, change it there; GroupWise then refuses the change "
-"here."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:323
-msgid "_Old password:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:324
-msgid "_New password:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:325
-msgid "New password _again:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:359
-msgid "Messages in the folders:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:360
-msgid "Unread:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:361
-msgid "Entries in the Calendar:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:362
-msgid "Folders:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:363
-msgid "Calendars:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:364
-msgid "Address books:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:365
-msgid "Contacts:"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:377
-msgid "Space"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:387
-msgid "Content"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:413
-msgid "Folder"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:420
-msgid "Messages"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:426
-msgid "Unread"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:439
-msgid ""
-"GroupWise counts the Mailbox, the Calendar, the Work In Progress folder and "
-"the folders you made; the Sent Items, other views onto the mailbox and "
-"folders other users share with you it does not count."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:448
-msgid "Change _Password…"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:449
-msgid "Change the password you log in to GroupWise with"
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:554
-#, c-format
-msgid "%s MB of %s MB used (%d %%). GroupWise warns you from %d %%."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:558
-#, c-format
-msgid "%s MB of %s MB used (%d %%)."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:562
-#, c-format
-msgid "%s MB used; the mailbox has no limit."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:565
-msgid "The server does not tell the size of the mailbox."
-msgstr ""
-
-#: src/evolution/e-groupwise-mailbox-tab.c:646
-msgid "Mailbox and Password"
 msgstr ""
 
 #: src/evolution/e-groupwise-name-selector.c:115
@@ -2599,11 +2804,6 @@ msgstr ""
 msgid "GroupWise Send Options"
 msgstr ""
 
-#: src/evolution/e-groupwise-send-options.c:375
-#: src/evolution/e-groupwise-settings-window.c:380
-msgid "_OK"
-msgstr ""
-
 #: src/evolution/e-groupwise-send-options.c:386
 msgid "_Private"
 msgstr ""
@@ -2847,26 +3047,26 @@ msgstr ""
 msgid "opening the message to resend it"
 msgstr ""
 
-#: src/evolution/e-groupwise-settings-window.c:162
+#: src/evolution/e-groupwise-settings-window.c:163
 #, c-format
 msgid "The settings cannot be read from the server: %s"
 msgstr ""
 
-#: src/evolution/e-groupwise-settings-window.c:250
+#: src/evolution/e-groupwise-settings-window.c:251
 #, c-format
 msgid "The settings cannot be saved: %s"
 msgstr ""
 
-#: src/evolution/e-groupwise-settings-window.c:286
+#: src/evolution/e-groupwise-settings-window.c:287
 msgid "Saving the settings on the server…"
 msgstr ""
 
-#: src/evolution/e-groupwise-settings-window.c:342
+#: src/evolution/e-groupwise-settings-window.c:343
 #, c-format
 msgid "GroupWise Settings – %s"
 msgstr ""
 
-#: src/evolution/e-groupwise-settings-window.c:388
+#: src/evolution/e-groupwise-settings-window.c:389
 msgid "Reading the settings from the server…"
 msgstr ""
 
@@ -3328,11 +3528,6 @@ msgid ""
 "The password of the account is not in the keyring; let Evolution remember it"
 msgstr ""
 
-#: src/evolution/e-groupwise-ui-utils.c:125
-#: src/registry/module-groupwise-backend.c:1115
-msgid "The account has no GroupWise settings"
-msgstr ""
-
 #: src/evolution/e-groupwise-ui-utils.c:144
 msgid "The password was not accepted"
 msgstr ""
@@ -3419,23 +3614,23 @@ msgstr ""
 msgid "Out of Office"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:121
+#: src/evolution/module-groupwise-configuration.c:122
 msgid "Configuration"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:138
+#: src/evolution/module-groupwise-configuration.c:139
 msgid "_Server (POA):"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:144
+#: src/evolution/module-groupwise-configuration.c:145
 msgid "SOAP _port:"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:150
+#: src/evolution/module-groupwise-configuration.c:151
 msgid "User_name:"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:154
+#: src/evolution/module-groupwise-configuration.c:155
 msgid ""
 "The connection is encrypted (TLS) when the post office offers it. A "
 "certificate of an internal certificate authority is trusted once it is "
@@ -3443,11 +3638,11 @@ msgid ""
 "groupwise/ca/."
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:224
+#: src/evolution/module-groupwise-configuration.c:225
 msgid "Server cannot be empty"
 msgstr ""
 
-#: src/evolution/module-groupwise-configuration.c:226
+#: src/evolution/module-groupwise-configuration.c:227
 msgid "User name cannot be empty"
 msgstr ""
 
@@ -3545,6 +3740,51 @@ msgstr ""
 
 #: src/libegroupwise/e-gw-connection.c:1764
 msgid "The server started no free/busy search"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:67
+#, c-format
+msgid "“%s” is not the address of a Filr server"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:71
+msgid ""
+"The address of the Filr server must begin with https://, otherwise the "
+"password would travel unencrypted"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:242
+msgid "Filr does not accept the user name or the password"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:245
+#, c-format
+msgid ""
+"%s leads to another page instead of answering; its login (single sign-on?) "
+"is not supported"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:247
+msgid "The file already exists in Filr"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:249
+#, c-format
+msgid "Filr reports: %s"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:252
+#, c-format
+msgid "Filr answers with HTTP %u %s"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:316 src/libegroupwise/e-gw-filr.c:518
+#, c-format
+msgid "%s does not answer like a Filr server"
+msgstr ""
+
+#: src/libegroupwise/e-gw-filr.c:594
+msgid "Filr gives no link to the file"
 msgstr ""
 
 #: src/libegroupwise/e-gw-share.c:184

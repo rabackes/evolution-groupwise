@@ -9,6 +9,8 @@ Starts two servers on free ports and passes them in the environment:
   GW_MOCK_TLS_PORT       the same mock POA behind TLS, its certificate signed by the CA in
                          GW_MOCK_CA (like a GroupWise system CA); plain
                          http gets a TLS alert followed by a 301 to https, like a real POA
+  GW_MOCK_FILR_PORT, GW_MOCK_FILR_TLS_PORT
+                         a mock Filr server (mock_filr.py), without and with TLS
 
 Extensions over mock_poa.py for the libegroupwise tests:
   GET /attachment?session=..&id=..[&mime=1]  the streaming interface of the POA
@@ -65,9 +67,10 @@ import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape, unescape as xml_unescape
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mock_filr  # noqa: E402
 import mock_poa  # noqa: E402
 
 state = mock_poa.state
@@ -926,9 +929,13 @@ def main():
         return 2
     port = serve(Handler)
     with tempfile.TemporaryDirectory() as directory:
-        tls_port = serve(Handler, TlsOnlyServer, tls_context(directory))
+        context = tls_context(directory)
+        tls_port = serve(Handler, TlsOnlyServer, context)
+        filr_port = serve(mock_filr.FilrHandler, ThreadingHTTPServer)
+        filr_tls_port = serve(mock_filr.FilrHandler, TlsOnlyServer, context)
         env = dict(os.environ, GW_MOCK_PORT=str(port), GW_MOCK_REDIRECT_PORT=str(serve(redirect_handler(port))),
-                   GW_MOCK_TLS_PORT=str(tls_port), GW_MOCK_CA=os.path.join(directory, "ca.pem"))
+                   GW_MOCK_TLS_PORT=str(tls_port), GW_MOCK_FILR_PORT=str(filr_port),
+                   GW_MOCK_FILR_TLS_PORT=str(filr_tls_port), GW_MOCK_CA=os.path.join(directory, "ca.pem"))
         return subprocess.call(sys.argv[1:], env=env)
 
 

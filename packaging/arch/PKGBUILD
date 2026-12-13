@@ -7,7 +7,7 @@ arch=('x86_64')
 url='https://github.com/rabackes/evolution-groupwise'
 license=('LGPL-2.1-or-later')
 depends=('evolution>=3.52' 'evolution-data-server>=3.52' 'glib2' 'glibc'
-         'gdk-pixbuf2' 'gtk3' 'libgcc' 'libical' 'libsoup3' 'libxml2')
+         'gdk-pixbuf2' 'gtk3' 'json-glib' 'libgcc' 'libical' 'libsoup3' 'libxml2')
 # Arch's evolution and evolution-data-server packages include development headers.
 # Python is required at CMake configure time, even when checks are disabled.
 makedepends=('cmake' 'gettext' 'pkgconf' 'python')

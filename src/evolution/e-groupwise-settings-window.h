@@ -71,6 +71,8 @@ const EGroupwiseSettingsTab *
 		e_groupwise_mailbox_tab		(void);
 const EGroupwiseSettingsTab *
 		e_groupwise_events_tab		(void);
+const EGroupwiseSettingsTab *
+		e_groupwise_filr_tab		(void);
 
 /* Opens the window of the account (or brings an open one to the front),
  * showing the tab @tab (NULL: the first one) */

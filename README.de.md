@@ -11,7 +11,8 @@ einer Anmeldung:
 
 - **Mail**: alle Ordner, lesen und schreiben, verschieben/kopieren/löschen, Entwürfe, Senden über
   GroupWise (die Empfänger erhalten eine native GroupWise-Nachricht). Der Inhalt einer Nachricht wird
-  erst beim Öffnen geladen.
+  erst beim Öffnen geladen. Große Anlagen können auf einen OpenText-Filr-Server gehen; die Nachricht
+  enthält dann Links mit Ablaufdatum.
 - **Adressbücher**: GroupWise-Adressbuch (nur lesen), Häufige Kontakte und persönliche Adressbücher.
 - **Kalender, Aufgaben, Notizen**: Termine (ganztägig, Erinnerungen, Belegt-Status), Besprechungen mit
   Einladungen, Antworten, Änderungen und Zurückziehen durch GroupWise selbst, Frei/Belegt-Suche; eigene
@@ -27,7 +28,7 @@ einer Anmeldung:
 Voraussetzungen: CMake, ein C-Compiler, gettext sowie die Entwicklungsdateien von
 evolution-data-server (camel, libedataserver, libebackend, libebook, libedata-book, libecal,
 libedata-cal), Evolution (evolution-mail, evolution-shell; nur für das Modul des Konto-Assistenten),
-libsoup 3, libxml2 und libical-glib.
+libsoup 3, libxml2, json-glib und libical-glib.
 
 ```sh
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr

@@ -101,6 +101,27 @@ void		camel_groupwise_settings_set_proxy_calendars
 						(CamelGroupwiseSettings *settings,
 						 const gchar *proxy_calendars);
 
+/* Attachments as links to files in OpenText Filr: the server
+ * ("https://host[:port]", NULL: not set up), the user name there, and the
+ * size in MB from which the composer offers it */
+#define CAMEL_GROUPWISE_FILR_LIMIT_DEFAULT 10
+#define CAMEL_GROUPWISE_FILR_LIMIT_MAX 100000
+gchar *		camel_groupwise_settings_dup_filr_url
+						(CamelGroupwiseSettings *settings);
+void		camel_groupwise_settings_set_filr_url
+						(CamelGroupwiseSettings *settings,
+						 const gchar *filr_url);
+gchar *		camel_groupwise_settings_dup_filr_user
+						(CamelGroupwiseSettings *settings);
+void		camel_groupwise_settings_set_filr_user
+						(CamelGroupwiseSettings *settings,
+						 const gchar *filr_user);
+guint		camel_groupwise_settings_get_filr_limit
+						(CamelGroupwiseSettings *settings);
+void		camel_groupwise_settings_set_filr_limit
+						(CamelGroupwiseSettings *settings,
+						 guint filr_limit);
+
 /* Default port of the POA SOAP interface */
 #define CAMEL_GROUPWISE_DEFAULT_PORT 7191
 

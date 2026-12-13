@@ -83,6 +83,12 @@ void		e_gw_connection_set_certificate_func
 						 gpointer user_data,
 						 GDestroyNotify destroy);
 
+/* Whether a CA in the user's CA directory signed the certificate for @host
+ * (~/.config/evolution-groupwise/ca, or $GROUPWISE_CA_DIR) */
+gboolean	e_gw_certificate_signed_by_user_ca
+						(GTlsCertificate *certificate,
+						 const gchar *host);
+
 /* Host and port can change after login (POA redirect), SSL after an HTTP redirect. */
 const gchar *	e_gw_connection_get_host	(EGwConnection *cnc);
 guint16		e_gw_connection_get_port	(EGwConnection *cnc);

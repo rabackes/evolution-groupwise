@@ -11,6 +11,7 @@ login:
 
 - **Mail**: all folders, read and write, move/copy/delete, drafts, sending through GroupWise (the
   recipients get a native GroupWise message). Message bodies are loaded when a message is opened.
+  Large attachments can go to an OpenText Filr server; the message then contains links that expire.
 - **Address books**: the GroupWise Address Book (read-only), Frequent Contacts and personal address books.
 - **Calendar, tasks, notes**: appointments (all-day, alarms, busy status), meetings with invitations,
   answers, changes and retraction done by GroupWise itself, free/busy lookup; own subcalendars as
@@ -25,8 +26,8 @@ login:
 
 Requirements: CMake, a C compiler, gettext, and the development files of evolution-data-server
 (camel, libedataserver, libebackend, libebook, libedata-book, libecal, libedata-cal), Evolution
-(evolution-mail, evolution-shell; only for the account assistant module), libsoup 3, libxml2 and
-libical-glib.
+(evolution-mail, evolution-shell; only for the account assistant module), libsoup 3, libxml2,
+json-glib and libical-glib.
 
 ```sh
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr

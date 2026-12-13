@@ -97,6 +97,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#regeln">Regeln</a></li>
 				<li><a href="#proxy-zugriff">Proxy-Zugriff auf Ihr Postfach</a></li>
 				<li><a href="#benachrichtigung">Benachrichtigung</a></li>
+				<li><a href="#filr">Filr</a></li>
 				<li><a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;E-Mail</a>
@@ -393,8 +394,8 @@ Einstellungen beim Öffnen vom Server und schreibt Ihre Änderungen mit <span cl
 gelten dann für alle Programme, auch für den GroupWise-Client und GroupWise Web. Es hat die Registerkarten
 <b>Abwesenheit</b>, <b>Regeln</b> (siehe unten), <b>Junkmail</b> (siehe Abschnitt 4.5), <b>Signaturen</b>
 (siehe Abschnitt 4.2),
-<b>Proxy-Konten</b> (siehe Abschnitt 4.8), <b>Proxy-Zugriff</b>, <b>Postfach und Passwort</b> und
-<b>Benachrichtigung</b> (alle drei siehe unten). Im
+<b>Proxy-Konten</b> (siehe Abschnitt 4.8), <b>Proxy-Zugriff</b>, <b>Postfach und Passwort</b>,
+<b>Benachrichtigung</b> und <b>Filr</b> (alle vier siehe unten). Im
 GroupWise-Client finden Sie dieselben Einstellungen im Menü <i>Werkzeuge</i>.</p>
 <p>Bei einem Proxy-Konto (Abschnitt 4.8) zeigt <span class="menu">GroupWise-Einstellungen …</span> die
 Abwesenheit und die Junk-Mail-Einstellungen des anderen Postfachs. Das setzt voraus, dass der andere
@@ -556,6 +557,30 @@ Befehle, mit <span class="menu">Kopieren</span> für die Zwischenablage (siehe
 <a href="#flatpak">Installation als Flatpak</a>). Haben Sie bei der Frage nach der Firewall
 <span class="menu">Nicht mehr fragen</span> gewählt, nimmt <span class="menu">Wieder fragen</span> das
 zurück.</p>
+
+<h2 id="filr">Filr</h2>
+<p>Große Anlagen können statt mit der Nachricht über einen OpenText-Filr-Server gehen: Die Nachricht enthält
+dann Links zu den Dateien (siehe <a href="#mail-filr">4.2, „Große Anlagen über Filr“</a>). Auf der Registerkarte
+<b>Filr</b> richten Sie das ein. Die Angaben gelten für dieses Konto in Evolution; der GroupWise-Server und der
+GroupWise-Client wissen davon nichts.</p>
+<table>
+	<tr><th>Angabe</th><th>Bedeutung</th></tr>
+	<tr><td>Filr-Server</td><td>die Adresse, die Sie auch im Browser benutzen, zum Beispiel
+		<i>filr.example.com</i>. Die Verbindung ist immer verschlüsselt (https). Leer: Die Funktion ist
+		ausgeschaltet.</td></tr>
+	<tr><td>Benutzername</td><td>Ihr Benutzername in Filr; leer: der des GroupWise-Kontos</td></tr>
+	<tr><td>Passwort</td><td>Ihr Filr-Passwort. Evolution legt es im Schlüsselbund ab. Bleibt das Feld leer, gilt
+		das gespeicherte Passwort; gibt es keins, fragt Evolution beim ersten Hochladen.</td></tr>
+	<tr><td>Nachfragen, wenn Anlagen größer sind als</td><td>ab welcher Gesamtgröße Evolution beim Senden
+		fragt</td></tr>
+</table>
+<p><span class="menu">Verbindung prüfen</span> meldet sich an, zeigt die Filr-Version und wie lange Links gelten,
+und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgibt. Gespeichert wird mit
+<span class="menu">OK</span>.</p>
+<div class="note"><b>Zertifikat des Filr-Servers:</b> Evolution fragt hier nicht nach, sondern verlangt ein
+gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit,
+legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach <code>~/.config/evolution-groupwise/ca/</code>.
+Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.</div>
 
 <h2 id="gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</h2>
 <p>Einige Vorgaben von Evolution weichen von dem ab, was Sie aus dem GroupWise-Client gewohnt sind. Sie
@@ -788,6 +813,25 @@ Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) hol
 <p>Damit die Signatur in Antworten wie bei GroupWise über der zitierten Nachricht steht und nicht ganz
 unten, schalten Sie <span class="menu">Signatur über der Original-Nachricht behalten</span> ein (siehe
 <a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a>).</p>
+
+<h3 id="mail-filr">Große Anlagen über Filr</h3>
+<p>Ist für das Konto ein Filr-Server eingerichtet (<a href="#filr">Kapitel 3</a>), fragt Evolution beim Senden,
+sobald die Anlagen zusammen größer sind als eingestellt:</p>
+<ul>
+	<li><span class="menu">Hochladen und Links senden</span> lädt die angekreuzten Dateien nach Filr, setzt Links
+	mit dem Ablaufdatum in den Text (unter Ihren eigenen Text, vor Signatur und zitierte Nachricht) und sendet die
+	Nachricht ohne diese Anlagen.</li>
+	<li><span class="menu">Als Anlagen senden</span> sendet die Nachricht wie bisher.</li>
+	<li><span class="menu">Abbrechen</span> führt zurück ins Nachrichtenfenster.</li>
+</ul>
+<p>Mit <span class="menu">Optionen → Anlagen als Filr-Links …</span> geht das jederzeit und auch für kleinere
+Dateien; die Links stehen dann im Text, und Sie können weiterschreiben.</p>
+<p>Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die
+Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen
+nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht
+schon hochgeladene Dateien wieder.</p>
+<p>Bei signierten oder verschlüsselten Nachrichten fragt Evolution nicht, denn die Dateien in Filr sind weder das
+eine noch das andere. Der Menüeintrag steht auch dort zur Verfügung und weist darauf hin.</p>
 
 <h3 id="mail-krypto">Signieren und verschlüsseln (S/MIME, PGP)</h3>
 <p>Evolution signiert und verschlüsselt Nachrichten selbst, mit S/MIME-Zertifikaten oder PGP-Schlüsseln.
@@ -1679,6 +1723,9 @@ fortgeschrieben.</p>
 	<tr><td>Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe</td>
 		<td>ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original
 		verknüpft (<a href="#mail-senden">4.2</a>)</td></tr>
+	<tr><td>Große Anlagen über Filr senden</td>
+		<td>ja, als Links im Text (<a href="#mail-filr">4.2</a>); Dateien aus Filr anhängen oder Anlagen in Filr
+		speichern fehlt</td></tr>
 	<tr><td>Telefonnachrichten senden und empfangen</td>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: signiert oder verschlüsselt senden und empfangen</td>
@@ -1771,7 +1818,7 @@ fortgeschrieben.</p>
 <h2>Nicht vorgesehen</h2>
 <p>Funktionen, die eng an den Windows-Client gebunden oder selten in Gebrauch sind: Leitwegnachrichten,
 Abstimmungen, Erwähnungen, Schnellantwort, Haftnotizen, Serienbrief,
-Dokumentenverwaltung und Filr-Anlagen, die Startseite mit Panels, der Remote-Modus, Newsgroups, SMS,
+Dokumentenverwaltung, die Startseite mit Panels, der Remote-Modus, Newsgroups, SMS,
 Messenger sowie Reparatur und Sicherung des Postfachs.</p>
 </body>
 </html>

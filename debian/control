@@ -18,6 +18,7 @@ Build-Depends: debhelper-compat (= 13),
                evolution-dev (>= 3.52),
                libsoup-3.0-dev,
                libxml2-dev,
+               libjson-glib-dev,
                libical-dev
 Standards-Version: 4.6.2
 Rules-Requires-Root: no

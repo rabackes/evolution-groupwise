@@ -182,7 +182,7 @@ sudo systemd-machine-id-setup
 
 ## GroupWise-Einstellungen
 
-Einstellungen, die der GroupWise-Server selbst für Ihr Postfach hält, bearbeiten Sie im Fenster **GroupWise-Einstellungen**: Klicken Sie in der Ordnerliste mit der rechten Maustaste auf den Namen des GroupWise-Kontos und wählen Sie `GroupWise-Einstellungen …`. Das Fenster liest die Einstellungen beim Öffnen vom Server und schreibt Ihre Änderungen mit `OK` zurück; sie gelten dann für alle Programme, auch für den GroupWise-Client und GroupWise Web. Es hat die Registerkarten **Abwesenheit**, **Regeln** (siehe unten), **Junkmail** (siehe Abschnitt 4.5), **Signaturen** (siehe Abschnitt 4.2), **Proxy-Konten** (siehe Abschnitt 4.8), **Proxy-Zugriff**, **Postfach und Passwort** und **Benachrichtigung** (alle drei siehe unten). Im GroupWise-Client finden Sie dieselben Einstellungen im Menü *Werkzeuge*.
+Einstellungen, die der GroupWise-Server selbst für Ihr Postfach hält, bearbeiten Sie im Fenster **GroupWise-Einstellungen**: Klicken Sie in der Ordnerliste mit der rechten Maustaste auf den Namen des GroupWise-Kontos und wählen Sie `GroupWise-Einstellungen …`. Das Fenster liest die Einstellungen beim Öffnen vom Server und schreibt Ihre Änderungen mit `OK` zurück; sie gelten dann für alle Programme, auch für den GroupWise-Client und GroupWise Web. Es hat die Registerkarten **Abwesenheit**, **Regeln** (siehe unten), **Junkmail** (siehe Abschnitt 4.5), **Signaturen** (siehe Abschnitt 4.2), **Proxy-Konten** (siehe Abschnitt 4.8), **Proxy-Zugriff**, **Postfach und Passwort**, **Benachrichtigung** und **Filr** (alle vier siehe unten). Im GroupWise-Client finden Sie dieselben Einstellungen im Menü *Werkzeuge*.
 
 Bei einem Proxy-Konto (Abschnitt 4.8) zeigt `GroupWise-Einstellungen …` die Abwesenheit und die Junk-Mail-Einstellungen des anderen Postfachs. Das setzt voraus, dass der andere Benutzer Ihnen das Proxy-Recht „Einstellungen, Regeln und Ordner ändern“ gegeben hat; sonst meldet das Fenster dies. Die Registerkarten „Proxy-Konten“ und „Proxy-Zugriff“ gibt es dort nicht.
 
@@ -290,6 +290,21 @@ Die Registerkarte **Benachrichtigung** zeigt, wie Evolution von Änderungen im P
 Die Angaben laufen mit, solange die Registerkarte offen ist. `Benachrichtigung prüfen` setzt bei einer Nachricht der Mailbox eine Kategorie und nimmt sie sofort wieder weg; danach ist die Nachricht wie vorher. Eine solche Änderung meldet der Server sofort. Kommt seine Meldung innerhalb von 15 Sekunden an, nennt die Registerkarte, nach wie vielen Sekunden; sonst lässt wahrscheinlich die Firewall dieses Rechners den Server nicht herein, oder der Server erreicht den Rechner gar nicht, etwa von außerhalb des Firmennetzes.
 
 Darunter hilft die Registerkarte mit der Firewall: `Port in der Firewall öffnen` öffnet den Port (das System fragt nach dem Administrator-Passwort). Im Flatpak stehen dort stattdessen die Befehle, mit `Kopieren` für die Zwischenablage (siehe [Installation als Flatpak](#flatpak)). Haben Sie bei der Frage nach der Firewall `Nicht mehr fragen` gewählt, nimmt `Wieder fragen` das zurück.
+
+## Filr
+
+Große Anlagen können statt mit der Nachricht über einen OpenText-Filr-Server gehen: Die Nachricht enthält dann Links zu den Dateien (siehe [4.2, „Große Anlagen über Filr“](#mail-filr)). Auf der Registerkarte **Filr** richten Sie das ein. Die Angaben gelten für dieses Konto in Evolution; der GroupWise-Server und der GroupWise-Client wissen davon nichts.
+
+| Angabe | Bedeutung |
+|---|---|
+| Filr-Server | die Adresse, die Sie auch im Browser benutzen, zum Beispiel *filr.example.com*. Die Verbindung ist immer verschlüsselt (https). Leer: Die Funktion ist ausgeschaltet. |
+| Benutzername | Ihr Benutzername in Filr; leer: der des GroupWise-Kontos |
+| Passwort | Ihr Filr-Passwort. Evolution legt es im Schlüsselbund ab. Bleibt das Feld leer, gilt das gespeicherte Passwort; gibt es keins, fragt Evolution beim ersten Hochladen. |
+| Nachfragen, wenn Anlagen größer sind als | ab welcher Gesamtgröße Evolution beim Senden fragt |
+
+`Verbindung prüfen` meldet sich an, zeigt die Filr-Version und wie lange Links gelten, und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgibt. Gespeichert wird mit `OK`.
+
+> **Zertifikat des Filr-Servers:** Evolution fragt hier nicht nach, sondern verlangt ein gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit, legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach `~/.config/evolution-groupwise/ca/`. Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.
 
 ## Evolution wie den GroupWise-Client einstellen
 
@@ -430,6 +445,22 @@ Auch Änderungen und Löschungen unter `Editoreinstellungen → Signaturen` übe
 > **Empfehlung: Nachrichten in HTML schreiben.** Schreiben Sie im GroupWise-Client eine einfache Nachricht, verwendet er ein eigenes, erweitertes Textformat, das noch aus den Anfängen von GroupWise stammt. Dieses Format kann Evolution nicht verarbeiten; eine Nur-Text-Nachricht ist bei Evolution daher wirklich nur Text. Sinnvoller ist das HTML-Format, der heutige Standard für E-Mail. Stellen Sie unter `Bearbeiten → Einstellungen → Editoreinstellungen` die Auswahl `Nachricht formatieren als` auf **HTML**. Dann fügt Evolution die Signatur mit Formatierung und Bildern ein, so wie GroupWise sie speichert. Schreiben Sie dagegen im Format „Einfacher Text“, fügt Evolution die Textfassung der Signatur ein, und die bleibt auch dann reiner Text, wenn Sie das Format in der Auswahl über dem Nachrichtentext nachträglich auf HTML umschalten; erst eine erneute Auswahl der Signatur (zum Beispiel „Keine“ und dann wieder die Signatur) holt die HTML-Fassung.
 
 Damit die Signatur in Antworten wie bei GroupWise über der zitierten Nachricht steht und nicht ganz unten, schalten Sie `Signatur über der Original-Nachricht behalten` ein (siehe [Evolution wie den GroupWise-Client einstellen](#gw-gewohnheiten)).
+
+### Große Anlagen über Filr
+
+Ist für das Konto ein Filr-Server eingerichtet ([Kapitel 3](#filr)), fragt Evolution beim Senden, sobald die Anlagen zusammen größer sind als eingestellt:
+
+- `Hochladen und Links senden` lädt die angekreuzten Dateien nach Filr, setzt Links mit dem Ablaufdatum in den Text (unter Ihren eigenen Text, vor Signatur und zitierte Nachricht) und sendet die Nachricht ohne diese Anlagen.
+
+- `Als Anlagen senden` sendet die Nachricht wie bisher.
+
+- `Abbrechen` führt zurück ins Nachrichtenfenster.
+
+Mit `Optionen → Anlagen als Filr-Links …` geht das jederzeit und auch für kleinere Dateien; die Links stehen dann im Text, und Sie können weiterschreiben.
+
+Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht schon hochgeladene Dateien wieder.
+
+Bei signierten oder verschlüsselten Nachrichten fragt Evolution nicht, denn die Dateien in Filr sind weder das eine noch das andere. Der Menüeintrag steht auch dort zur Verfügung und weist darauf hin.
 
 ### Signieren und verschlüsseln (S/MIME, PGP)
 
@@ -945,6 +976,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 |---|---|
 | Ordnerliste und Systemordner; Ordner anlegen, umbenennen, verschieben, löschen | ja, in der Reihenfolge des Clients ([4.1](#mail-ordner)) |
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
+| Große Anlagen über Filr senden | ja, als Links im Text ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
 | S/MIME: signiert oder verschlüsselt senden und empfangen | ja, mit Evolutions eigenem S/MIME, dazu PGP ([4.2](#mail-krypto)) |
 | Sendeoptionen für Mail | ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte Zustellung, verborgener Betreff und Rückmeldung beim Löschen ([4.2](#mail-sendeoptionen)); Priorität und „Lesebestätigung anfordern“ (Rückmeldung beim Öffnen, [4.2](#mail-lesebestaetigung)) im Menü „Optionen“. Bei empfangenen Nachrichten stehen die Optionen über dem Text; einen verborgenen Betreff zeigt Evolution normal an. |
@@ -992,4 +1024,4 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 
 ## Nicht vorgesehen
 
-Funktionen, die eng an den Windows-Client gebunden oder selten in Gebrauch sind: Leitwegnachrichten, Abstimmungen, Erwähnungen, Schnellantwort, Haftnotizen, Serienbrief, Dokumentenverwaltung und Filr-Anlagen, die Startseite mit Panels, der Remote-Modus, Newsgroups, SMS, Messenger sowie Reparatur und Sicherung des Postfachs.
+Funktionen, die eng an den Windows-Client gebunden oder selten in Gebrauch sind: Leitwegnachrichten, Abstimmungen, Erwähnungen, Schnellantwort, Haftnotizen, Serienbrief, Dokumentenverwaltung, die Startseite mit Panels, der Remote-Modus, Newsgroups, SMS, Messenger sowie Reparatur und Sicherung des Postfachs.

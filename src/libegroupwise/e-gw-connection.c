@@ -146,9 +146,9 @@ user_ca_directory (void)
 	return dir ? g_strdup (dir) : g_build_filename (g_get_user_config_dir (), "evolution-groupwise", "ca", NULL);
 }
 
-static gboolean
-signed_by_user_ca (GTlsCertificate *certificate,
-		   const gchar *host)
+gboolean
+e_gw_certificate_signed_by_user_ca (GTlsCertificate *certificate,
+				    const gchar *host)
 {
 	gchar *path = user_ca_directory ();
 	GDir *dir = g_dir_open (path, 0, NULL);
@@ -193,7 +193,7 @@ accept_certificate_cb (SoupMessage *message,
 	if (cnc->accepted_certificate && g_tls_certificate_is_same (cnc->accepted_certificate, certificate))
 		return TRUE;
 
-	if (signed_by_user_ca (certificate, cnc->host)) {
+	if (e_gw_certificate_signed_by_user_ca (certificate, cnc->host)) {
 		g_set_object (&cnc->accepted_certificate, certificate);
 		return TRUE;
 	}

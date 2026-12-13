@@ -97,6 +97,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#regeln">Rules</a></li>
 				<li><a href="#proxy-zugriff">Proxy Access to Your Mailbox</a></li>
 				<li><a href="#benachrichtigung">Notification</a></li>
+				<li><a href="#filr">Filr</a></li>
 				<li><a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;Mail</a>
@@ -385,7 +386,7 @@ choose <span class="menu">GroupWise Settings…</span>. The window reads the set
 it opens and writes your changes back with <span class="menu">OK</span>; they then apply to every program,
 including the GroupWise client and GroupWise Web. It has the tabs <b>Out of Office</b>, <b>Rules</b> (see
 below), <b>Junk Mail</b> (see section 4.5), <b>Signatures</b> (see section 4.2), <b>Proxy Accounts</b> (see
-section 4.8), <b>Proxy Access</b>, <b>Mailbox and Password</b> and <b>Notification</b> (all three see below). In the GroupWise client
+section 4.8), <b>Proxy Access</b>, <b>Mailbox and Password</b>, <b>Notification</b> and <b>Filr</b> (all four see below). In the GroupWise client
 you find the same settings under the <i>Tools</i> menu.</p>
 <p>For a proxy account (section 4.8), <span class="menu">GroupWise Settings…</span> shows the Out of Office
 and junk mail settings of the other mailbox. This requires that the other user has given you the proxy
@@ -540,6 +541,29 @@ the port (the system asks for the administrator password). In the Flatpak, the c
 instead, with <span class="menu">Copy</span> for the clipboard (see <a href="#flatpak">Installing as a
 Flatpak</a>). If you chose <span class="menu">Do Not Ask Again</span> when asked about the firewall,
 <span class="menu">Ask Again</span> undoes that.</p>
+
+<h2 id="filr">Filr</h2>
+<p>Large attachments can go through an OpenText Filr server instead of with the message: the message then contains
+links to the files (see <a href="#mail-filr">4.2, “Large Attachments through Filr”</a>). The <b>Filr</b> tab sets
+this up. The settings apply to this account in Evolution; the GroupWise server and the GroupWise client know
+nothing about them.</p>
+<table>
+	<tr><th>Setting</th><th>Meaning</th></tr>
+	<tr><td>Filr server</td><td>the address you also use in the browser, for example <i>filr.example.com</i>. The
+		connection is always encrypted (https). Empty: switched off.</td></tr>
+	<tr><td>User name</td><td>your user name in Filr; empty: the one of the GroupWise account</td></tr>
+	<tr><td>Password</td><td>your Filr password. Evolution keeps it in the keyring. If the field stays empty, the
+		stored password is used; if there is none, Evolution asks at the first upload.</td></tr>
+	<tr><td>Ask when attachments are larger than</td><td>the total size from which Evolution asks on
+		sending</td></tr>
+</table>
+<p><span class="menu">Check the Connection</span> signs in, shows the Filr version and how long links are valid, and
+takes over the size the Filr administration set for mail attachments. <span class="menu">OK</span> saves the
+settings.</p>
+<div class="note"><b>Certificate of the Filr server:</b> Evolution does not ask here but requires a valid
+certificate. If it comes from a CA of your own, or the server does not send its intermediate certificate, put the
+CA or intermediate certificates (PEM) into <code>~/.config/evolution-groupwise/ca/</code>. The plugin does not
+support single sign-on or logins with a second factor.</div>
 
 <h2 id="gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</h2>
 <p>Some of Evolution’s defaults differ from what you are used to in the GroupWise client. They apply to all
@@ -759,6 +783,24 @@ signature again (for example “None” and then the signature once more) fetche
 <p>To have the signature in replies above the quoted message, as in GroupWise, and not at the very
 bottom, turn on <span class="menu">Keep signature above the original message</span> (see
 <a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a>).</p>
+
+<h3 id="mail-filr">Large Attachments through Filr</h3>
+<p>If a Filr server is set up for the account (<a href="#filr">chapter 3</a>), Evolution asks on sending as soon as
+the attachments together are larger than the limit:</p>
+<ul>
+	<li><span class="menu">Upload and Send Links</span> uploads the selected files to Filr, puts links with the
+	expiration date into the text (below your own text, before the signature and the quoted message) and sends the
+	message without these attachments.</li>
+	<li><span class="menu">Send as Attachments</span> sends the message as before.</li>
+	<li><span class="menu">Cancel</span> returns to the message window.</li>
+</ul>
+<p><span class="menu">Options → Attachments as Filr Links…</span> does this at any time and for smaller files too;
+the links are then in the text, and you can go on writing.</p>
+<p>Whoever has the link can download the file without a login until it expires; the Filr administration sets how long
+that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is
+sent, the attachments stay with the message, and Evolution deletes files already uploaded.</p>
+<p>For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is
+available there too and points this out.</p>
 
 <h3 id="mail-krypto">Signing and Encrypting (S/MIME, PGP)</h3>
 <p>Evolution signs and encrypts messages itself, with S/MIME certificates or PGP keys. You enter the
@@ -1602,6 +1644,9 @@ April 2026) and reflects the state of <b>version 1.1.0</b>; it is kept up to dat
 	<tr><td>Reading, writing, replying to, forwarding mail; attachments, drafts</td>
 		<td>yes; recipients get a genuine GroupWise message, replies are linked to the original
 		(<a href="#mail-senden">4.2</a>)</td></tr>
+	<tr><td>Sending large attachments through Filr</td>
+		<td>yes, as links in the text (<a href="#mail-filr">4.2</a>); attaching files from Filr or saving attachments to
+		Filr is missing</td></tr>
 	<tr><td>Sending and receiving phone messages</td>
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: sending and receiving signed or encrypted messages</td>
@@ -1695,7 +1740,7 @@ April 2026) and reflects the state of <b>version 1.1.0</b>; it is kept up to dat
 
 <h2>Not Planned</h2>
 <p>Functions tightly bound to the Windows client, or rarely used: routing slips, polls, mentions, quick
-reply, sticky notes, mail merge, document management and Filr attachments, the home page with panels,
+reply, sticky notes, mail merge, document management, the home page with panels,
 remote mode, newsgroups, SMS, Messenger, and repairing and backing up the mailbox.</p>
 </body>
 </html>

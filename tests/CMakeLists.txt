@@ -12,6 +12,13 @@ add_test(NAME connection
 	COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/mock/run-with-mock.py" $<TARGET_FILE:test-connection>)
 set_tests_properties(connection PROPERTIES SKIP_RETURN_CODE 77 ENVIRONMENT "TZ=Europe/Berlin")
 
+add_executable(test-filr test-filr.c)
+target_link_libraries(test-filr PRIVATE egroupwise PkgConfig::SOUP)
+
+add_test(NAME filr
+	COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/mock/run-with-mock.py" $<TARGET_FILE:test-filr>)
+set_tests_properties(filr PROPERTIES SKIP_RETURN_CODE 77)
+
 add_executable(test-camel test-camel.c)
 target_link_libraries(test-camel PRIVATE PkgConfig::CAMEL PkgConfig::SOUP)
 

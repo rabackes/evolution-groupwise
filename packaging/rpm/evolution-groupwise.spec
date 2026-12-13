@@ -42,6 +42,7 @@ BuildRequires:  pkgconfig(evolution-shell-3.0) >= 3.52
 BuildRequires:  pkgconfig(evolution-calendar-3.0) >= 3.52
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(libxml-2.0)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libical-glib)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 

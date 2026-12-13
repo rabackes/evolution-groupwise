@@ -23,6 +23,8 @@ src/evolution/e-groupwise-defaults.c
 src/evolution/e-groupwise-delete-dialog.c
 src/evolution/e-groupwise-events-port.c
 src/evolution/e-groupwise-events-tab.c
+src/evolution/e-groupwise-filr.c
+src/evolution/e-groupwise-filr-tab.c
 src/evolution/e-groupwise-invitation.c
 src/evolution/e-groupwise-junk-tab.c
 src/evolution/e-groupwise-mailbox-tab.c
@@ -54,6 +56,7 @@ src/libegroupwise/e-gw-addressbook.c
 src/libegroupwise/e-gw-category.c
 src/libegroupwise/e-gw-connection.c
 src/libegroupwise/e-gw-events.c
+src/libegroupwise/e-gw-filr.c
 src/libegroupwise/e-gw-folder.c
 src/libegroupwise/e-gw-junk.c
 src/libegroupwise/e-gw-mailbox.c

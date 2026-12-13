@@ -182,7 +182,7 @@ sudo systemd-machine-id-setup
 
 ## GroupWise Settings
 
-Settings that the GroupWise server itself keeps for your mailbox are edited in the **GroupWise Settings** window: right-click the name of the GroupWise account in the folder list and choose `GroupWise Settings…`. The window reads the settings from the server when it opens and writes your changes back with `OK`; they then apply to every program, including the GroupWise client and GroupWise Web. It has the tabs **Out of Office**, **Rules** (see below), **Junk Mail** (see section 4.5), **Signatures** (see section 4.2), **Proxy Accounts** (see section 4.8), **Proxy Access**, **Mailbox and Password** and **Notification** (all three see below). In the GroupWise client you find the same settings under the *Tools* menu.
+Settings that the GroupWise server itself keeps for your mailbox are edited in the **GroupWise Settings** window: right-click the name of the GroupWise account in the folder list and choose `GroupWise Settings…`. The window reads the settings from the server when it opens and writes your changes back with `OK`; they then apply to every program, including the GroupWise client and GroupWise Web. It has the tabs **Out of Office**, **Rules** (see below), **Junk Mail** (see section 4.5), **Signatures** (see section 4.2), **Proxy Accounts** (see section 4.8), **Proxy Access**, **Mailbox and Password**, **Notification** and **Filr** (all four see below). In the GroupWise client you find the same settings under the *Tools* menu.
 
 For a proxy account (section 4.8), `GroupWise Settings…` shows the Out of Office and junk mail settings of the other mailbox. This requires that the other user has given you the proxy right “Modify options, rules and folders”; otherwise the window reports this. The “Proxy Accounts” and “Proxy Access” tabs do not appear there.
 
@@ -290,6 +290,21 @@ The **Notification** tab shows how Evolution learns about changes in the mailbox
 The items are kept current while the tab is open. `Check the Notification` adds a category to a message of the Mailbox and takes it away again at once; afterwards the message is as before. The server reports such a change at once. If its report arrives within 15 seconds, the tab says after how many seconds; otherwise the firewall of this computer most likely does not let the server in, or the server cannot reach the computer at all, as from outside the company network.
 
 Below, the tab helps with the firewall: `Open the Port in the Firewall` opens the port (the system asks for the administrator password). In the Flatpak, the commands are shown there instead, with `Copy` for the clipboard (see [Installing as a Flatpak](#flatpak)). If you chose `Do Not Ask Again` when asked about the firewall, `Ask Again` undoes that.
+
+## Filr
+
+Large attachments can go through an OpenText Filr server instead of with the message: the message then contains links to the files (see [4.2, “Large Attachments through Filr”](#mail-filr)). The **Filr** tab sets this up. The settings apply to this account in Evolution; the GroupWise server and the GroupWise client know nothing about them.
+
+| Setting | Meaning |
+|---|---|
+| Filr server | the address you also use in the browser, for example *filr.example.com*. The connection is always encrypted (https). Empty: switched off. |
+| User name | your user name in Filr; empty: the one of the GroupWise account |
+| Password | your Filr password. Evolution keeps it in the keyring. If the field stays empty, the stored password is used; if there is none, Evolution asks at the first upload. |
+| Ask when attachments are larger than | the total size from which Evolution asks on sending |
+
+`Check the Connection` signs in, shows the Filr version and how long links are valid, and takes over the size the Filr administration set for mail attachments. `OK` saves the settings.
+
+> **Certificate of the Filr server:** Evolution does not ask here but requires a valid certificate. If it comes from a CA of your own, or the server does not send its intermediate certificate, put the CA or intermediate certificates (PEM) into `~/.config/evolution-groupwise/ca/`. The plugin does not support single sign-on or logins with a second factor.
 
 ## Setting Up Evolution Like the GroupWise Client
 
@@ -430,6 +445,22 @@ Changes and deletions under `Composer Preferences → Signatures` are also sent 
 > **Recommendation: write messages in HTML.** If you write a plain message in the GroupWise client, it uses its own, extended text format dating back to GroupWise’s early days. Evolution cannot process this format; a plain-text message in Evolution is therefore really just text. The HTML format, today’s standard for e-mail, makes more sense. Under `Edit → Preferences → Composer Preferences`, set `Format message in` to **HTML**. Then Evolution inserts the signature with formatting and images, the way GroupWise stores it. If you write in “Plain Text” format instead, Evolution inserts the text version of the signature, and it stays plain text even if you switch the format to HTML afterwards in the choice above the message text; only choosing the signature again (for example “None” and then the signature once more) fetches the HTML version.
 
 To have the signature in replies above the quoted message, as in GroupWise, and not at the very bottom, turn on `Keep signature above the original message` (see [Setting Up Evolution Like the GroupWise Client](#gw-gewohnheiten)).
+
+### Large Attachments through Filr
+
+If a Filr server is set up for the account ([chapter 3](#filr)), Evolution asks on sending as soon as the attachments together are larger than the limit:
+
+- `Upload and Send Links` uploads the selected files to Filr, puts links with the expiration date into the text (below your own text, before the signature and the quoted message) and sends the message without these attachments.
+
+- `Send as Attachments` sends the message as before.
+
+- `Cancel` returns to the message window.
+
+`Options → Attachments as Filr Links…` does this at any time and for smaller files too; the links are then in the text, and you can go on writing.
+
+Whoever has the link can download the file without a login until it expires; the Filr administration sets how long that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is sent, the attachments stay with the message, and Evolution deletes files already uploaded.
+
+For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is available there too and points this out.
 
 ### Signing and Encrypting (S/MIME, PGP)
 
@@ -945,6 +976,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 |---|---|
 | Folder list and system folders; creating, renaming, moving, deleting folders | yes, in the client’s order ([4.1](#mail-ordner)) |
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
+| Sending large attachments through Filr | yes, as links in the text ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
 | S/MIME: sending and receiving signed or encrypted messages | yes, with Evolution’s own S/MIME, and PGP as well ([4.2](#mail-krypto)) |
 | Send options for mail | yes: private, classification, categories, “reply requested”, expiration date, delayed delivery, concealed subject and notification on deletion ([4.2](#mail-sendeoptionen)); priority and “Request Read Receipt” (notification on opening, [4.2](#mail-lesebestaetigung)) in the “Options” menu. For received messages the options appear above the text; Evolution shows a concealed subject as usual. |
@@ -992,4 +1024,4 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 
 ## Not Planned
 
-Functions tightly bound to the Windows client, or rarely used: routing slips, polls, mentions, quick reply, sticky notes, mail merge, document management and Filr attachments, the home page with panels, remote mode, newsgroups, SMS, Messenger, and repairing and backing up the mailbox.
+Functions tightly bound to the Windows client, or rarely used: routing slips, polls, mentions, quick reply, sticky notes, mail merge, document management, the home page with panels, remote mode, newsgroups, SMS, Messenger, and repairing and backing up the mailbox.

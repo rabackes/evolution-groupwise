@@ -32,6 +32,9 @@ struct _CamelGroupwiseSettings {
 	GMutex lock;
 	gchar *proxy;
 	gchar *proxy_calendars;
+	gchar *filr_url;
+	gchar *filr_user;
+	guint filr_limit;
 };
 
 enum {
@@ -50,7 +53,10 @@ enum {
 	PROP_USE_EVENTS_PORT,
 	PROP_EVENTS_PORT,
 	PROP_PROXY,
-	PROP_PROXY_CALENDARS
+	PROP_PROXY_CALENDARS,
+	PROP_FILR_URL,
+	PROP_FILR_USER,
+	PROP_FILR_LIMIT
 };
 
 G_DEFINE_TYPE_WITH_CODE (CamelGroupwiseSettings, camel_groupwise_settings, CAMEL_TYPE_OFFLINE_SETTINGS,
@@ -111,6 +117,15 @@ groupwise_settings_set_property (GObject *object,
 	case PROP_PROXY_CALENDARS:
 		camel_groupwise_settings_set_proxy_calendars (CAMEL_GROUPWISE_SETTINGS (object), g_value_get_string (value));
 		return;
+	case PROP_FILR_URL:
+		camel_groupwise_settings_set_filr_url (CAMEL_GROUPWISE_SETTINGS (object), g_value_get_string (value));
+		return;
+	case PROP_FILR_USER:
+		camel_groupwise_settings_set_filr_user (CAMEL_GROUPWISE_SETTINGS (object), g_value_get_string (value));
+		return;
+	case PROP_FILR_LIMIT:
+		camel_groupwise_settings_set_filr_limit (CAMEL_GROUPWISE_SETTINGS (object), g_value_get_uint (value));
+		return;
 	}
 
 	G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -170,6 +185,15 @@ groupwise_settings_get_property (GObject *object,
 	case PROP_PROXY_CALENDARS:
 		g_value_take_string (value, camel_groupwise_settings_dup_proxy_calendars (CAMEL_GROUPWISE_SETTINGS (object)));
 		return;
+	case PROP_FILR_URL:
+		g_value_take_string (value, camel_groupwise_settings_dup_filr_url (CAMEL_GROUPWISE_SETTINGS (object)));
+		return;
+	case PROP_FILR_USER:
+		g_value_take_string (value, camel_groupwise_settings_dup_filr_user (CAMEL_GROUPWISE_SETTINGS (object)));
+		return;
+	case PROP_FILR_LIMIT:
+		g_value_set_uint (value, camel_groupwise_settings_get_filr_limit (CAMEL_GROUPWISE_SETTINGS (object)));
+		return;
 	}
 
 	G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -182,6 +206,8 @@ groupwise_settings_finalize (GObject *object)
 
 	g_free (settings->proxy);
 	g_free (settings->proxy_calendars);
+	g_free (settings->filr_url);
+	g_free (settings->filr_user);
 	g_mutex_clear (&settings->lock);
 
 	G_OBJECT_CLASS (camel_groupwise_settings_parent_class)->finalize (object);
@@ -263,6 +289,22 @@ camel_groupwise_settings_class_init (CamelGroupwiseSettingsClass *class)
 		g_param_spec_string ("proxy-calendars", "Proxy Calendars",
 			"The calendars of other users shown below the account, set up in Evolution",
 			NULL, G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS));
+
+	/* Attachments as links to files in OpenText Filr (the password is in
+	 * the keyring) */
+	g_object_class_install_property (object_class, PROP_FILR_URL,
+		g_param_spec_string ("filr-url", "Filr URL",
+			"Address of the Filr server for large attachments, https://host[:port]",
+			NULL, G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS));
+	g_object_class_install_property (object_class, PROP_FILR_USER,
+		g_param_spec_string ("filr-user", "Filr User",
+			"User name on the Filr server",
+			NULL, G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS));
+	g_object_class_install_property (object_class, PROP_FILR_LIMIT,
+		g_param_spec_uint ("filr-limit", "Filr Limit",
+			"Offer to send attachments as links when they are larger than so many MB",
+			1, CAMEL_GROUPWISE_FILR_LIMIT_MAX, CAMEL_GROUPWISE_FILR_LIMIT_DEFAULT,
+			G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS));
 }
 
 static void
@@ -271,6 +313,7 @@ camel_groupwise_settings_init (CamelGroupwiseSettings *settings)
 	g_mutex_init (&settings->lock);
 	settings->events_interval = 60;
 	settings->events_port = CAMEL_GROUPWISE_EVENTS_PORT_DEFAULT;
+	settings->filr_limit = CAMEL_GROUPWISE_FILR_LIMIT_DEFAULT;
 }
 
 gboolean
@@ -511,4 +554,96 @@ camel_groupwise_settings_set_proxy_calendars (CamelGroupwiseSettings *settings,
 	g_mutex_unlock (&settings->lock);
 
 	g_object_notify (G_OBJECT (settings), "proxy-calendars");
+}
+
+gchar *
+camel_groupwise_settings_dup_filr_url (CamelGroupwiseSettings *settings)
+{
+	gchar *filr_url;
+
+	g_return_val_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings), NULL);
+
+	g_mutex_lock (&settings->lock);
+	filr_url = g_strdup (settings->filr_url);
+	g_mutex_unlock (&settings->lock);
+
+	return filr_url;
+}
+
+void
+camel_groupwise_settings_set_filr_url (CamelGroupwiseSettings *settings,
+					 const gchar *filr_url)
+{
+	g_return_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings));
+
+	if (filr_url && !*filr_url)
+		filr_url = NULL;
+
+	g_mutex_lock (&settings->lock);
+	if (g_strcmp0 (settings->filr_url, filr_url) == 0) {
+		g_mutex_unlock (&settings->lock);
+		return;
+	}
+	g_free (settings->filr_url);
+	settings->filr_url = g_strdup (filr_url);
+	g_mutex_unlock (&settings->lock);
+
+	g_object_notify (G_OBJECT (settings), "filr-url");
+}
+
+gchar *
+camel_groupwise_settings_dup_filr_user (CamelGroupwiseSettings *settings)
+{
+	gchar *filr_user;
+
+	g_return_val_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings), NULL);
+
+	g_mutex_lock (&settings->lock);
+	filr_user = g_strdup (settings->filr_user);
+	g_mutex_unlock (&settings->lock);
+
+	return filr_user;
+}
+
+void
+camel_groupwise_settings_set_filr_user (CamelGroupwiseSettings *settings,
+					  const gchar *filr_user)
+{
+	g_return_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings));
+
+	if (filr_user && !*filr_user)
+		filr_user = NULL;
+
+	g_mutex_lock (&settings->lock);
+	if (g_strcmp0 (settings->filr_user, filr_user) == 0) {
+		g_mutex_unlock (&settings->lock);
+		return;
+	}
+	g_free (settings->filr_user);
+	settings->filr_user = g_strdup (filr_user);
+	g_mutex_unlock (&settings->lock);
+
+	g_object_notify (G_OBJECT (settings), "filr-user");
+}
+
+guint
+camel_groupwise_settings_get_filr_limit (CamelGroupwiseSettings *settings)
+{
+	g_return_val_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings), CAMEL_GROUPWISE_FILR_LIMIT_DEFAULT);
+
+	return settings->filr_limit;
+}
+
+void
+camel_groupwise_settings_set_filr_limit (CamelGroupwiseSettings *settings,
+					 guint filr_limit)
+{
+	g_return_if_fail (CAMEL_IS_GROUPWISE_SETTINGS (settings));
+
+	filr_limit = CLAMP (filr_limit, 1, CAMEL_GROUPWISE_FILR_LIMIT_MAX);
+	if (settings->filr_limit == filr_limit)
+		return;
+
+	settings->filr_limit = filr_limit;
+	g_object_notify (G_OBJECT (settings), "filr-limit");
 }

@@ -5,6 +5,8 @@ add_library(egroupwise SHARED
 	e-gw-category.h
 	e-gw-connection.c
 	e-gw-connection.h
+	e-gw-filr.c
+	e-gw-filr.h
 	e-gw-folder.c
 	e-gw-folder.h
 	e-gw-junk.c
@@ -29,7 +31,7 @@ add_library(egroupwise SHARED
 target_include_directories(egroupwise PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(egroupwise
 	PUBLIC PkgConfig::GIO PkgConfig::LIBXML
-	PRIVATE PkgConfig::SOUP
+	PRIVATE PkgConfig::SOUP PkgConfig::JSON
 )
 target_compile_definitions(egroupwise PRIVATE PACKAGE_VERSION="${PROJECT_VERSION}")
 
