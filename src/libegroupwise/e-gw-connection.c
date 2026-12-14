@@ -179,6 +179,286 @@ e_gw_certificate_signed_by_user_ca (GTlsCertificate *certificate,
 	return trusted;
 }
 
+/* ------------------------------------------------------------------ */
+/* Missing intermediate certificates
+ *
+ * Servers often send only their own certificate, without the intermediate
+ * CA certificates. The certificate names where its issuer can be fetched
+ * (Authority Information Access, caIssuers); Windows follows that, so the
+ * GroupWise client accepts such servers. The same here: the issuers are
+ * fetched (plain HTTP, at most a few steps) and the whole chain is then
+ * checked against the CAs of the system, so a fetched certificate counts
+ * only as part of a chain to a trusted root. */
+
+#define AIA_MAX_STEPS 4
+#define AIA_MAX_SIZE (64 * 1024)
+#define AIA_TIMEOUT_SECONDS 15
+
+G_LOCK_DEFINE_STATIC (aia_cache);
+static GHashTable *aia_cache;	/* URL -> GBytes (DER) */
+
+/* The caIssuers URL (http only) in the DER of a certificate; NULL: none.
+ * The access description is the OID id-ad-caIssuers followed by the
+ * location as a URI ([6] IA5String). */
+static gchar *
+aia_ca_issuers_url (const guint8 *der,
+		    gsize len)
+{
+	static const guint8 oid[] = { 0x06, 0x08, 0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x02 };
+	gsize ii;
+
+	for (ii = 0; ii + sizeof (oid) + 2 < len; ii++) {
+		gsize pos = ii + sizeof (oid), url_len;
+
+		if (memcmp (der + ii, oid, sizeof (oid)) != 0 || der[pos] != 0x86)
+			continue;
+		pos++;
+		url_len = der[pos++];
+		if (url_len == 0x81 && pos < len)
+			url_len = der[pos++];
+		else if (url_len > 0x7f)
+			continue;
+		if (pos + url_len > len || url_len < 8 || g_ascii_strncasecmp ((const gchar *) der + pos, "http://", 7) != 0)
+			continue;
+
+		return g_strndup ((const gchar *) der + pos, url_len);
+	}
+
+	return NULL;
+}
+
+/* Fetches @url (http://host[:port]/path) with a plain HTTP/1.0 request;
+ * its own socket, so it works inside a TLS handshake of libsoup */
+static GBytes *
+aia_fetch (const gchar *url,
+	   GCancellable *cancellable)
+{
+	GUri *uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+	GSocketClient *client;
+	GSocketConnection *connection = NULL;
+	GByteArray *answer = NULL;
+	GBytes *body = NULL;
+	gchar *request;
+	const gchar *path;
+
+	if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "http") != 0 || !g_uri_get_host (uri)) {
+		g_clear_pointer (&uri, g_uri_unref);
+		return NULL;
+	}
+
+	client = g_socket_client_new ();
+	g_socket_client_set_timeout (client, AIA_TIMEOUT_SECONDS);
+	connection = g_socket_client_connect_to_host (client, g_uri_get_host (uri),
+		g_uri_get_port (uri) > 0 ? g_uri_get_port (uri) : 80, cancellable, NULL);
+	path = *g_uri_get_path (uri) ? g_uri_get_path (uri) : "/";
+	request = g_strdup_printf ("GET %s%s%s HTTP/1.0\r\nHost: %s\r\nUser-Agent: evolution-groupwise/" PACKAGE_VERSION
+		"\r\nConnection: close\r\n\r\n", path, g_uri_get_query (uri) ? "?" : "",
+		g_uri_get_query (uri) ? g_uri_get_query (uri) : "", g_uri_get_host (uri));
+
+	if (connection && g_output_stream_write_all (g_io_stream_get_output_stream (G_IO_STREAM (connection)),
+						     request, strlen (request), NULL, cancellable, NULL)) {
+		GInputStream *input = g_io_stream_get_input_stream (G_IO_STREAM (connection));
+		guint8 buffer[4096];
+		gssize got;
+
+		answer = g_byte_array_new ();
+		while ((got = g_input_stream_read (input, buffer, sizeof (buffer), cancellable, NULL)) > 0 &&
+		       answer->len < AIA_MAX_SIZE)
+			g_byte_array_append (answer, buffer, got);
+		if (got != 0)
+			g_clear_pointer (&answer, g_byte_array_unref);
+	}
+
+	/* "HTTP/1.x 200 ...", then the body after the empty line */
+	if (answer && answer->len > 12 && memcmp (answer->data, "HTTP/1.", 7) == 0 && memcmp (answer->data + 8, " 200", 4) == 0) {
+		guint ii;
+
+		for (ii = 0; ii + 4 <= answer->len; ii++) {
+			if (memcmp (answer->data + ii, "\r\n\r\n", 4) == 0) {
+				body = g_bytes_new (answer->data + ii + 4, answer->len - ii - 4);
+				break;
+			}
+		}
+	}
+
+	if (answer)
+		g_byte_array_unref (answer);
+	g_free (request);
+	g_clear_object (&connection);
+	g_object_unref (client);
+	g_uri_unref (uri);
+
+	return body;
+}
+
+/* The DER of a fetched certificate (DER as such, or PEM); NULL otherwise */
+static GBytes *
+aia_der (GBytes *data)
+{
+	gsize len;
+	const gchar *text = g_bytes_get_data (data, &len);
+	GTlsCertificate *pem;
+	GByteArray *der = NULL;
+	gchar *copy;
+
+	if (len > 0 && (guint8) text[0] == 0x30)
+		return g_bytes_ref (data);
+
+	copy = g_strndup (text, len);
+	pem = strstr (copy, "-----BEGIN CERTIFICATE-----") ? g_tls_certificate_new_from_pem (copy, -1, NULL) : NULL;
+	g_free (copy);
+	if (!pem)
+		return NULL;
+	g_object_get (pem, "certificate", &der, NULL);
+	g_object_unref (pem);
+
+	return der ? g_byte_array_free_to_bytes (der) : NULL;
+}
+
+/* The issuer of the certificate @der from its caIssuers URL, cached */
+static GBytes *
+aia_issuer (GBytes *der,
+	    GCancellable *cancellable)
+{
+	gsize len;
+	const guint8 *data = g_bytes_get_data (der, &len);
+	gchar *url = aia_ca_issuers_url (data, len);
+	GBytes *issuer = NULL, *fetched;
+
+	if (!url)
+		return NULL;
+
+	G_LOCK (aia_cache);
+	if (aia_cache)
+		issuer = g_hash_table_lookup (aia_cache, url);
+	if (issuer)
+		g_bytes_ref (issuer);
+	G_UNLOCK (aia_cache);
+
+	if (!issuer && (fetched = aia_fetch (url, cancellable)) != NULL) {
+		issuer = aia_der (fetched);
+		g_bytes_unref (fetched);
+		g_debug ("issuer certificate from %s: %s", url, issuer ? "fetched" : "not a certificate");
+		if (issuer) {
+			G_LOCK (aia_cache);
+			if (!aia_cache)
+				aia_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_bytes_unref);
+			g_hash_table_replace (aia_cache, g_strdup (url), g_bytes_ref (issuer));
+			G_UNLOCK (aia_cache);
+		}
+	}
+	g_free (url);
+
+	return issuer;
+}
+
+/* A GTlsCertificate of @ders[0] with the issuers @ders[1..] */
+static GTlsCertificate *
+aia_chain (GPtrArray *ders)
+{
+	GType type = g_tls_backend_get_certificate_type (g_tls_backend_get_default ());
+	GTlsCertificate *chain = NULL;
+	guint ii;
+
+	for (ii = ders->len; ii > 0; ii--) {
+		GBytes *der = ders->pdata[ii - 1];
+		GByteArray *array = g_byte_array_new ();
+		GTlsCertificate *cert;
+
+		g_byte_array_append (array, g_bytes_get_data (der, NULL), g_bytes_get_size (der));
+		cert = g_initable_new (type, NULL, NULL, "certificate", array, "issuer", chain, NULL);
+		g_byte_array_unref (array);
+		g_clear_object (&chain);
+		if (!cert)
+			return NULL;
+		chain = cert;
+	}
+
+	return chain;
+}
+
+gchar *
+e_gw_certificate_fingerprint (GTlsCertificate *certificate)
+{
+	GByteArray *der = NULL;
+	gchar *fingerprint;
+
+	g_object_get (certificate, "certificate", &der, NULL);
+	if (!der)
+		return g_strdup ("");
+	fingerprint = g_compute_checksum_for_data (G_CHECKSUM_SHA256, der->data, der->len);
+	g_byte_array_unref (der);
+
+	return fingerprint;
+}
+
+gchar *
+e_gw_certificate_fingerprint_from_pem (const gchar *pem)
+{
+	GTlsCertificate *certificate = pem ? g_tls_certificate_new_from_pem (pem, -1, NULL) : NULL;
+	gchar *fingerprint;
+
+	if (!certificate)
+		return NULL;
+	fingerprint = e_gw_certificate_fingerprint (certificate);
+	g_object_unref (certificate);
+
+	return fingerprint;
+}
+
+gboolean
+e_gw_certificate_trusted_with_issuers (GTlsCertificate *certificate,
+				       GTlsCertificateFlags errors,
+				       const gchar *host,
+				       GCancellable *cancellable)
+{
+	GTlsDatabase *database = g_tls_backend_get_default_database (g_tls_backend_get_default ());
+	GSocketConnectable *identity;
+	GPtrArray *ders;
+	GByteArray *leaf = NULL;
+	gboolean trusted = FALSE;
+	guint step;
+
+	/* Only an unknown issuer can be helped */
+	if (!database || errors != G_TLS_CERTIFICATE_UNKNOWN_CA) {
+		g_clear_object (&database);
+		return FALSE;
+	}
+
+	g_object_get (certificate, "certificate", &leaf, NULL);
+	if (!leaf) {
+		g_object_unref (database);
+		return FALSE;
+	}
+
+	identity = g_network_address_new (host, 0);
+	ders = g_ptr_array_new_with_free_func ((GDestroyNotify) g_bytes_unref);
+	g_ptr_array_add (ders, g_byte_array_free_to_bytes (leaf));
+
+	for (step = 0; step < AIA_MAX_STEPS && !trusted; step++) {
+		GBytes *issuer = aia_issuer (ders->pdata[ders->len - 1], cancellable);
+		GTlsCertificate *chain;
+
+		if (!issuer)
+			break;
+		g_ptr_array_add (ders, issuer);
+
+		chain = aia_chain (ders);
+		if (chain) {
+			trusted = g_tls_database_verify_chain (database, chain, G_TLS_DATABASE_PURPOSE_AUTHENTICATE_SERVER,
+				identity, NULL, G_TLS_DATABASE_VERIFY_NONE, cancellable, NULL) == 0;
+			g_object_unref (chain);
+		}
+	}
+
+	g_debug ("certificate of %s %s with %u fetched issuer(s)", host, trusted ? "trusted" : "not trusted", ders->len - 1);
+	g_ptr_array_unref (ders);
+	g_object_unref (identity);
+	g_object_unref (database);
+
+	return trusted;
+}
+
 /* Only called for certificates GIO does not trust */
 static gboolean
 accept_certificate_cb (SoupMessage *message,
@@ -193,7 +473,8 @@ accept_certificate_cb (SoupMessage *message,
 	if (cnc->accepted_certificate && g_tls_certificate_is_same (cnc->accepted_certificate, certificate))
 		return TRUE;
 
-	if (e_gw_certificate_signed_by_user_ca (certificate, cnc->host)) {
+	if (e_gw_certificate_signed_by_user_ca (certificate, cnc->host) ||
+	    e_gw_certificate_trusted_with_issuers (certificate, errors, cnc->host, NULL)) {
 		g_set_object (&cnc->accepted_certificate, certificate);
 		return TRUE;
 	}

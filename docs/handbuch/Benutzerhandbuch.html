@@ -305,7 +305,9 @@ wählen Sie <span class="menu">Dauerhaft akzeptieren</span>; die Zustimmung gilt
 Kalendern und Adressbüchern. Wird das Zertifikat des POA später erneuert, fragt Evolution einmal neu –
 ebenfalls wie der GroupWise-Client.</p>
 <p>Das Zertifikat muss auf den Namen ausgestellt sein, unter dem Sie den POA ansprechen (zum Beispiel
-<i>mail.example.com</i>); sonst lehnt Evolution die Verbindung trotz Zustimmung als unsicher ab.</p>
+<i>mail.example.com</i>); sonst lehnt Evolution die Verbindung trotz Zustimmung als unsicher ab. Stammt es
+von einer öffentlichen CA und fehlt nur das Zwischenzertifikat, holt Evolution dieses selbst nach und fragt
+nicht.</p>
 <div class="note"><b>Für Administratoren:</b> Ist die CA des GroupWise-Systems bekannt, entfällt auch die
 Rückfrage nach einer Erneuerung. Legen Sie die CA-Datei (PEM)
 <ul>
@@ -582,9 +584,13 @@ und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgib
 <p>Die Filr-Vorgaben, die die GroupWise-Administration in den Client-Optionen macht (Filr aktivieren, Filr-URL,
 Speichern der Anhänge in Filr erzwingen), erreichen Evolution nicht: Der GroupWise-Server gibt sie an andere
 Programme nicht weiter. Tragen Sie die Adresse deshalb hier selbst ein.</p>
-<div class="note"><b>Zertifikat des Filr-Servers:</b> Evolution fragt hier nicht nach, sondern verlangt ein
-gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit,
-legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach <code>~/.config/evolution-groupwise/ca/</code>.
+<div class="note"><b>Zertifikat des Filr-Servers:</b> Sendet der Server sein Zwischenzertifikat nicht mit, holt Evolution es wie Windows von der
+Adresse, die im Zertifikat steht, und prüft die ganze Kette gegen die Zertifizierungsstellen des Systems. Stammt
+das Zertifikat von einer eigenen CA, legen Sie diese (PEM) nach <code>~/.config/evolution-groupwise/ca/</code>.
+Ist es selbstsigniert, wie in Test- und Schulungsumgebungen üblich, fragt Evolution bei
+<span class="menu">Verbindung prüfen</span> oder beim ersten Hochladen wie beim POA, ob es dem Zertifikat
+vertrauen soll. <span class="menu">Dauerhaft akzeptieren</span> merkt sich das Zertifikat beim Konto, bis der
+Server ein anderes vorlegt.
 Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.</div>
 
 <h2 id="gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</h2>
@@ -831,6 +837,10 @@ sobald die Anlagen zusammen größer sind als eingestellt:</p>
 </ul>
 <p>Mit <span class="menu">Optionen → Anlagen als Filr-Links …</span> geht das jederzeit und auch für kleinere
 Dateien; die Links stehen dann im Text, und Sie können weiterschreiben.</p>
+<p>Einzelne Anlagen schicken Sie unabhängig von ihrer Größe über Filr, indem Sie sie in der Anlagenleiste
+auswählen und im Kontextmenü (rechte Maustaste) <span class="menu">Als Filr-Link senden</span> wählen. Das hilft
+bei Empfängern, deren Mailserver bestimmte Anlagen, etwa Programme oder Archive, nicht annimmt. Die Datei wird
+sofort hochgeladen, und ihr Link steht im Text.</p>
 <p>Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die
 Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen
 nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht
@@ -1734,7 +1744,7 @@ fortgeschrieben.</p>
 		<td>ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original
 		verknüpft (<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Große Anlagen über Filr senden</td>
-		<td>ja, als Links im Text (<a href="#mail-filr">4.2</a>); Dateien aus Filr anhängen oder Anlagen in Filr
+		<td>ja, als Links im Text, einzelne Anlagen auch unabhängig von der Größe (<a href="#mail-filr">4.2</a>); Dateien aus Filr anhängen oder Anlagen in Filr
 		speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht</td></tr>
 	<tr><td>Telefonnachrichten senden und empfangen</td>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>

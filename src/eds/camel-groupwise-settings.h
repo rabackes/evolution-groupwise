@@ -113,6 +113,12 @@ void		camel_groupwise_settings_set_filr_url
 						 const gchar *filr_url);
 gchar *		camel_groupwise_settings_dup_filr_user
 						(CamelGroupwiseSettings *settings);
+/* The SHA-256 fingerprint (hex) of a Filr certificate the user accepted */
+gchar *		camel_groupwise_settings_dup_filr_certificate
+						(CamelGroupwiseSettings *settings);
+void		camel_groupwise_settings_set_filr_certificate
+						(CamelGroupwiseSettings *settings,
+						 const gchar *filr_certificate);
 void		camel_groupwise_settings_set_filr_user
 						(CamelGroupwiseSettings *settings,
 						 const gchar *filr_user);

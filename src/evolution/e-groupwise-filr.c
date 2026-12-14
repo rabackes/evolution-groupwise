@@ -35,6 +35,7 @@
 #include <string.h>
 
 #include <glib/gi18n-lib.h>
+#include <libedataserverui/libedataserverui.h>
 #include <glib/gstdio.h>
 
 #include <e-util/e-util.h>
@@ -50,6 +51,7 @@
 #include "e-groupwise-ui-utils.h"
 
 #define FILR_ACTION "groupwise-filr"
+#define FILR_ATTACHMENT_ACTION "groupwise-filr-attachment"
 #define MEGABYTE (1024 * 1024)
 
 typedef struct {
@@ -466,6 +468,9 @@ typedef struct {
 	gchar *user;
 	ESourceRegistry *registry;	/* for the password of the GroupWise account */
 	ESource *identity;
+	gchar *certificate;	/* fingerprint of an accepted certificate */
+	gchar *refused_pem;	/* the certificate that was not trusted */
+	GTlsCertificateFlags refused_errors;
 	gchar *password;	/* typed by the user, NULL: from the keyring */
 	gboolean remember;
 	GPtrArray *items;	/* not owned; the thread sets Item.file */
@@ -669,6 +674,8 @@ upload_thread (GTask *task,
 		e_groupwise_filr_lookup_password_sync (upload->url, upload->user, upload->registry, upload->identity, cancellable);
 	if (password && *password)
 		filr = e_gw_filr_new (upload->url, upload->user, password, &error);
+	if (filr)
+		e_gw_filr_set_trusted_certificate (filr, upload->certificate);
 	else
 		/* makes the caller ask for it */
 		g_set_error_literal (&error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "");
@@ -679,6 +686,10 @@ upload_thread (GTask *task,
 		success = upload_items_sync (upload, filr, directory, cancellable, &error);
 		g_rmdir (directory);
 		g_free (directory);
+	}
+	if (filr && g_error_matches (error, G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE)) {
+		g_free (upload->refused_pem);
+		upload->refused_pem = e_gw_filr_dup_refused_certificate (filr, &upload->refused_errors);
 	}
 	e_gw_filr_free (filr);
 
@@ -798,6 +809,51 @@ run_upload (EMsgComposer *composer,
 	return TRUE;
 }
 
+/* Evolution's question about a certificate the system does not trust (a
+ * self-signed one), as for the POA. Accepted for good, its fingerprint is
+ * kept with the account. FALSE: not accepted. */
+static gboolean
+accept_certificate (EMsgComposer *composer,
+		    CamelGroupwiseSettings *settings,
+		    Upload *upload)
+{
+	ETrustPromptResponse response;
+	GUri *uri = g_uri_parse (upload->url, G_URI_FLAGS_NONE, NULL);
+	gchar *fingerprint;
+
+	response = e_trust_prompt_run_modal (GTK_WINDOW (composer), NULL, _("Filr"),
+		uri ? g_uri_get_host (uri) : upload->url, upload->refused_pem, upload->refused_errors, NULL);
+	g_clear_pointer (&uri, g_uri_unref);
+	fingerprint = e_gw_certificate_fingerprint_from_pem (upload->refused_pem);
+	g_clear_pointer (&upload->refused_pem, g_free);
+
+	if (!fingerprint || (response != E_TRUST_PROMPT_RESPONSE_ACCEPT &&
+			     response != E_TRUST_PROMPT_RESPONSE_ACCEPT_TEMPORARILY)) {
+		g_free (fingerprint);
+		return FALSE;
+	}
+
+	if (response == E_TRUST_PROMPT_RESPONSE_ACCEPT && upload->registry && upload->identity) {
+		const gchar *extension_name = e_source_camel_get_extension_name ("groupwise");
+		ESource *source = e_source_registry_find_extension (upload->registry, upload->identity, extension_name);
+
+		camel_groupwise_settings_set_filr_certificate (settings, fingerprint);
+		if (source) {
+			CamelSettings *own = e_source_camel_get_settings (e_source_get_extension (source, extension_name));
+
+			if (CAMEL_IS_GROUPWISE_SETTINGS (own))
+				camel_groupwise_settings_set_filr_certificate (CAMEL_GROUPWISE_SETTINGS (own), fingerprint);
+			e_source_write (source, NULL, NULL, NULL);
+			g_object_unref (source);
+		}
+	}
+
+	g_free (upload->certificate);
+	upload->certificate = fingerprint;
+
+	return TRUE;
+}
+
 /* Uploads the chosen items and asks for the password when it is needed.
  * FALSE: cancelled, or the user saw the error. */
 static gboolean
@@ -822,6 +878,7 @@ upload_items (EMsgComposer *composer,
 	upload.items = items;
 	upload.registry = g_object_ref (e_shell_get_registry (e_msg_composer_get_shell (composer)));
 	upload.identity = ref_identity (composer);
+	upload.certificate = camel_groupwise_settings_dup_filr_certificate (settings);
 	g_mutex_init (&upload.lock);
 	for (ii = 0; ii < items->len; ii++) {
 		Item *item = items->pdata[ii];
@@ -831,12 +888,18 @@ upload_items (EMsgComposer *composer,
 	}
 
 	while (!(success = run_upload (composer, &upload, &error)) &&
-	       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED)) {
-		e_util_safe_free_string (upload.password);
-		upload.password = ask_password (composer, upload.url, upload.user,
-			*error->message ? error->message : NULL, &upload.remember);
-		if (!upload.password)
-			break;
+	       (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED) ||
+		(g_error_matches (error, G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE) && upload.refused_pem))) {
+		if (error->domain == G_TLS_ERROR) {
+			if (!accept_certificate (composer, settings, &upload))
+				break;
+		} else {
+			e_util_safe_free_string (upload.password);
+			upload.password = ask_password (composer, upload.url, upload.user,
+				*error->message ? error->message : NULL, &upload.remember);
+			if (!upload.password)
+				break;
+		}
 		g_clear_error (&error);
 		g_clear_pointer (&upload.status, g_free);
 		upload.done = upload.current = 0;
@@ -854,6 +917,8 @@ upload_items (EMsgComposer *composer,
 	g_free (upload.status);
 	g_clear_object (&upload.registry);
 	g_clear_object (&upload.identity);
+	g_free (upload.certificate);
+	g_free (upload.refused_pem);
 	g_mutex_clear (&upload.lock);
 
 	return success;
@@ -1038,6 +1103,7 @@ replace_content (EMsgComposer *composer,
 
 typedef struct {
 	gchar *url, *user;
+	gchar *certificate;
 	ESourceRegistry *registry;
 	ESource *identity;
 	GPtrArray *items;
@@ -1048,6 +1114,7 @@ cleanup_free (Cleanup *cleanup)
 {
 	g_free (cleanup->url);
 	g_free (cleanup->user);
+	g_free (cleanup->certificate);
 	g_clear_object (&cleanup->registry);
 	g_clear_object (&cleanup->identity);
 	g_ptr_array_unref (cleanup->items);
@@ -1065,6 +1132,8 @@ cleanup_thread (GTask *task,
 		cleanup->registry, cleanup->identity, NULL);
 	EGwFilr *filr = password ? e_gw_filr_new (cleanup->url, cleanup->user, password, NULL) : NULL;
 
+	if (filr)
+		e_gw_filr_set_trusted_certificate (filr, cleanup->certificate);
 	if (filr)
 		delete_files_sync (filr, cleanup->items);
 	e_gw_filr_free (filr);
@@ -1085,6 +1154,7 @@ cleanup_files (EMsgComposer *composer,
 	cleanup->user = dup_filr_user (settings);
 	cleanup->registry = g_object_ref (e_shell_get_registry (e_msg_composer_get_shell (composer)));
 	cleanup->identity = ref_identity (composer);
+	cleanup->certificate = camel_groupwise_settings_dup_filr_certificate (settings);
 	cleanup->items = g_ptr_array_ref (items);
 	g_task_set_task_data (task, cleanup, (GDestroyNotify) cleanup_free);
 	if (cleanup->url && cleanup->user)
@@ -1217,7 +1287,82 @@ action_filr_cb (EUIAction *action,
 	g_object_unref (composer);
 }
 
-/* The menu item is there while a GroupWise account with Filr sends */
+/* The context menu of the attachments: the selected ones as links, whatever
+ * their size (some recipients do not accept certain attachments) */
+static void
+collect_views (GtkWidget *widget,
+	       gpointer user_data)
+{
+	if (E_IS_ATTACHMENT_VIEW (widget) && !E_IS_ATTACHMENT_PANED (widget))
+		g_ptr_array_add (user_data, widget);
+	if (GTK_IS_CONTAINER (widget))
+		gtk_container_forall (GTK_CONTAINER (widget), collect_views, user_data);
+}
+
+/* The icon view and the tree view of the attachment bar: each has its own
+ * actions and context menu (the bar itself shares those of the icon view) */
+static GPtrArray *
+attachment_views (EMsgComposer *composer)
+{
+	GPtrArray *views = g_ptr_array_new ();
+
+	collect_views (GTK_WIDGET (e_msg_composer_get_attachment_view (composer)), views);
+
+	return views;
+}
+
+static void
+action_filr_attachment_cb (EUIAction *action,
+			   GVariant *parameter,
+			   gpointer user_data)
+{
+	EAttachmentView *view = user_data;	/* where the menu was opened */
+	GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (view));
+	EMsgComposer *composer;
+	CamelGroupwiseSettings *settings;
+	GList *selected;
+
+	if (!E_IS_MSG_COMPOSER (toplevel))
+		return;
+	composer = g_object_ref (E_MSG_COMPOSER (toplevel));
+	settings = ref_filr_settings (composer);
+	selected = e_attachment_view_get_selected_attachments (view);
+	GPtrArray *items = settings && selected ? collect_items (composer) : NULL;
+	gboolean any = FALSE;
+	guint ii;
+
+	for (ii = 0; items && ii < items->len; ii++) {
+		Item *item = items->pdata[ii];
+
+		item->chosen = g_list_find (selected, item->attachment) != NULL;
+		any = any || item->chosen;
+	}
+
+	if (!settings) {
+		show_error (composer, _("Filr is not set up for this account"),
+			_("Enter the address of the Filr server in the GroupWise Settings of the account, tab Filr."));
+	} else if (any) {
+		gboolean proceed = TRUE;
+
+		/* Signed or encrypted: the list says the files are neither */
+		if (is_signed_or_encrypted (composer)) {
+			gchar *url = camel_groupwise_settings_dup_filr_url (settings);
+
+			proceed = ask_items (composer, items, url, 0, FALSE) == GTK_RESPONSE_ACCEPT;
+			g_free (url);
+		}
+		if (proceed && replace_attachments (composer, settings, items, FALSE))
+			e_content_editor_grab_focus (e_html_editor_get_content_editor (e_msg_composer_get_editor (composer)));
+	}
+
+	if (items)
+		g_ptr_array_unref (items);
+	g_list_free_full (selected, g_object_unref);
+	g_clear_object (&settings);
+	g_object_unref (composer);
+}
+
+/* The menu items are there while a GroupWise account with Filr sends */
 static void
 identity_changed_cb (EComposerHeaderTable *table,
 		     GParamSpec *param,
@@ -1227,9 +1372,18 @@ identity_changed_cb (EComposerHeaderTable *table,
 	CamelGroupwiseSettings *settings = ref_filr_settings (composer);
 	EUIManager *ui_manager = e_html_editor_get_ui_manager (e_msg_composer_get_editor (composer));
 	EUIAction *action = e_ui_manager_get_action (ui_manager, FILR_ACTION);
+	GPtrArray *views;
+	guint ii;
 
 	if (action)
 		e_ui_action_set_visible (action, settings != NULL);
+	views = attachment_views (composer);
+	for (ii = 0; ii < views->len; ii++) {
+		action = e_attachment_view_get_action (views->pdata[ii], FILR_ATTACHMENT_ACTION);
+		if (action)
+			e_ui_action_set_visible (action, settings != NULL);
+	}
+	g_ptr_array_unref (views);
 	g_clear_object (&settings);
 }
 
@@ -1255,15 +1409,41 @@ e_groupwise_filr_constructed (GObject *object)
 		  action_filr_cb, NULL, NULL, NULL }
 	};
 
+	static const gchar *attachment_eui =
+		"<eui>"
+		  "<menu id='context'>"
+		    "<placeholder id='custom-actions'>"
+		      "<item action='" FILR_ATTACHMENT_ACTION "'/>"
+		    "</placeholder>"
+		  "</menu>"
+		"</eui>";
+
+	static const EUIActionEntry attachment_entries[] = {
+		{ FILR_ATTACHMENT_ACTION,
+		  NULL,
+		  N_("Send as _Filr Link"),
+		  NULL,
+		  N_("Upload the selected attachments to Filr and send links to them instead"),
+		  action_filr_attachment_cb, NULL, NULL, NULL }
+	};
+
 	EGroupwiseFilr *extension = (EGroupwiseFilr *) object;
 	EMsgComposer *composer;
 	EComposerHeaderTable *table;
+	GPtrArray *views;
+	guint ii;
 
 	G_OBJECT_CLASS (e_groupwise_filr_parent_class)->constructed (object);
 
 	composer = get_composer (extension);
 	e_ui_manager_add_actions_with_eui_data (e_html_editor_get_ui_manager (e_msg_composer_get_editor (composer)),
 		"groupwise-filr", GETTEXT_PACKAGE, entries, G_N_ELEMENTS (entries), extension, eui);
+	views = attachment_views (composer);
+	for (ii = 0; ii < views->len; ii++)
+		e_ui_manager_add_actions_with_eui_data (e_attachment_view_get_ui_manager (views->pdata[ii]),
+			"groupwise-filr-attachment", GETTEXT_PACKAGE, attachment_entries, G_N_ELEMENTS (attachment_entries),
+			views->pdata[ii], attachment_eui);
+	g_ptr_array_unref (views);
 
 	table = e_msg_composer_get_header_table (composer);
 	g_signal_connect_object (table, "notify::identity-uid", G_CALLBACK (identity_changed_cb), extension, 0);

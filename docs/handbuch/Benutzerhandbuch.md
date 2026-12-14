@@ -139,7 +139,7 @@ Ob der POA eine verschlüsselte Verbindung (SSL/TLS) verlangt, stellt Evolution 
 
 GroupWise stellt die Zertifikate seiner Agenten meist mit einer eigenen, internen Zertifizierungsstelle (CA) aus, der Linux zunächst nicht vertraut. Evolution fragt deshalb beim ersten Verbinden, wie der GroupWise-Client auch, ob es dem Zertifikat des POA vertrauen soll. Prüfen Sie die angezeigten Angaben und wählen Sie `Dauerhaft akzeptieren`; die Zustimmung gilt für das ganze Konto mit seinen Kalendern und Adressbüchern. Wird das Zertifikat des POA später erneuert, fragt Evolution einmal neu – ebenfalls wie der GroupWise-Client.
 
-Das Zertifikat muss auf den Namen ausgestellt sein, unter dem Sie den POA ansprechen (zum Beispiel *mail.example.com*); sonst lehnt Evolution die Verbindung trotz Zustimmung als unsicher ab.
+Das Zertifikat muss auf den Namen ausgestellt sein, unter dem Sie den POA ansprechen (zum Beispiel *mail.example.com*); sonst lehnt Evolution die Verbindung trotz Zustimmung als unsicher ab. Stammt es von einer öffentlichen CA und fehlt nur das Zwischenzertifikat, holt Evolution dieses selbst nach und fragt nicht.
 
 > **Für Administratoren:** Ist die CA des GroupWise-Systems bekannt, entfällt auch die Rückfrage nach einer Erneuerung. Legen Sie die CA-Datei (PEM)
 
@@ -306,7 +306,7 @@ Große Anlagen können statt mit der Nachricht über einen OpenText-Filr-Server 
 
 Die Filr-Vorgaben, die die GroupWise-Administration in den Client-Optionen macht (Filr aktivieren, Filr-URL, Speichern der Anhänge in Filr erzwingen), erreichen Evolution nicht: Der GroupWise-Server gibt sie an andere Programme nicht weiter. Tragen Sie die Adresse deshalb hier selbst ein.
 
-> **Zertifikat des Filr-Servers:** Evolution fragt hier nicht nach, sondern verlangt ein gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit, legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach `~/.config/evolution-groupwise/ca/`. Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.
+> **Zertifikat des Filr-Servers:** Sendet der Server sein Zwischenzertifikat nicht mit, holt Evolution es wie Windows von der Adresse, die im Zertifikat steht, und prüft die ganze Kette gegen die Zertifizierungsstellen des Systems. Stammt das Zertifikat von einer eigenen CA, legen Sie diese (PEM) nach `~/.config/evolution-groupwise/ca/`. Ist es selbstsigniert, wie in Test- und Schulungsumgebungen üblich, fragt Evolution bei `Verbindung prüfen` oder beim ersten Hochladen wie beim POA, ob es dem Zertifikat vertrauen soll. `Dauerhaft akzeptieren` merkt sich das Zertifikat beim Konto, bis der Server ein anderes vorlegt. Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.
 
 ## Evolution wie den GroupWise-Client einstellen
 
@@ -459,6 +459,8 @@ Ist für das Konto ein Filr-Server eingerichtet ([Kapitel 3](#filr)), fragt Evol
 - `Abbrechen` führt zurück ins Nachrichtenfenster.
 
 Mit `Optionen → Anlagen als Filr-Links …` geht das jederzeit und auch für kleinere Dateien; die Links stehen dann im Text, und Sie können weiterschreiben.
+
+Einzelne Anlagen schicken Sie unabhängig von ihrer Größe über Filr, indem Sie sie in der Anlagenleiste auswählen und im Kontextmenü (rechte Maustaste) `Als Filr-Link senden` wählen. Das hilft bei Empfängern, deren Mailserver bestimmte Anlagen, etwa Programme oder Archive, nicht annimmt. Die Datei wird sofort hochgeladen, und ihr Link steht im Text.
 
 Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht schon hochgeladene Dateien wieder.
 
@@ -980,7 +982,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 |---|---|
 | Ordnerliste und Systemordner; Ordner anlegen, umbenennen, verschieben, löschen | ja, in der Reihenfolge des Clients ([4.1](#mail-ordner)) |
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
-| Große Anlagen über Filr senden | ja, als Links im Text ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht |
+| Große Anlagen über Filr senden | ja, als Links im Text, einzelne Anlagen auch unabhängig von der Größe ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
 | S/MIME: signiert oder verschlüsselt senden und empfangen | ja, mit Evolutions eigenem S/MIME, dazu PGP ([4.2](#mail-krypto)) |
 | Sendeoptionen für Mail | ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte Zustellung, verborgener Betreff und Rückmeldung beim Löschen ([4.2](#mail-sendeoptionen)); Priorität und „Lesebestätigung anfordern“ (Rückmeldung beim Öffnen, [4.2](#mail-lesebestaetigung)) im Menü „Optionen“. Bei empfangenen Nachrichten stehen die Optionen über dem Text; einen verborgenen Betreff zeigt Evolution normal an. |

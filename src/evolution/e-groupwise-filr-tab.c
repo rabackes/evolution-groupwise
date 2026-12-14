@@ -21,10 +21,13 @@
  * the user name and the password there, and the size from which the composer
  * offers it. These are settings of the account in Evolution; the password
  * goes into the keyring. The check signs in and takes over the size the
- * administrator of Filr set for mail attachments.
+ * administrator of Filr set for mail attachments. A certificate the system
+ * does not trust (a self-signed one) the user may accept here, as for the
+ * POA; its fingerprint is kept with the account.
  */
 
 #include <glib/gi18n-lib.h>
+#include <libedataserverui/libedataserverui.h>
 
 #include "camel-groupwise-settings.h"
 #include "e-gw-backend-utils.h"
@@ -42,6 +45,8 @@ typedef struct {
 	gchar *default_user;		/* the one of the GroupWise account */
 	gchar *old_url, *old_user;	/* as shown at first */
 	guint old_limit;
+	gchar *certificate;		/* fingerprint of an accepted certificate */
+	gboolean certificate_new;	/* accepted for good in this dialog */
 	GCancellable *cancellable;	/* of a check */
 } FilrTab;
 
@@ -53,6 +58,13 @@ typedef struct {
 	gchar *user;
 	gchar *password;		/* NULL: as it is in the keyring */
 	guint limit;
+	gchar *certificate;		/* accepted, NULL: none */
+	gboolean certificate_new;	/* to be kept with the account */
+
+	/* Result of the check: a certificate that was not trusted */
+	gchar *refused_pem;
+	GTlsCertificateFlags refused_errors;
+	gchar *host;
 } FilrChanges;
 
 static void
@@ -65,6 +77,9 @@ filr_free_changes (gpointer ptr)
 	g_free (changes->url);
 	g_free (changes->user);
 	e_util_safe_free_string (changes->password);
+	g_free (changes->certificate);
+	g_free (changes->refused_pem);
+	g_free (changes->host);
 	g_free (changes);
 }
 
@@ -84,6 +99,8 @@ read_fields (FilrTab *tab)
 	}
 	changes->password = *password ? g_strdup (password) : NULL;
 	changes->limit = gtk_spin_button_get_value_as_int (GTK_SPIN_BUTTON (tab->limit));
+	changes->certificate = g_strdup (tab->certificate);
+	changes->certificate_new = tab->certificate_new;
 
 	return changes;
 }
@@ -112,8 +129,16 @@ check_thread (GTask *task,
 		else
 			g_set_error_literal (&error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Enter the password"));
 	}
-	if (filr)
+	if (filr) {
+		GUri *uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+
+		e_gw_filr_set_trusted_certificate (filr, data->certificate);
 		info = e_gw_filr_get_info_sync (filr, cancellable, &error);
+		if (g_error_matches (error, G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE))
+			data->refused_pem = e_gw_filr_dup_refused_certificate (filr, &data->refused_errors);
+		data->host = uri ? g_strdup (g_uri_get_host (uri)) : NULL;
+		g_clear_pointer (&uri, g_uri_unref);
+	}
 
 	e_gw_filr_free (filr);
 	e_util_safe_free_string (password);
@@ -125,6 +150,8 @@ check_thread (GTask *task,
 		g_task_return_error (task, error);
 }
 
+static void check_clicked_cb (GtkButton *button, FilrTab *tab);
+
 static void
 check_done_cb (GObject *source_object,
 	       GAsyncResult *result,
@@ -132,6 +159,7 @@ check_done_cb (GObject *source_object,
 {
 	FilrTab *tab;
 	GError *error = NULL;
+	FilrChanges *changes = g_task_get_task_data (G_TASK (result));
 	EGwFilrInfo *info = g_task_propagate_pointer (G_TASK (result), &error);
 	gchar *text;
 
@@ -147,7 +175,27 @@ check_done_cb (GObject *source_object,
 	gtk_widget_hide (tab->spinner);
 	gtk_widget_set_sensitive (tab->check_button, TRUE);
 
-	if (!info) {
+	if (!info && changes->refused_pem) {
+		ETrustPromptResponse response;
+		gchar *fingerprint;
+		GtkWidget *toplevel = gtk_widget_get_toplevel (tab->widget);
+
+		/* Evolution's question, as for the POA */
+		response = e_trust_prompt_run_modal (GTK_IS_WINDOW (toplevel) ? GTK_WINDOW (toplevel) : NULL,
+			NULL, _("Filr"), changes->host, changes->refused_pem, changes->refused_errors, NULL);
+		fingerprint = e_gw_certificate_fingerprint_from_pem (changes->refused_pem);
+		if (fingerprint && (response == E_TRUST_PROMPT_RESPONSE_ACCEPT ||
+				    response == E_TRUST_PROMPT_RESPONSE_ACCEPT_TEMPORARILY)) {
+			g_free (tab->certificate);
+			tab->certificate = fingerprint;
+			tab->certificate_new = response == E_TRUST_PROMPT_RESPONSE_ACCEPT;
+			g_clear_error (&error);
+			check_clicked_cb (NULL, tab);
+			return;
+		}
+		g_free (fingerprint);
+		text = g_strdup (error->message);
+	} else if (!info) {
 		text = g_strdup (error->message);
 	} else if (e_groupwise_filr_policy_problem (info)) {
 		/* TRANSLATORS: %s is what of the server's settings is missing */
@@ -290,6 +338,7 @@ filr_set_account (gpointer tab_ptr,
 		tab->old_url = camel_groupwise_settings_dup_filr_url (settings);
 		tab->old_user = camel_groupwise_settings_dup_filr_user (settings);
 		tab->old_limit = camel_groupwise_settings_get_filr_limit (settings);
+		tab->certificate = camel_groupwise_settings_dup_filr_certificate (settings);
 		g_object_unref (settings);
 	}
 	gtk_entry_set_text (GTK_ENTRY (tab->url), tab->old_url ? tab->old_url : "");
@@ -328,7 +377,7 @@ filr_collect (gpointer tab_ptr)
 	gchar *user = g_strstrip (g_strdup (gtk_entry_get_text (GTK_ENTRY (tab->user))));
 	gboolean changed;
 
-	changed = changes->password || changes->limit != tab->old_limit ||
+	changed = changes->password || changes->limit != tab->old_limit || changes->certificate_new ||
 		g_strcmp0 (changes->url, tab->old_url ? tab->old_url : "") != 0 ||
 		g_strcmp0 (user, tab->old_user ? tab->old_user : "") != 0;
 	g_free (user);
@@ -377,6 +426,8 @@ filr_apply_sync (gpointer ptr,
 	camel_groupwise_settings_set_filr_url (settings, url);
 	camel_groupwise_settings_set_filr_user (settings, changes->user);
 	camel_groupwise_settings_set_filr_limit (settings, changes->limit);
+	if (changes->certificate_new)
+		camel_groupwise_settings_set_filr_certificate (settings, changes->certificate);
 	success = e_source_write_sync (source, cancellable, error);
 
 	g_object_unref (source);
@@ -405,6 +456,7 @@ filr_free_tab (gpointer tab_ptr)
 	g_free (tab->default_user);
 	g_free (tab->old_url);
 	g_free (tab->old_user);
+	g_free (tab->certificate);
 	g_free (tab);
 }
 

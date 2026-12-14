@@ -139,7 +139,7 @@ Whether the POA requires an encrypted connection (SSL/TLS), Evolution finds out 
 
 GroupWise usually issues the certificates of its agents with its own, internal certificate authority (CA), which Linux does not trust at first. Evolution therefore asks, the first time it connects, just like the GroupWise client, whether it should trust the POA’s certificate. Check the details shown and choose `Accept Permanently`; the acceptance applies to the whole account with its calendars and address books. If the POA’s certificate is renewed later, Evolution asks once more — again just like the GroupWise client.
 
-The certificate must be issued for the name under which you address the POA (for example *mail.example.com*); otherwise Evolution rejects the connection as insecure despite your acceptance.
+The certificate must be issued for the name under which you address the POA (for example *mail.example.com*); otherwise Evolution rejects the connection as insecure despite your acceptance. If it comes from a public CA and only the intermediate certificate is missing, Evolution fetches it itself and does not ask.
 
 > **For administrators:** If the CA of the GroupWise system is known, the question about a renewal is skipped too. Put the CA file (PEM)
 
@@ -306,7 +306,7 @@ Large attachments can go through an OpenText Filr server instead of with the mes
 
 The Filr presets the GroupWise administration makes in the client options (enable Filr, Filr URL, force saving attachments in Filr) do not reach Evolution: the GroupWise server does not pass them on to other programs. So enter the address here yourself.
 
-> **Certificate of the Filr server:** Evolution does not ask here but requires a valid certificate. If it comes from a CA of your own, or the server does not send its intermediate certificate, put the CA or intermediate certificates (PEM) into `~/.config/evolution-groupwise/ca/`. The plugin does not support single sign-on or logins with a second factor.
+> **Certificate of the Filr server:** If the server does not send its intermediate certificate, Evolution fetches it, as Windows does, from the address named in the certificate and checks the whole chain against the certificate authorities of the system. If the certificate comes from a CA of your own, put it (PEM) into `~/.config/evolution-groupwise/ca/`. If it is self-signed, as is common in test and training environments, Evolution asks on `Check the Connection` or at the first upload, as for the POA, whether to trust the certificate. `Accept Permanently` keeps the certificate with the account until the server presents another one. The plugin does not support single sign-on or logins with a second factor.
 
 ## Setting Up Evolution Like the GroupWise Client
 
@@ -459,6 +459,8 @@ If a Filr server is set up for the account ([chapter 3](#filr)), Evolution asks 
 - `Cancel` returns to the message window.
 
 `Options → Attachments as Filr Links…` does this at any time and for smaller files too; the links are then in the text, and you can go on writing.
+
+To send single attachments through Filr whatever their size, select them in the attachment bar and choose `Send as Filr Link` in the context menu (right mouse button). This helps with recipients whose mail server does not accept certain attachments, such as programs or archives. The file is uploaded at once, and its link is in the text.
 
 Whoever has the link can download the file without a login until it expires; the Filr administration sets how long that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is sent, the attachments stay with the message, and Evolution deletes files already uploaded.
 
@@ -980,7 +982,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 |---|---|
 | Folder list and system folders; creating, renaming, moving, deleting folders | yes, in the client’s order ([4.1](#mail-ordner)) |
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
-| Sending large attachments through Filr | yes, as links in the text ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing; the Filr presets of the client options do not apply |
+| Sending large attachments through Filr | yes, as links in the text, single attachments also whatever their size ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing; the Filr presets of the client options do not apply |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
 | S/MIME: sending and receiving signed or encrypted messages | yes, with Evolution’s own S/MIME, and PGP as well ([4.2](#mail-krypto)) |
 | Send options for mail | yes: private, classification, categories, “reply requested”, expiration date, delayed delivery, concealed subject and notification on deletion ([4.2](#mail-sendeoptionen)); priority and “Request Read Receipt” (notification on opening, [4.2](#mail-lesebestaetigung)) in the “Options” menu. For received messages the options appear above the text; Evolution shows a concealed subject as usual. |

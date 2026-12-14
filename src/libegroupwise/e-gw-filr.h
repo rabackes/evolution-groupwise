@@ -69,6 +69,18 @@ EGwFilr *	e_gw_filr_new			(const gchar *url,
 						 GError **error);
 void		e_gw_filr_free			(EGwFilr *filr);
 
+/* A certificate the user accepted (SHA-256 fingerprint, as
+ * e_gw_certificate_fingerprint() gives it), for a server whose certificate
+ * the system does not trust, like a self-signed one */
+void		e_gw_filr_set_trusted_certificate
+						(EGwFilr *filr,
+						 const gchar *fingerprint);
+/* After G_TLS_ERROR_BAD_CERTIFICATE: the certificate (PEM) that was not
+ * trusted, for the question to the user; NULL: none */
+gchar *		e_gw_filr_dup_refused_certificate
+						(EGwFilr *filr,
+						 GTlsCertificateFlags *out_errors);
+
 EGwFilrInfo *	e_gw_filr_get_info_sync		(EGwFilr *filr,
 						 GCancellable *cancellable,
 						 GError **error);

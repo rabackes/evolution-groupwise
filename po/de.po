@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: evolution-groupwise\n"
 "Report-Msgid-Bugs-To: rbackes@bond.de\n"
-"POT-Creation-Date: 2026-12-13 21:44+0100\n"
+"POT-Creation-Date: 2026-12-14 13:22+0100\n"
 "PO-Revision-Date: 2026-09-27 18:27+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -604,8 +604,8 @@ msgid "Grant Proxy Access"
 msgstr "Proxy-Zugriff gewähren"
 
 #: src/evolution/e-groupwise-access-tab.c:157
-#: src/evolution/e-groupwise-filr.c:330 src/evolution/e-groupwise-filr.c:422
-#: src/evolution/e-groupwise-filr.c:764
+#: src/evolution/e-groupwise-filr.c:332 src/evolution/e-groupwise-filr.c:424
+#: src/evolution/e-groupwise-filr.c:775
 #: src/evolution/e-groupwise-invitation.c:192
 #: src/evolution/e-groupwise-invitation.c:250
 #: src/evolution/e-groupwise-junk-tab.c:70
@@ -1018,23 +1018,29 @@ msgid "Notification"
 msgstr "Benachrichtigung"
 
 #
-#: src/evolution/e-groupwise-filr-tab.c:113
+#: src/evolution/e-groupwise-filr-tab.c:130
 msgid "Enter the password"
 msgstr "Geben Sie das Passwort ein"
 
-#: src/evolution/e-groupwise-filr-tab.c:154
+#: src/evolution/e-groupwise-filr-tab.c:185
+#: src/evolution/e-groupwise-filr-tab.c:467
+#: src/evolution/e-groupwise-filr.c:824
+msgid "Filr"
+msgstr "Filr"
+
+#: src/evolution/e-groupwise-filr-tab.c:202
 #, c-format
 msgid "The login works, but: %s"
 msgstr "Die Anmeldung funktioniert, aber: %s"
 
-#: src/evolution/e-groupwise-filr-tab.c:159
+#: src/evolution/e-groupwise-filr-tab.c:207
 #, c-format
 msgid "Connected to Filr %s as %s. Links expire after %u day."
 msgid_plural "Connected to Filr %s as %s. Links expire after %u days."
 msgstr[0] "Verbunden mit Filr %s als %s. Links laufen nach %u Tag ab."
 msgstr[1] "Verbunden mit Filr %s als %s. Links laufen nach %u Tagen ab."
 
-#: src/evolution/e-groupwise-filr-tab.c:226
+#: src/evolution/e-groupwise-filr-tab.c:274
 msgid ""
 "Large attachments can go to a Filr server; the message then contains links "
 "to the files, which expire. The composer asks before it does so. Without an "
@@ -1044,48 +1050,44 @@ msgstr ""
 "Links zu den Dateien, die nach einiger Zeit ablaufen. Evolution fragt vor "
 "dem Senden danach. Ohne Adresse ist die Funktion ausgeschaltet."
 
-#: src/evolution/e-groupwise-filr-tab.c:238
+#: src/evolution/e-groupwise-filr-tab.c:286
 msgid "Filr _server:"
 msgstr "Filr-_Server:"
 
 #
-#: src/evolution/e-groupwise-filr-tab.c:241
+#: src/evolution/e-groupwise-filr-tab.c:289
 msgid "_User name:"
 msgstr "_Benutzername:"
 
 #
-#: src/evolution/e-groupwise-filr-tab.c:242
+#: src/evolution/e-groupwise-filr-tab.c:290
 msgid "_Password:"
 msgstr "_Passwort:"
 
-#: src/evolution/e-groupwise-filr-tab.c:245
+#: src/evolution/e-groupwise-filr-tab.c:293
 msgid "empty: as in the keyring, or that of the GroupWise account"
 msgstr "leer: wie im Schlüsselbund, sonst das des GroupWise-Kontos"
 
-#: src/evolution/e-groupwise-filr-tab.c:250
+#: src/evolution/e-groupwise-filr-tab.c:298
 msgid "MB"
 msgstr "MB"
 
-#: src/evolution/e-groupwise-filr-tab.c:251
+#: src/evolution/e-groupwise-filr-tab.c:299
 msgid "_Ask when attachments are larger than:"
 msgstr "_Nachfragen, wenn Anlagen größer sind als:"
 
 #
-#: src/evolution/e-groupwise-filr-tab.c:254
+#: src/evolution/e-groupwise-filr-tab.c:302
 msgid "C_heck the Connection"
 msgstr "_Verbindung prüfen"
 
-#: src/evolution/e-groupwise-filr-tab.c:372
+#: src/evolution/e-groupwise-filr-tab.c:421
 #: src/evolution/e-groupwise-ui-utils.c:141
 #: src/registry/module-groupwise-backend.c:1115
 msgid "The account has no GroupWise settings"
 msgstr "Das Konto hat keine GroupWise-Einstellungen"
 
-#: src/evolution/e-groupwise-filr-tab.c:415
-msgid "Filr"
-msgstr "Filr"
-
-#: src/evolution/e-groupwise-filr.c:124
+#: src/evolution/e-groupwise-filr.c:126
 msgid ""
 "The Filr server does not accept attachments from mail programs. Its "
 "administrator can switch them on in the Office and mail settings."
@@ -1093,7 +1095,7 @@ msgstr ""
 "Der Filr-Server nimmt keine Anlagen aus Mailprogrammen an. Die "
 "Administration kann sie in den Office- und Mail-Einstellungen einschalten."
 
-#: src/evolution/e-groupwise-filr.c:127
+#: src/evolution/e-groupwise-filr.c:129
 msgid ""
 "The Filr server does not allow links that open without logging in, as the "
 "recipients of a message need them. Its administrator can allow them in the "
@@ -1103,45 +1105,45 @@ msgstr ""
 "wie sie die Empfänger einer Nachricht brauchen. Die Administration kann sie "
 "in den Office- und Mail-Einstellungen erlauben."
 
-#: src/evolution/e-groupwise-filr.c:130
+#: src/evolution/e-groupwise-filr.c:132
 msgid "The Filr server has no folder for mail attachments for this user."
 msgstr ""
 "Der Filr-Server hat für diesen Benutzer keinen Ordner für Mail-Anlagen."
 
 #
-#: src/evolution/e-groupwise-filr.c:250
+#: src/evolution/e-groupwise-filr.c:252
 msgid "Attachment"
 msgstr "Anlage"
 
 #
-#: src/evolution/e-groupwise-filr.c:328 src/evolution/e-groupwise-filr.c:763
+#: src/evolution/e-groupwise-filr.c:330 src/evolution/e-groupwise-filr.c:774
 msgid "Attachments as Filr Links"
 msgstr "Anlagen als Filr-Links"
 
 #
-#: src/evolution/e-groupwise-filr.c:332
+#: src/evolution/e-groupwise-filr.c:334
 msgid "Send as _Attachments"
 msgstr "Als _Anlagen senden"
 
-#: src/evolution/e-groupwise-filr.c:333
+#: src/evolution/e-groupwise-filr.c:335
 msgid "_Upload and Send Links"
 msgstr "_Hochladen und Links senden"
 
-#: src/evolution/e-groupwise-filr.c:333
+#: src/evolution/e-groupwise-filr.c:335
 msgid "_Upload and Insert Links"
 msgstr "_Hochladen und Links einfügen"
 
-#: src/evolution/e-groupwise-filr.c:342
+#: src/evolution/e-groupwise-filr.c:344
 #, c-format
 msgid "The attachments are larger than %u MB. Send links to the files instead?"
 msgstr ""
 "Die Anlagen sind größer als %u MB. Stattdessen Links zu den Dateien senden?"
 
-#: src/evolution/e-groupwise-filr.c:344
+#: src/evolution/e-groupwise-filr.c:346
 msgid "Send links to the files instead of these attachments?"
 msgstr "Statt dieser Anlagen Links zu den Dateien senden?"
 
-#: src/evolution/e-groupwise-filr.c:355
+#: src/evolution/e-groupwise-filr.c:357
 #, c-format
 msgid ""
 "The files are uploaded to %s. Everybody who has the link can download them, "
@@ -1150,96 +1152,96 @@ msgstr ""
 "Die Dateien werden auf %s hochgeladen. Jeder, der den Link hat, kann sie "
 "ohne Anmeldung herunterladen, bis der Link abläuft."
 
-#: src/evolution/e-groupwise-filr.c:365
+#: src/evolution/e-groupwise-filr.c:367
 msgid "The message is signed or encrypted; the files in Filr are not."
 msgstr ""
 "Die Nachricht wird signiert oder verschlüsselt, die Dateien in Filr nicht."
 
 #
-#: src/evolution/e-groupwise-filr.c:420
+#: src/evolution/e-groupwise-filr.c:422
 msgid "Filr Password"
 msgstr "Filr-Passwort"
 
-#: src/evolution/e-groupwise-filr.c:423
+#: src/evolution/e-groupwise-filr.c:425
 #: src/evolution/e-groupwise-send-options.c:375
 #: src/evolution/e-groupwise-settings-window.c:381
 msgid "_OK"
 msgstr "_OK"
 
-#: src/evolution/e-groupwise-filr.c:435
+#: src/evolution/e-groupwise-filr.c:437
 #, c-format
 msgid "Password of %s on %s:"
 msgstr "Passwort von %s auf %s:"
 
-#: src/evolution/e-groupwise-filr.c:447
+#: src/evolution/e-groupwise-filr.c:449
 msgid "_Remember the password in the keyring"
 msgstr "Passwort im Schlüsselbund _merken"
 
-#: src/evolution/e-groupwise-filr.c:627
+#: src/evolution/e-groupwise-filr.c:632
 #, c-format
 msgid "Uploading “%s” to Filr…"
 msgstr "„%s“ wird zu Filr hochgeladen …"
 
 #
-#: src/evolution/e-groupwise-filr.c:726
+#: src/evolution/e-groupwise-filr.c:737
 msgid "Cancelling…"
 msgstr "Wird abgebrochen …"
 
-#: src/evolution/e-groupwise-filr.c:769
+#: src/evolution/e-groupwise-filr.c:780
 msgid "Connecting to Filr…"
 msgstr "Verbindung zu Filr …"
 
-#: src/evolution/e-groupwise-filr.c:817
+#: src/evolution/e-groupwise-filr.c:873
 msgid "The user name for Filr is missing"
 msgstr "Der Benutzername für Filr fehlt"
 
 #
-#: src/evolution/e-groupwise-filr.c:818
+#: src/evolution/e-groupwise-filr.c:874
 msgid "Enter it in the GroupWise Settings of the account, tab Filr."
 msgstr ""
 "Tragen Sie ihn in den GroupWise-Einstellungen des Kontos ein, Registerkarte "
 "Filr."
 
-#: src/evolution/e-groupwise-filr.c:847
+#: src/evolution/e-groupwise-filr.c:910
 msgid "The message was not sent: the attachments cannot be uploaded to Filr"
 msgstr ""
 "Die Nachricht wurde nicht gesendet: Die Anlagen können nicht zu Filr "
 "hochgeladen werden"
 
 #
-#: src/evolution/e-groupwise-filr.c:848
+#: src/evolution/e-groupwise-filr.c:911
 msgid "The attachments cannot be uploaded to Filr"
 msgstr "Die Anlagen können nicht zu Filr hochgeladen werden"
 
-#: src/evolution/e-groupwise-filr.c:910
+#: src/evolution/e-groupwise-filr.c:975
 #, c-format
 msgid "Attached file, to download until %s:"
 msgid_plural "Attached files, to download until %s:"
 msgstr[0] "Angehängte Datei, zum Herunterladen bis %s:"
 msgstr[1] "Angehängte Dateien, zum Herunterladen bis %s:"
 
-#: src/evolution/e-groupwise-filr.c:915
+#: src/evolution/e-groupwise-filr.c:980
 msgid "Attached file, to download:"
 msgid_plural "Attached files, to download:"
 msgstr[0] "Angehängte Datei, zum Herunterladen:"
 msgstr[1] "Angehängte Dateien, zum Herunterladen:"
 
-#: src/evolution/e-groupwise-filr.c:1130
+#: src/evolution/e-groupwise-filr.c:1200
 msgid "The links to the files in Filr cannot be put into the text"
 msgstr ""
 "Die Links zu den Dateien in Filr können nicht in den Text eingefügt werden"
 
-#: src/evolution/e-groupwise-filr.c:1131
+#: src/evolution/e-groupwise-filr.c:1201
 msgid "The attachments are still there; nothing was sent."
 msgstr "Die Anlagen sind noch da; es wurde nichts gesendet."
 
 #
-#: src/evolution/e-groupwise-filr.c:1198
+#: src/evolution/e-groupwise-filr.c:1268 src/evolution/e-groupwise-filr.c:1342
 msgid "Filr is not set up for this account"
 msgstr "Filr ist für dieses Konto nicht eingerichtet"
 
 #
-#: src/evolution/e-groupwise-filr.c:1199
+#: src/evolution/e-groupwise-filr.c:1269 src/evolution/e-groupwise-filr.c:1343
 msgid ""
 "Enter the address of the Filr server in the GroupWise Settings of the "
 "account, tab Filr."
@@ -1248,22 +1250,31 @@ msgstr ""
 "Kontos ein, Registerkarte Filr."
 
 #
-#: src/evolution/e-groupwise-filr.c:1201
+#: src/evolution/e-groupwise-filr.c:1271
 msgid "The message has no attachments"
 msgstr "Die Nachricht hat keine Anlagen"
 
-#: src/evolution/e-groupwise-filr.c:1202
+#: src/evolution/e-groupwise-filr.c:1272
 msgid "Attach the files first; links then take their place."
 msgstr "Hängen Sie die Dateien zuerst an; Links treten dann an ihre Stelle."
 
 #
-#: src/evolution/e-groupwise-filr.c:1252
+#: src/evolution/e-groupwise-filr.c:1406
 msgid "Attachments as _Filr Links…"
 msgstr "Anlagen als _Filr-Links …"
 
-#: src/evolution/e-groupwise-filr.c:1254
+#: src/evolution/e-groupwise-filr.c:1408
 msgid "Upload the attachments to Filr and send links to them instead"
 msgstr "Die Anlagen zu Filr hochladen und stattdessen Links senden"
+
+#
+#: src/evolution/e-groupwise-filr.c:1424
+msgid "Send as _Filr Link"
+msgstr "Als _Filr-Link senden"
+
+#: src/evolution/e-groupwise-filr.c:1426
+msgid "Upload the selected attachments to Filr and send links to them instead"
+msgstr "Die ausgewählten Anlagen zu Filr hochladen und stattdessen Links senden"
 
 #: src/evolution/e-groupwise-invitation.c:166
 msgid "declining the invitation"
@@ -3943,55 +3954,55 @@ msgstr "Der Server darf nicht leer sein"
 msgid "User name cannot be empty"
 msgstr "Der Benutzername darf nicht leer sein"
 
-#: src/libegroupwise/e-gw-connection.c:253
+#: src/libegroupwise/e-gw-connection.c:534
 msgid "Empty document"
 msgstr "Leeres Dokument"
 
-#: src/libegroupwise/e-gw-connection.c:262
+#: src/libegroupwise/e-gw-connection.c:543
 msgid "XML decoding error: no SOAP body"
 msgstr "XML-Fehler: kein SOAP-Body"
 
-#: src/libegroupwise/e-gw-connection.c:271
+#: src/libegroupwise/e-gw-connection.c:552
 msgid "SOAP fault"
 msgstr "SOAP-Fehler"
 
-#: src/libegroupwise/e-gw-connection.c:279
+#: src/libegroupwise/e-gw-connection.c:560
 msgid "XML decoding error: no status"
 msgstr "XML-Fehler: kein Status"
 
-#: src/libegroupwise/e-gw-connection.c:297
+#: src/libegroupwise/e-gw-connection.c:578
 msgid "The password is not correct"
 msgstr "Das Passwort ist nicht korrekt"
 
-#: src/libegroupwise/e-gw-connection.c:299
+#: src/libegroupwise/e-gw-connection.c:580
 msgid "The user was not found on the post office"
 msgstr "Der Benutzer wurde im Post Office nicht gefunden"
 
-#: src/libegroupwise/e-gw-connection.c:301
+#: src/libegroupwise/e-gw-connection.c:582
 msgid "The session with the server is no longer valid"
 msgstr "Die Sitzung mit dem Server ist nicht mehr gültig"
 
-#: src/libegroupwise/e-gw-connection.c:303
+#: src/libegroupwise/e-gw-connection.c:584
 msgid "**No Error Description given**"
 msgstr "**Keine Fehlerbeschreibung vorhanden**"
 
-#: src/libegroupwise/e-gw-connection.c:334
+#: src/libegroupwise/e-gw-connection.c:615
 #, c-format
 msgid "The server %s cannot be reached: %s"
 msgstr "Der Server %s ist nicht erreichbar: %s"
 
-#: src/libegroupwise/e-gw-connection.c:374
-#: src/libegroupwise/e-gw-connection.c:1023
+#: src/libegroupwise/e-gw-connection.c:655
+#: src/libegroupwise/e-gw-connection.c:1304
 #, c-format
 msgid "Invalid server address %s"
 msgstr "Ungültige Serveradresse %s"
 
-#: src/libegroupwise/e-gw-connection.c:402
+#: src/libegroupwise/e-gw-connection.c:683
 #, c-format
 msgid "Error connecting to %s: %s"
 msgstr "Fehler beim Verbinden mit %s: %s"
 
-#: src/libegroupwise/e-gw-connection.c:417
+#: src/libegroupwise/e-gw-connection.c:698
 #, c-format
 msgid ""
 "The server %s wants to switch to an unencrypted connection, which is not "
@@ -4000,53 +4011,53 @@ msgstr ""
 "Der Server %s will auf eine unverschlüsselte Verbindung umschalten; zum "
 "Schutz des Passworts geschieht das nicht"
 
-#: src/libegroupwise/e-gw-connection.c:421
-#: src/libegroupwise/e-gw-connection.c:1053
+#: src/libegroupwise/e-gw-connection.c:702
+#: src/libegroupwise/e-gw-connection.c:1334
 #, c-format
 msgid "HTTP %u %s"
 msgstr "HTTP %u %s"
 
-#: src/libegroupwise/e-gw-connection.c:589
+#: src/libegroupwise/e-gw-connection.c:870
 msgid "The server returned no session"
 msgstr "Der Server hat keine Sitzung geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:863
+#: src/libegroupwise/e-gw-connection.c:1144
 msgid "A password is required"
 msgstr "Ein Passwort ist erforderlich"
 
-#: src/libegroupwise/e-gw-connection.c:974
-#: src/libegroupwise/e-gw-connection.c:1085
+#: src/libegroupwise/e-gw-connection.c:1255
+#: src/libegroupwise/e-gw-connection.c:1366
 msgid "Not logged in"
 msgstr "Nicht angemeldet"
 
-#: src/libegroupwise/e-gw-connection.c:1050
+#: src/libegroupwise/e-gw-connection.c:1331
 #, c-format
 msgid "Cannot download %s"
 msgstr "%s kann nicht heruntergeladen werden"
 
-#: src/libegroupwise/e-gw-connection.c:1322
+#: src/libegroupwise/e-gw-connection.c:1603
 msgid "The server returned no time"
 msgstr "Der Server hat keine Uhrzeit geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1470
+#: src/libegroupwise/e-gw-connection.c:1751
 msgid "The server returned no folder ID"
 msgstr "Der Server hat keine Ordner-ID geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1552
-#: src/libegroupwise/e-gw-connection.c:1598
+#: src/libegroupwise/e-gw-connection.c:1833
+#: src/libegroupwise/e-gw-connection.c:1879
 msgid "The server returned no ID"
 msgstr "Der Server hat keine ID geliefert"
 
-#: src/libegroupwise/e-gw-connection.c:1764
+#: src/libegroupwise/e-gw-connection.c:2045
 msgid "The server started no free/busy search"
 msgstr "Der Server hat keine Frei/Belegt-Suche gestartet"
 
-#: src/libegroupwise/e-gw-filr.c:67
+#: src/libegroupwise/e-gw-filr.c:72
 #, c-format
 msgid "“%s” is not the address of a Filr server"
 msgstr "„%s“ ist keine Adresse eines Filr-Servers"
 
-#: src/libegroupwise/e-gw-filr.c:71
+#: src/libegroupwise/e-gw-filr.c:76
 msgid ""
 "The address of the Filr server must begin with https://, otherwise the "
 "password would travel unencrypted"
@@ -4054,11 +4065,11 @@ msgstr ""
 "Die Adresse des Filr-Servers muss mit https:// beginnen, sonst ginge das "
 "Passwort unverschlüsselt über das Netz"
 
-#: src/libegroupwise/e-gw-filr.c:242
+#: src/libegroupwise/e-gw-filr.c:294
 msgid "Filr does not accept the user name or the password"
 msgstr "Filr nimmt den Benutzernamen oder das Passwort nicht an"
 
-#: src/libegroupwise/e-gw-filr.c:245
+#: src/libegroupwise/e-gw-filr.c:297
 #, c-format
 msgid ""
 "%s leads to another page instead of answering; its login (single sign-on?) "
@@ -4067,26 +4078,31 @@ msgstr ""
 "%s leitet auf eine andere Seite weiter, statt zu antworten; diese Art der "
 "Anmeldung (Single Sign-on?) wird nicht unterstützt"
 
-#: src/libegroupwise/e-gw-filr.c:247
+#: src/libegroupwise/e-gw-filr.c:299
 msgid "The file already exists in Filr"
 msgstr "Die Datei gibt es in Filr schon"
 
-#: src/libegroupwise/e-gw-filr.c:249
+#: src/libegroupwise/e-gw-filr.c:301
 #, c-format
 msgid "Filr reports: %s"
 msgstr "Filr meldet: %s"
 
-#: src/libegroupwise/e-gw-filr.c:252
+#: src/libegroupwise/e-gw-filr.c:304
 #, c-format
 msgid "Filr answers with HTTP %u %s"
 msgstr "Filr antwortet mit HTTP %u %s"
 
-#: src/libegroupwise/e-gw-filr.c:316 src/libegroupwise/e-gw-filr.c:518
+#: src/libegroupwise/e-gw-filr.c:361
+#, c-format
+msgid "The certificate of %s is not trusted"
+msgstr "Dem Zertifikat von %s wird nicht vertraut"
+
+#: src/libegroupwise/e-gw-filr.c:379 src/libegroupwise/e-gw-filr.c:581
 #, c-format
 msgid "%s does not answer like a Filr server"
 msgstr "%s antwortet nicht wie ein Filr-Server"
 
-#: src/libegroupwise/e-gw-filr.c:594
+#: src/libegroupwise/e-gw-filr.c:657
 msgid "Filr gives no link to the file"
 msgstr "Filr liefert keinen Link zur Datei"
 

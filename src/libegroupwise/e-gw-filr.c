@@ -34,6 +34,11 @@ struct _EGwFilr {
 	gchar *base;		/* https://host[:port] */
 	gchar *host;
 	gchar *authorization;
+	gchar *trusted;		/* SHA-256 of a certificate the user accepted */
+
+	GMutex lock;		/* of the refused certificate */
+	gchar *refused_pem;
+	GTlsCertificateFlags refused_errors;
 };
 
 typedef struct {
@@ -100,6 +105,7 @@ e_gw_filr_new (const gchar *url,
 		return NULL;
 
 	filr = g_new0 (EGwFilr, 1);
+	g_mutex_init (&filr->lock);
 	filr->base = base;
 	uri = g_uri_parse (base, G_URI_FLAGS_NONE, NULL);
 	filr->host = g_strdup (g_uri_get_host (uri));
@@ -131,6 +137,9 @@ e_gw_filr_free (EGwFilr *filr)
 	g_free (filr->authorization);
 	g_free (filr->base);
 	g_free (filr->host);
+	g_free (filr->trusted);
+	g_free (filr->refused_pem);
+	g_mutex_clear (&filr->lock);
 	g_object_unref (filr->soup);
 	g_free (filr);
 }
@@ -142,7 +151,50 @@ accept_certificate_cb (SoupMessage *message,
 		       GTlsCertificateFlags errors,
 		       EGwFilr *filr)
 {
-	return e_gw_certificate_signed_by_user_ca (certificate, filr->host);
+	gchar *fingerprint;
+	gboolean trusted;
+
+	if (e_gw_certificate_signed_by_user_ca (certificate, filr->host) ||
+	    e_gw_certificate_trusted_with_issuers (certificate, errors, filr->host, NULL))
+		return TRUE;
+
+	fingerprint = e_gw_certificate_fingerprint (certificate);
+	trusted = filr->trusted && g_ascii_strcasecmp (filr->trusted, fingerprint) == 0;
+	g_free (fingerprint);
+	if (trusted)
+		return TRUE;
+
+	/* For the question to the user */
+	g_mutex_lock (&filr->lock);
+	g_clear_pointer (&filr->refused_pem, g_free);
+	g_object_get (certificate, "certificate-pem", &filr->refused_pem, NULL);
+	filr->refused_errors = errors;
+	g_mutex_unlock (&filr->lock);
+
+	return FALSE;
+}
+
+void
+e_gw_filr_set_trusted_certificate (EGwFilr *filr,
+				   const gchar *fingerprint)
+{
+	g_free (filr->trusted);
+	filr->trusted = g_strdup (fingerprint);
+}
+
+gchar *
+e_gw_filr_dup_refused_certificate (EGwFilr *filr,
+				   GTlsCertificateFlags *out_errors)
+{
+	gchar *pem;
+
+	g_mutex_lock (&filr->lock);
+	pem = g_strdup (filr->refused_pem);
+	if (out_errors)
+		*out_errors = filr->refused_errors;
+	g_mutex_unlock (&filr->lock);
+
+	return pem;
 }
 
 static void
@@ -276,6 +328,7 @@ request_sync (EGwFilr *filr,
 	GBytes *bytes;
 	gchar *url;
 	gboolean success = FALSE;
+	GError *local_error = NULL;
 	guint status;
 
 	url = g_strconcat (filr->base, "/rest", path, NULL);
@@ -295,10 +348,20 @@ request_sync (EGwFilr *filr,
 	if (body)
 		soup_message_set_request_body (message, content_type, body, body_size);
 
-	bytes = soup_session_send_and_read (filr->soup, message, cancellable, error);
+	bytes = soup_session_send_and_read (filr->soup, message, cancellable, &local_error);
 	status = soup_message_get_status (message);
 	g_debug ("filr: %s %s: HTTP %u", method, path, status);
 	if (!bytes) {
+		gchar *refused = e_gw_filr_dup_refused_certificate (filr, NULL);
+
+		/* One error the caller can ask the user about */
+		if (refused && g_error_matches (local_error, G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE)) {
+			g_clear_error (&local_error);
+			g_set_error (&local_error, G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE,
+				_("The certificate of %s is not trusted"), filr->host);
+		}
+		g_free (refused);
+		g_propagate_error (error, local_error);
 		g_object_unref (message);
 		return FALSE;
 	}

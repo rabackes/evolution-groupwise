@@ -89,6 +89,21 @@ gboolean	e_gw_certificate_signed_by_user_ca
 						(GTlsCertificate *certificate,
 						 const gchar *host);
 
+/* The SHA-256 fingerprint of a certificate (hex, lower case) */
+gchar *		e_gw_certificate_fingerprint	(GTlsCertificate *certificate);
+gchar *		e_gw_certificate_fingerprint_from_pem
+						(const gchar *pem);
+
+/* Whether the certificate for @host is trusted by the system once its
+ * missing issuers are fetched from the addresses it names (Authority
+ * Information Access), as Windows does; only for @errors that are just
+ * G_TLS_CERTIFICATE_UNKNOWN_CA. Blocks for the downloads. */
+gboolean	e_gw_certificate_trusted_with_issuers
+						(GTlsCertificate *certificate,
+						 GTlsCertificateFlags errors,
+						 const gchar *host,
+						 GCancellable *cancellable);
+
 /* Host and port can change after login (POA redirect), SSL after an HTTP redirect. */
 const gchar *	e_gw_connection_get_host	(EGwConnection *cnc);
 guint16		e_gw_connection_get_port	(EGwConnection *cnc);
