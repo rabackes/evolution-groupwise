@@ -304,6 +304,8 @@ Große Anlagen können statt mit der Nachricht über einen OpenText-Filr-Server 
 
 `Verbindung prüfen` meldet sich an, zeigt die Filr-Version und wie lange Links gelten, und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgibt. Gespeichert wird mit `OK`.
 
+Die Filr-Vorgaben, die die GroupWise-Administration in den Client-Optionen macht (Filr aktivieren, Filr-URL, Speichern der Anhänge in Filr erzwingen), erreichen Evolution nicht: Der GroupWise-Server gibt sie an andere Programme nicht weiter. Tragen Sie die Adresse deshalb hier selbst ein.
+
 > **Zertifikat des Filr-Servers:** Evolution fragt hier nicht nach, sondern verlangt ein gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit, legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach `~/.config/evolution-groupwise/ca/`. Anmeldungen über Single Sign-on oder mit zweitem Faktor unterstützt das Plugin nicht.
 
 ## Evolution wie den GroupWise-Client einstellen
@@ -978,7 +980,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 |---|---|
 | Ordnerliste und Systemordner; Ordner anlegen, umbenennen, verschieben, löschen | ja, in der Reihenfolge des Clients ([4.1](#mail-ordner)) |
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
-| Große Anlagen über Filr senden | ja, als Links im Text ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt |
+| Große Anlagen über Filr senden | ja, als Links im Text ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
 | S/MIME: signiert oder verschlüsselt senden und empfangen | ja, mit Evolutions eigenem S/MIME, dazu PGP ([4.2](#mail-krypto)) |
 | Sendeoptionen für Mail | ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte Zustellung, verborgener Betreff und Rückmeldung beim Löschen ([4.2](#mail-sendeoptionen)); Priorität und „Lesebestätigung anfordern“ (Rückmeldung beim Öffnen, [4.2](#mail-lesebestaetigung)) im Menü „Optionen“. Bei empfangenen Nachrichten stehen die Optionen über dem Text; einen verborgenen Betreff zeigt Evolution normal an. |

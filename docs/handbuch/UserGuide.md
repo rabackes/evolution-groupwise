@@ -304,6 +304,8 @@ Large attachments can go through an OpenText Filr server instead of with the mes
 
 `Check the Connection` signs in, shows the Filr version and how long links are valid, and takes over the size the Filr administration set for mail attachments. `OK` saves the settings.
 
+The Filr presets the GroupWise administration makes in the client options (enable Filr, Filr URL, force saving attachments in Filr) do not reach Evolution: the GroupWise server does not pass them on to other programs. So enter the address here yourself.
+
 > **Certificate of the Filr server:** Evolution does not ask here but requires a valid certificate. If it comes from a CA of your own, or the server does not send its intermediate certificate, put the CA or intermediate certificates (PEM) into `~/.config/evolution-groupwise/ca/`. The plugin does not support single sign-on or logins with a second factor.
 
 ## Setting Up Evolution Like the GroupWise Client
@@ -978,7 +980,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 |---|---|
 | Folder list and system folders; creating, renaming, moving, deleting folders | yes, in the client’s order ([4.1](#mail-ordner)) |
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
-| Sending large attachments through Filr | yes, as links in the text ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing |
+| Sending large attachments through Filr | yes, as links in the text ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing; the Filr presets of the client options do not apply |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
 | S/MIME: sending and receiving signed or encrypted messages | yes, with Evolution’s own S/MIME, and PGP as well ([4.2](#mail-krypto)) |
 | Send options for mail | yes: private, classification, categories, “reply requested”, expiration date, delayed delivery, concealed subject and notification on deletion ([4.2](#mail-sendeoptionen)); priority and “Request Read Receipt” (notification on opening, [4.2](#mail-lesebestaetigung)) in the “Options” menu. For received messages the options appear above the text; Evolution shows a concealed subject as usual. |

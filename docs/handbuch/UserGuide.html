@@ -562,6 +562,9 @@ nothing about them.</p>
 <p><span class="menu">Check the Connection</span> signs in, shows the Filr version and how long links are valid, and
 takes over the size the Filr administration set for mail attachments. <span class="menu">OK</span> saves the
 settings.</p>
+<p>The Filr presets the GroupWise administration makes in the client options (enable Filr, Filr URL, force saving
+attachments in Filr) do not reach Evolution: the GroupWise server does not pass them on to other programs.
+So enter the address here yourself.</p>
 <div class="note"><b>Certificate of the Filr server:</b> Evolution does not ask here but requires a valid
 certificate. If it comes from a CA of your own, or the server does not send its intermediate certificate, put the
 CA or intermediate certificates (PEM) into <code>~/.config/evolution-groupwise/ca/</code>. The plugin does not
@@ -1652,7 +1655,7 @@ April 2026) and reflects the state of <b>version 1.1.0</b>; it is kept up to dat
 		(<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Sending large attachments through Filr</td>
 		<td>yes, as links in the text (<a href="#mail-filr">4.2</a>); attaching files from Filr or saving attachments to
-		Filr is missing</td></tr>
+		Filr is missing; the Filr presets of the client options do not apply</td></tr>
 	<tr><td>Sending and receiving phone messages</td>
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: sending and receiving signed or encrypted messages</td>

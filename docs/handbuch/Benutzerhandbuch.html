@@ -579,6 +579,9 @@ GroupWise-Client wissen davon nichts.</p>
 <p><span class="menu">Verbindung prüfen</span> meldet sich an, zeigt die Filr-Version und wie lange Links gelten,
 und übernimmt die Größe, die die Filr-Administration für Mail-Anlagen vorgibt. Gespeichert wird mit
 <span class="menu">OK</span>.</p>
+<p>Die Filr-Vorgaben, die die GroupWise-Administration in den Client-Optionen macht (Filr aktivieren, Filr-URL,
+Speichern der Anhänge in Filr erzwingen), erreichen Evolution nicht: Der GroupWise-Server gibt sie an andere
+Programme nicht weiter. Tragen Sie die Adresse deshalb hier selbst ein.</p>
 <div class="note"><b>Zertifikat des Filr-Servers:</b> Evolution fragt hier nicht nach, sondern verlangt ein
 gültiges Zertifikat. Stammt es von einer eigenen CA, oder sendet der Server sein Zwischenzertifikat nicht mit,
 legen Sie die CA- bzw. Zwischenzertifikate (PEM) nach <code>~/.config/evolution-groupwise/ca/</code>.
@@ -1732,7 +1735,7 @@ fortgeschrieben.</p>
 		verknüpft (<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Große Anlagen über Filr senden</td>
 		<td>ja, als Links im Text (<a href="#mail-filr">4.2</a>); Dateien aus Filr anhängen oder Anlagen in Filr
-		speichern fehlt</td></tr>
+		speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht</td></tr>
 	<tr><td>Telefonnachrichten senden und empfangen</td>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: signiert oder verschlüsselt senden und empfangen</td>
