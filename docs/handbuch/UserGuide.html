@@ -99,6 +99,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#benachrichtigung">Notification</a></li>
 				<li><a href="#filr">Filr</a></li>
 				<li><a href="#gw-gewohnheiten">Setting Up Evolution Like the GroupWise Client</a></li>
+				<li><a href="#schriftgroesse">Font Size of the User Interface</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;Mail</a>
 			<ol>
@@ -591,6 +592,28 @@ them under <span class="menu">Edit → Preferences → Composer Preferences</spa
 	<tr><td>Start typing at the bottom</td><td><b>off</b> (default)</td><td>As in the GroupWise client,
 		you write your reply above the quoted message.</td></tr>
 </table>
+
+<h2 id="schriftgroesse">Font Size of the User Interface</h2>
+<p>Under <span class="menu">Edit → Preferences → Mail Preferences</span> you only change the font of the message
+text. The folder tree and the message list use the font of the desktop environment. This, too, applies to Evolution
+as a whole, not only to GroupWise. There are three ways:</p>
+<p><b>For all applications.</b> Change the font of the desktop environment: in KDE in the System Settings
+under “Fonts”, in GNOME in the “Tweaks” application (gnome-tweaks) with the scaling factor of the
+fonts.</p>
+<p><b>For all of Evolution.</b> Quit Evolution and start it with a factor, here 20&nbsp;% larger:</p>
+<pre>evolution --force-shutdown
+GDK_DPI_SCALE=1.2 evolution</pre>
+<p>With the Flatpak, you set the factor permanently; it applies from the next start:</p>
+<pre>flatpak override --user --env=GDK_DPI_SCALE=1.2 org.gnome.Evolution</pre>
+<p><b>Only for the folder tree and the message list.</b> Add these lines at the end of the file
+<code>gtk.css</code> and restart Evolution; if the file does not exist, create it:</p>
+<pre>treeview { font-size: 13pt; }
+MessageList { font-size: 12pt; }</pre>
+<p><code>treeview</code> stands for the folder tree, <code>MessageList</code> for the message list. When
+installed from a package, the file is <span class="path">~/.config/gtk-3.0/gtk.css</span>; with the Flatpak,
+it is <span class="path">~/.var/app/org.gnome.Evolution/config/gtk-3.0/gtk.css</span>.
+<code>treeview</code> also changes other tree and list views: with the Flatpak only those of Evolution, when
+installed from a package also those of other GTK 3 applications.</p>
 
 <!-- ============================================================ -->
 <h1 id="mail">4&nbsp;&nbsp;Mail</h1>

@@ -99,6 +99,7 @@ figcaption { font-size: 8.5pt; color: #666; margin-top: 3pt; }
 				<li><a href="#benachrichtigung">Benachrichtigung</a></li>
 				<li><a href="#filr">Filr</a></li>
 				<li><a href="#gw-gewohnheiten">Evolution wie den GroupWise-Client einstellen</a></li>
+				<li><a href="#schriftgroesse">Schriftgröße der Oberfläche</a></li>
 			</ol></li>
 		<li><a href="#mail">4&nbsp;&nbsp;E-Mail</a>
 			<ol>
@@ -609,6 +610,28 @@ Stellen Sie sie unter <span class="menu">Bearbeiten → Einstellungen → Editor
 	<tr><td>Unten mit dem Schreiben beginnen</td><td><b>aus</b> (Vorgabe)</td><td>Wie im
 		GroupWise-Client schreiben Sie Ihre Antwort über die zitierte Nachricht.</td></tr>
 </table>
+
+<h2 id="schriftgroesse">Schriftgröße der Oberfläche</h2>
+<p>Unter <span class="menu">Bearbeiten → Einstellungen → E-Mail-Einstellungen</span> ändern Sie nur die Schrift
+des Nachrichtentextes. Ordnerbaum und Nachrichtenliste verwenden die Schrift der Arbeitsumgebung. Auch das gilt für
+Evolution insgesamt, nicht nur für GroupWise. Es gibt drei Wege:</p>
+<p><b>Für alle Programme.</b> Ändern Sie die Schrift der Arbeitsumgebung: in KDE in den Systemeinstellungen
+unter „Schriftarten“, in GNOME im Programm „Optimierungen“ (gnome-tweaks) über den Skalierungsfaktor der
+Schriften.</p>
+<p><b>Für ganz Evolution.</b> Beenden Sie Evolution und starten Sie es mit einem Faktor, hier 20&nbsp;% größer:</p>
+<pre>evolution --force-shutdown
+GDK_DPI_SCALE=1.2 evolution</pre>
+<p>Beim Flatpak stellen Sie den Faktor dauerhaft ein; er gilt ab dem nächsten Start:</p>
+<pre>flatpak override --user --env=GDK_DPI_SCALE=1.2 org.gnome.Evolution</pre>
+<p><b>Nur für Ordnerbaum und Nachrichtenliste.</b> Ergänzen Sie am Ende der Datei <code>gtk.css</code> diese
+Zeilen und starten Sie Evolution neu; gibt es die Datei nicht, legen Sie sie an:</p>
+<pre>treeview { font-size: 13pt; }
+MessageList { font-size: 12pt; }</pre>
+<p><code>treeview</code> steht für den Ordnerbaum, <code>MessageList</code> für die Nachrichtenliste. Die Datei
+liegt bei der Installation aus einem Paket unter <span class="path">~/.config/gtk-3.0/gtk.css</span>, beim
+Flatpak unter <span class="path">~/.var/app/org.gnome.Evolution/config/gtk-3.0/gtk.css</span>.
+<code>treeview</code> ändert auch andere Baum- und Listenansichten: beim Flatpak nur die von Evolution, bei
+der Installation aus einem Paket auch die anderer GTK-3-Programme.</p>
 
 <!-- ============================================================ -->
 <h1 id="mail">4&nbsp;&nbsp;E-Mail</h1>

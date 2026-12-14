@@ -318,6 +318,34 @@ Einige Vorgaben von Evolution weichen von dem ab, was Sie aus dem GroupWise-Clie
 | Signatur über der Original-Nachricht behalten | **an** | Beim Antworten und Weiterleiten setzt GroupWise die Signatur direkt unter Ihren eigenen Text, über die zitierte Nachricht. Evolution setzt sie ohne diese Einstellung ans Ende der ganzen Nachricht, unter das Zitat, wo man sie leicht übersieht. |
 | Unten mit dem Schreiben beginnen | **aus** (Vorgabe) | Wie im GroupWise-Client schreiben Sie Ihre Antwort über die zitierte Nachricht. |
 
+## Schriftgröße der Oberfläche
+
+Unter `Bearbeiten → Einstellungen → E-Mail-Einstellungen` ändern Sie nur die Schrift des Nachrichtentextes. Ordnerbaum und Nachrichtenliste verwenden die Schrift der Arbeitsumgebung. Auch das gilt für Evolution insgesamt, nicht nur für GroupWise. Es gibt drei Wege:
+
+**Für alle Programme.** Ändern Sie die Schrift der Arbeitsumgebung: in KDE in den Systemeinstellungen unter „Schriftarten“, in GNOME im Programm „Optimierungen“ (gnome-tweaks) über den Skalierungsfaktor der Schriften.
+
+**Für ganz Evolution.** Beenden Sie Evolution und starten Sie es mit einem Faktor, hier 20 % größer:
+
+```
+evolution --force-shutdown
+GDK_DPI_SCALE=1.2 evolution
+```
+
+Beim Flatpak stellen Sie den Faktor dauerhaft ein; er gilt ab dem nächsten Start:
+
+```
+flatpak override --user --env=GDK_DPI_SCALE=1.2 org.gnome.Evolution
+```
+
+**Nur für Ordnerbaum und Nachrichtenliste.** Ergänzen Sie am Ende der Datei `gtk.css` diese Zeilen und starten Sie Evolution neu; gibt es die Datei nicht, legen Sie sie an:
+
+```
+treeview { font-size: 13pt; }
+MessageList { font-size: 12pt; }
+```
+
+`treeview` steht für den Ordnerbaum, `MessageList` für die Nachrichtenliste. Die Datei liegt bei der Installation aus einem Paket unter `~/.config/gtk-3.0/gtk.css`, beim Flatpak unter `~/.var/app/org.gnome.Evolution/config/gtk-3.0/gtk.css`. `treeview` ändert auch andere Baum- und Listenansichten: beim Flatpak nur die von Evolution, bei der Installation aus einem Paket auch die anderer GTK-3-Programme.
+
 # 4 E-Mail
 
 ## 4.1 Ordner und Nachrichten

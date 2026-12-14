@@ -318,6 +318,34 @@ Some of Evolution’s defaults differ from what you are used to in the GroupWise
 | Keep signature above the original message | **on** | When you reply or forward, GroupWise puts the signature directly below your own text, above the quoted message. Without this setting, Evolution puts it at the end of the whole message, below the quote, where it is easy to miss. |
 | Start typing at the bottom | **off** (default) | As in the GroupWise client, you write your reply above the quoted message. |
 
+## Font Size of the User Interface
+
+Under `Edit → Preferences → Mail Preferences` you only change the font of the message text. The folder tree and the message list use the font of the desktop environment. This, too, applies to Evolution as a whole, not only to GroupWise. There are three ways:
+
+**For all applications.** Change the font of the desktop environment: in KDE in the System Settings under “Fonts”, in GNOME in the “Tweaks” application (gnome-tweaks) with the scaling factor of the fonts.
+
+**For all of Evolution.** Quit Evolution and start it with a factor, here 20 % larger:
+
+```
+evolution --force-shutdown
+GDK_DPI_SCALE=1.2 evolution
+```
+
+With the Flatpak, you set the factor permanently; it applies from the next start:
+
+```
+flatpak override --user --env=GDK_DPI_SCALE=1.2 org.gnome.Evolution
+```
+
+**Only for the folder tree and the message list.** Add these lines at the end of the file `gtk.css` and restart Evolution; if the file does not exist, create it:
+
+```
+treeview { font-size: 13pt; }
+MessageList { font-size: 12pt; }
+```
+
+`treeview` stands for the folder tree, `MessageList` for the message list. When installed from a package, the file is `~/.config/gtk-3.0/gtk.css`; with the Flatpak, it is `~/.var/app/org.gnome.Evolution/config/gtk-3.0/gtk.css`. `treeview` also changes other tree and list views: with the Flatpak only those of Evolution, when installed from a package also those of other GTK 3 applications.
+
 # 4 Mail
 
 ## 4.1 Folders and Messages
