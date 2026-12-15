@@ -1,3 +1,18 @@
+evolution-groupwise (1.2.0) trixie; urgency=medium
+
+  * Large attachments can be sent as links to an OpenText Filr server
+    (GroupWise Settings, Filr tab): on sending above the account's limit,
+    with Options > Attachments as Filr Links, or for single attachments from
+    their context menu. The links expire as the Filr administration sets.
+  * Filr: the GroupWise password is used when the Filr user is the same;
+    missing intermediate certificates are fetched; a self-signed
+    certificate can be accepted, as for the post office.
+  * Evolution deletes files in Filr whose links have expired, once a day:
+    Filr keeps them otherwise.
+  * Manual: font size of the folder tree and the message list.
+
+ -- Rainer Backes <rbackes@bond.de>  Tue, 15 Dec 2026 14:00:00 +0100
+
 evolution-groupwise (1.1.0) trixie; urgency=medium
 
   * Signed and encrypted messages (S/MIME and PGP) can be sent, with

@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        1.1.0
+Version:        1.2.0
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -101,6 +101,18 @@ line tool.
 %endif
 
 %changelog
+* Tue Dec 15 2026 Rainer Backes <rbackes@bond.de> - 1.2.0-0
+- Large attachments can be sent as links to an OpenText Filr server
+  (GroupWise Settings, Filr tab): on sending above the account's limit,
+  with Options > Attachments as Filr Links, or for single attachments from
+  their context menu. The links expire as the Filr administration sets.
+- Filr: the GroupWise password is used when the Filr user is the same;
+  missing intermediate certificates are fetched; a self-signed
+  certificate can be accepted, as for the post office.
+- Evolution deletes files in Filr whose links have expired, once a day:
+  Filr keeps them otherwise.
+- Manual: font size of the folder tree and the message list.
+
 * Sun Dec 13 2026 Rainer Backes <rbackes@bond.de> - 1.1.0-0
 - Signed and encrypted messages (S/MIME and PGP) can be sent, with
   Evolution's own signing and encryption. Recipients on the Internet get
