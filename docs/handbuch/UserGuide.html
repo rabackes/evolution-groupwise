@@ -836,6 +836,11 @@ and its link is in the text.</p>
 <p>Whoever has the link can download the file without a login until it expires; the Filr administration sets how long
 that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is
 sent, the attachments stay with the message, and Evolution deletes files already uploaded.</p>
+<p>Filr itself does not delete a file when its link has expired; it keeps taking up space in your account. That is
+why Evolution cleans up the hidden folder: two minutes after the start and then once a day, as long as Evolution is
+online. It deletes every file there whose links have all expired. Files without a link, or with a link that is still
+valid or never expires, stay. This happens in the background and without a question; without a stored password,
+it is skipped.</p>
 <p>For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is
 available there too and points this out.</p>
 <p>The GroupWise client does it differently when sending: it replaces each file with a small HTML attachment
@@ -1687,7 +1692,8 @@ April 2026) and reflects the state of <b>version 1.1.0</b>; it is kept up to dat
 		(<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Sending large attachments through Filr</td>
 		<td>yes, as links in the text, single attachments also whatever their size (<a href="#mail-filr">4.2</a>); attaching files from Filr or saving attachments to
-		Filr is missing; the Filr presets of the client options do not apply</td></tr>
+		Filr is missing; the Filr presets of the client options do not apply. Evolution deletes files with an
+		expired link once a day</td></tr>
 	<tr><td>Sending and receiving phone messages</td>
 		<td>yes (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: sending and receiving signed or encrypted messages</td>

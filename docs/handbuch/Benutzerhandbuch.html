@@ -868,6 +868,11 @@ sofort hochgeladen, und ihr Link steht im Text.</p>
 Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen
 nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht
 schon hochgeladene Dateien wieder.</p>
+<p>Filr selbst löscht eine Datei nicht, wenn ihr Link abgelaufen ist; sie belegt weiter Platz in Ihrem Konto.
+Deshalb räumt Evolution den versteckten Ordner auf: zwei Minuten nach dem Start und danach einmal am Tag, solange
+Evolution online ist. Es löscht dort jede Datei, deren Links alle abgelaufen sind. Dateien ohne Link oder mit
+einem Link, der noch gilt oder nie abläuft, bleiben liegen. Das geht im Hintergrund und ohne Rückfrage; ohne
+gespeichertes Passwort entfällt es.</p>
 <p>Bei signierten oder verschlüsselten Nachrichten fragt Evolution nicht, denn die Dateien in Filr sind weder das
 eine noch das andere. Der Menüeintrag steht auch dort zur Verfügung und weist darauf hin.</p>
 <p>Der GroupWise-Client macht es beim Senden anders: Er ersetzt jede Datei durch eine kleine HTML-Anlage mit
@@ -1768,7 +1773,8 @@ fortgeschrieben.</p>
 		verknüpft (<a href="#mail-senden">4.2</a>)</td></tr>
 	<tr><td>Große Anlagen über Filr senden</td>
 		<td>ja, als Links im Text, einzelne Anlagen auch unabhängig von der Größe (<a href="#mail-filr">4.2</a>); Dateien aus Filr anhängen oder Anlagen in Filr
-		speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht</td></tr>
+		speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht. Dateien mit abgelaufenem Link löscht
+		Evolution einmal am Tag</td></tr>
 	<tr><td>Telefonnachrichten senden und empfangen</td>
 		<td>ja (<a href="#mail-telefon">4.2</a>)</td></tr>
 	<tr><td>S/MIME: signiert oder verschlüsselt senden und empfangen</td>

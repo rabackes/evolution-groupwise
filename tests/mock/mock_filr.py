@@ -5,10 +5,14 @@ User "täst", password "pässwort"; the hidden folder for mail attachments has t
 
   GET /_test/filr?KEY=VALUE      changes the behaviour: enabled=0, anonymous=0, share=0 (sharing
                                  is refused), days=N, limit=N (MB), redirect=1 (every answer leads
-                                 to another page), delay=SECONDS (of uploads)
+                                 to another page), delay=SECONDS (of uploads),
+                                 page=N (most files in one answer of a folder listing)
   GET /_test/filr-reset          as at the start
   GET /_test/filr-files          "name:size;.." of the files, sorted
   GET /_test/filr-evil           how many requests with a login came to the redirect target
+  GET /_test/filr-expire?name=N&days=D
+                                 adds a link to file N that expires in D days (negative: has
+                                 expired); without days, a link that does not expire
 """
 import base64
 import datetime
@@ -20,7 +24,7 @@ from http.server import BaseHTTPRequestHandler
 
 AUTHORIZATION = "Basic " + base64.b64encode("täst:pässwort".encode()).decode()
 HIDDEN_FOLDER = "50"
-DEFAULTS = {"enabled": 1, "anonymous": 1, "share": 1, "days": 30, "limit": 10, "redirect": 0, "delay": 0}
+DEFAULTS = {"enabled": 1, "anonymous": 1, "share": 1, "days": 30, "limit": 10, "redirect": 0, "delay": 0, "page": 100}
 
 state = {"files": {}, "next": 100, "evil": 0, **DEFAULTS}
 
@@ -56,6 +60,12 @@ class FilrHandler(BaseHTTPRequestHandler):
             return self.answer(200, raw=";".join(names).encode())
         elif path == "/_test/filr-evil":
             return self.answer(200, raw=str(state["evil"]).encode())
+        elif path == "/_test/filr-expire":
+            found = next(f for f in state["files"].values() if f["name"] == query["name"])
+            found["shares"].append(None if "days" not in query else
+                                   datetime.datetime.now(datetime.timezone.utc) +
+                                   datetime.timedelta(days=int(query["days"])))
+            return self.answer(200, raw=b"ok")
         else:
             state.update({key: int(value) for key, value in query.items()})
         return self.answer(200, raw=b"ok")
@@ -69,7 +79,7 @@ class FilrHandler(BaseHTTPRequestHandler):
         if any(f["name"] == query["file_name"] for f in state["files"].values()):
             return self.answer(409, {"code": "FILE_EXISTS", "message": "A file with the name already exists."})
         file_id, entry = f"f{next_id()}", next_id()
-        state["files"][file_id] = {"name": query["file_name"], "data": body, "entry": entry}
+        state["files"][file_id] = {"name": query["file_name"], "data": body, "entry": entry, "shares": []}
         return self.answer(200, {"id": file_id, "name": query["file_name"], "owning_entity": {"id": entry}})
 
     def share(self, entry, body):
@@ -80,9 +90,28 @@ class FilrHandler(BaseHTTPRequestHandler):
         file_id = next(i for i, f in state["files"].items() if f["entry"] == entry)
         name = urllib.parse.quote(state["files"][file_id]["name"])
         expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=wanted["days_to_expire"])
+        state["files"][file_id]["shares"].append(expires)
         return self.answer(200, {"id": next_id(), "expiration": expires.strftime("%Y-%m-%dT%H:%M:%SZ"), "permalinks": [
             {"rel": "view", "href": f"{self.base()}/view/{file_id}"},
             {"rel": "download", "href": f"{self.base()}/public/{file_id}/{name}?a=1&b=2"}]})
+
+    def children(self, folder, query):
+        if folder != HIDDEN_FOLDER:
+            return self.answer(404, {"code": "FOLDER_NOT_FOUND", "message": "No such folder"})
+        first, count = int(query.get("first", 0)), min(int(query.get("count", 100)), state["page"])
+        files = sorted(state["files"].items(), key=lambda item: item[1]["entry"])
+        items = [{"id": i, "name": f["name"], "doc_type": "file", "owning_entity": {"id": f["entry"]}}
+                 for i, f in files[first:first + count]]
+        return self.answer(200, {"first": first, "count": len(items), "total": len(files), "items": items})
+
+    def shares(self, entry):
+        found = next((f for f in state["files"].values() if f["entry"] == entry), None)
+        if found is None:
+            return self.answer(404, {"code": "NOT_FOUND"})
+        items = [{"id": n + 1, "recipient": {"type": "public_link"}, **(
+            {} if e is None else {"expiration": e.strftime("%Y-%m-%dT%H:%M:%SZ")})}
+            for n, e in enumerate(found["shares"])]
+        return self.answer(200, {"first": 0, "count": len(items), "total": len(items), "items": items})
 
     def handle_call(self):
         url = urllib.parse.urlsplit(self.path)
@@ -114,6 +143,10 @@ class FilrHandler(BaseHTTPRequestHandler):
             return self.answer(200, {"product_name": "Filr", "product_version": "26.2"})
         if call[:2] == ("POST", "folders") and call[3:] == ("library_files",):
             return self.upload(call[2], query, body)
+        if call[:2] == ("GET", "folders") and call[3:] == ("library_children",):
+            return self.children(call[2], query)
+        if call[:2] == ("GET", "folder_entries") and call[3:] == ("shares",):
+            return self.shares(int(call[2]))
         if call[:2] == ("POST", "folder_entries") and call[3:] == ("shares",):
             return self.share(int(call[2]), body)
         if call[:2] == ("DELETE", "files"):

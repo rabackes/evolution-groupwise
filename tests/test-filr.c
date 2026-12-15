@@ -235,6 +235,61 @@ test_upload (void)
 }
 
 static void
+test_remove_expired (void)
+{
+	EGwFilr *filr = new_filr ();
+	GFile *file = temp_file (10);
+	GError *error = NULL;
+	const gchar *names[] = { "a.txt", "b.txt", "c.txt", "d.txt", "e.txt", "f.txt" };
+	EGwFilrFile *shared = NULL;
+	guint ii, removed = 99;
+
+	for (ii = 0; ii < G_N_ELEMENTS (names); ii++) {
+		EGwFilrFile *uploaded = e_gw_filr_upload_sync (filr, "50", names[ii], file, NULL, NULL, NULL, &error);
+
+		g_assert_no_error (error);
+		if (ii == 5)
+			shared = uploaded;
+		else
+			e_gw_filr_file_free (uploaded);
+	}
+	/* a: expired; b: two expired; c: one expired, one not yet; d: no
+	 * link; e: a link that does not expire; f: a new link */
+	mock_set ("filr-expire?name=a.txt&days=-1");
+	mock_set ("filr-expire?name=b.txt&days=-2");
+	mock_set ("filr-expire?name=b.txt&days=-1");
+	mock_set ("filr-expire?name=c.txt&days=-1");
+	mock_set ("filr-expire?name=c.txt&days=3");
+	mock_set ("filr-expire?name=e.txt");
+	g_assert_true (e_gw_filr_share_sync (filr, shared, 30, NULL, &error));
+	g_assert_no_error (error);
+	/* the listing comes in pages */
+	mock_set ("filr?page=2");
+
+	g_assert_true (e_gw_filr_remove_expired_sync (filr, "50", g_get_real_time () / G_USEC_PER_SEC,
+		&removed, NULL, &error));
+	g_assert_no_error (error);
+	g_assert_cmpuint (removed, ==, 2);
+	assert_mock ("filr-files", "c.txt:10;d.txt:10;e.txt:10;f.txt:10");
+
+	/* in 40 days the new link has expired, too */
+	g_assert_true (e_gw_filr_remove_expired_sync (filr, "50", g_get_real_time () / G_USEC_PER_SEC + 40 * 86400,
+		&removed, NULL, &error));
+	g_assert_cmpuint (removed, ==, 2);
+	assert_mock ("filr-files", "d.txt:10;e.txt:10");
+
+	/* a folder that is not there */
+	g_assert_false (e_gw_filr_remove_expired_sync (filr, "51", 0, &removed, NULL, &error));
+	g_assert_nonnull (error);
+	g_clear_error (&error);
+
+	e_gw_filr_file_free (shared);
+	g_file_delete (file, NULL, NULL);
+	g_object_unref (file);
+	e_gw_filr_free (filr);
+}
+
+static void
 test_upload_empty (void)
 {
 	EGwFilr *filr = new_filr ();
@@ -352,6 +407,7 @@ main (int argc,
 	g_test_add_func ("/filr/login", test_login);
 	g_test_add_func ("/filr/upload", test_upload);
 	g_test_add_func ("/filr/upload-empty", test_upload_empty);
+	g_test_add_func ("/filr/remove-expired", test_remove_expired);
 	g_test_add_func ("/filr/share-refused", test_share_refused);
 	g_test_add_func ("/filr/cancel", test_cancel);
 	g_test_add_func ("/filr/tls", test_tls);

@@ -111,6 +111,18 @@ gboolean	e_gw_filr_delete_sync		(EGwFilr *filr,
 						 GError **error);
 void		e_gw_filr_file_free		(EGwFilrFile *file);
 
+/* Filr keeps a file in @folder_id after its link has expired. Deletes the
+ * files there whose links have all expired at @now (Unix time); files
+ * without a link, or with one that does not expire, stay. @out_removed:
+ * how many went. FALSE only if the folder could not be read; a file that
+ * cannot be deleted is tried again the next time. */
+gboolean	e_gw_filr_remove_expired_sync	(EGwFilr *filr,
+						 const gchar *folder_id,
+						 gint64 now,
+						 guint *out_removed,
+						 GCancellable *cancellable,
+						 GError **error);
+
 G_END_DECLS
 
 #endif /* E_GW_FILR_H */

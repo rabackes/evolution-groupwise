@@ -492,6 +492,8 @@ To send single attachments through Filr whatever their size, select them in the 
 
 Whoever has the link can download the file without a login until it expires; the Filr administration sets how long that is. The files are in a hidden folder of your Filr account. If the upload fails or you cancel it, nothing is sent, the attachments stay with the message, and Evolution deletes files already uploaded.
 
+Filr itself does not delete a file when its link has expired; it keeps taking up space in your account. That is why Evolution cleans up the hidden folder: two minutes after the start and then once a day, as long as Evolution is online. It deletes every file there whose links have all expired. Files without a link, or with a link that is still valid or never expires, stay. This happens in the background and without a question; without a stored password, it is skipped.
+
 For signed or encrypted messages Evolution does not ask, because the files in Filr are neither. The menu item is available there too and points this out.
 
 The GroupWise client does it differently when sending: it replaces each file with a small HTML attachment named after the file with the extension *.htm*, which contains the link. Evolution shows such attachments as an HTML document that can be expanded in the message; it contains the download link. Evolution itself puts the links into the text, because recipients with other mail programs understand that straight away.
@@ -1010,7 +1012,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 |---|---|
 | Folder list and system folders; creating, renaming, moving, deleting folders | yes, in the client’s order ([4.1](#mail-ordner)) |
 | Reading, writing, replying to, forwarding mail; attachments, drafts | yes; recipients get a genuine GroupWise message, replies are linked to the original ([4.2](#mail-senden)) |
-| Sending large attachments through Filr | yes, as links in the text, single attachments also whatever their size ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing; the Filr presets of the client options do not apply |
+| Sending large attachments through Filr | yes, as links in the text, single attachments also whatever their size ([4.2](#mail-filr)); attaching files from Filr or saving attachments to Filr is missing; the Filr presets of the client options do not apply. Evolution deletes files with an expired link once a day |
 | Sending and receiving phone messages | yes ([4.2](#mail-telefon)) |
 | S/MIME: sending and receiving signed or encrypted messages | yes, with Evolution’s own S/MIME, and PGP as well ([4.2](#mail-krypto)) |
 | Send options for mail | yes: private, classification, categories, “reply requested”, expiration date, delayed delivery, concealed subject and notification on deletion ([4.2](#mail-sendeoptionen)); priority and “Request Read Receipt” (notification on opening, [4.2](#mail-lesebestaetigung)) in the “Options” menu. For received messages the options appear above the text; Evolution shows a concealed subject as usual. |

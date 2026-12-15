@@ -1387,6 +1387,152 @@ identity_changed_cb (EComposerHeaderTable *table,
 	g_clear_object (&settings);
 }
 
+/* ------------------------------------------------------------------ */
+/* Files whose links have expired */
+
+#define EXPIRED_FIRST_SECONDS 120
+#define EXPIRED_CHECK_SECONDS (60 * 60)
+#define EXPIRED_EVERY_SECONDS (24 * 60 * 60)
+
+typedef struct {
+	gchar *url, *user, *certificate;
+	ESourceRegistry *registry;
+	ESource *account;
+} Expired;
+
+static void
+expired_free (Expired *expired)
+{
+	g_free (expired->url);
+	g_free (expired->user);
+	g_free (expired->certificate);
+	g_clear_object (&expired->registry);
+	g_clear_object (&expired->account);
+	g_free (expired);
+}
+
+static void
+expired_thread (GTask *task,
+		gpointer source_object,
+		gpointer task_data,
+		GCancellable *cancellable)
+{
+	Expired *expired = task_data;
+	EGwFilr *filr = NULL;
+	EGwFilrInfo *info = NULL;
+	GError *error = NULL;
+	gchar *password;
+	guint removed = 0;
+
+	/* Only with a password there is: nobody is asked */
+	password = e_groupwise_filr_lookup_password_sync (expired->url, expired->user,
+		expired->registry, expired->account, NULL);
+	if (password && *password)
+		filr = e_gw_filr_new (expired->url, expired->user, password, &error);
+	e_util_safe_free_string (password);
+	if (filr) {
+		e_gw_filr_set_trusted_certificate (filr, expired->certificate);
+		info = e_gw_filr_get_info_sync (filr, NULL, &error);
+	}
+
+	if (info && info->folder_id &&
+	    e_gw_filr_remove_expired_sync (filr, info->folder_id, g_get_real_time () / G_USEC_PER_SEC,
+					   &removed, NULL, &error))
+		g_debug ("filr: %u files with expired links deleted on %s", removed, expired->url);
+	else
+		g_debug ("filr: files with expired links on %s stay: %s", expired->url,
+			error ? error->message : filr ? "no folder for mail attachments" : "no password");
+
+	g_clear_error (&error);
+	e_gw_filr_info_free (info);
+	e_gw_filr_free (filr);
+	g_task_return_boolean (task, TRUE);
+}
+
+static gboolean
+remove_expired_cb (gpointer user_data)
+{
+	static gint64 last_run;
+	ESourceRegistry *registry = user_data;
+	EShell *shell = e_shell_get_default ();
+	GHashTable *seen;
+	GList *sources, *link;
+	gint64 now = g_get_monotonic_time () / G_USEC_PER_SEC;
+
+	if ((last_run && now - last_run < EXPIRED_EVERY_SECONDS) || (shell && !e_shell_get_online (shell)))
+		return G_SOURCE_CONTINUE;
+	last_run = now;
+
+	/* Accounts with the same server and user: once */
+	seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+	sources = e_source_registry_list_enabled (registry, E_SOURCE_EXTENSION_MAIL_ACCOUNT);
+	for (link = sources; link; link = g_list_next (link)) {
+		ESource *source = link->data;
+		CamelGroupwiseSettings *settings;
+		Expired *expired;
+		GTask *task;
+		gchar *key;
+
+		if (g_strcmp0 (e_source_backend_get_backend_name (
+				e_source_get_extension (source, E_SOURCE_EXTENSION_MAIL_ACCOUNT)), "groupwise") != 0)
+			continue;
+		settings = e_gw_backend_ref_settings (registry, source);
+		if (!settings)
+			continue;
+
+		expired = g_new0 (Expired, 1);
+		expired->url = camel_groupwise_settings_dup_filr_url (settings);
+		expired->user = dup_filr_user (settings);
+		expired->certificate = camel_groupwise_settings_dup_filr_certificate (settings);
+		g_object_unref (settings);
+		key = expired->url && expired->user ? g_strconcat (expired->user, "@", expired->url, NULL) : NULL;
+		if (!key || !g_hash_table_add (seen, key)) {
+			expired_free (expired);
+			continue;
+		}
+
+		expired->registry = g_object_ref (registry);
+		expired->account = g_object_ref (source);
+		task = g_task_new (NULL, NULL, NULL, NULL);
+		g_task_set_task_data (task, expired, (GDestroyNotify) expired_free);
+		g_task_run_in_thread (task, expired_thread);
+		g_object_unref (task);
+	}
+	g_list_free_full (sources, g_object_unref);
+	g_hash_table_unref (seen);
+
+	return G_SOURCE_CONTINUE;
+}
+
+static gboolean
+remove_expired_first_cb (gpointer user_data)
+{
+	remove_expired_cb (user_data);
+	/* then again, when it is time and Evolution is online */
+	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, EXPIRED_CHECK_SECONDS, remove_expired_cb,
+		g_object_ref (user_data), g_object_unref);
+
+	return G_SOURCE_REMOVE;
+}
+
+void
+e_groupwise_filr_cleanup_start (ESourceRegistry *registry)
+{
+	static gboolean started;
+
+	g_return_if_fail (E_IS_SOURCE_REGISTRY (registry));
+
+	if (started)
+		return;
+	started = TRUE;
+
+	/* Not while Evolution starts up */
+	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, EXPIRED_FIRST_SECONDS, remove_expired_first_cb,
+		g_object_ref (registry), g_object_unref);
+}
+
+/* ------------------------------------------------------------------ */
+
 static void
 e_groupwise_filr_constructed (GObject *object)
 {

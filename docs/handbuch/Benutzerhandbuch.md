@@ -492,6 +492,8 @@ Einzelne Anlagen schicken Sie unabhängig von ihrer Größe über Filr, indem Si
 
 Wer den Link hat, kann die Datei ohne Anmeldung herunterladen, bis er abläuft; die Dauer gibt die Filr-Administration vor. Die Dateien liegen in einem versteckten Ordner Ihres Filr-Kontos. Gelingt das Hochladen nicht oder brechen Sie es ab, wird nichts gesendet, die Anlagen bleiben an der Nachricht, und Evolution löscht schon hochgeladene Dateien wieder.
 
+Filr selbst löscht eine Datei nicht, wenn ihr Link abgelaufen ist; sie belegt weiter Platz in Ihrem Konto. Deshalb räumt Evolution den versteckten Ordner auf: zwei Minuten nach dem Start und danach einmal am Tag, solange Evolution online ist. Es löscht dort jede Datei, deren Links alle abgelaufen sind. Dateien ohne Link oder mit einem Link, der noch gilt oder nie abläuft, bleiben liegen. Das geht im Hintergrund und ohne Rückfrage; ohne gespeichertes Passwort entfällt es.
+
 Bei signierten oder verschlüsselten Nachrichten fragt Evolution nicht, denn die Dateien in Filr sind weder das eine noch das andere. Der Menüeintrag steht auch dort zur Verfügung und weist darauf hin.
 
 Der GroupWise-Client macht es beim Senden anders: Er ersetzt jede Datei durch eine kleine HTML-Anlage mit dem Namen der Datei und der Endung *.htm*, in der der Link steht. Evolution zeigt solche Anlagen als HTML-Dokument, das sich in der Nachricht aufklappen lässt; darin steht der Link zum Herunterladen. Evolution selbst schreibt die Links in den Text, weil das auch Empfänger mit anderen Mailprogrammen ohne Weiteres verstehen.
@@ -1010,7 +1012,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 |---|---|
 | Ordnerliste und Systemordner; Ordner anlegen, umbenennen, verschieben, löschen | ja, in der Reihenfolge des Clients ([4.1](#mail-ordner)) |
 | Mail lesen, schreiben, antworten, weiterleiten; Anlagen, Entwürfe | ja; die Empfänger erhalten eine echte GroupWise-Nachricht, Antworten sind mit dem Original verknüpft ([4.2](#mail-senden)) |
-| Große Anlagen über Filr senden | ja, als Links im Text, einzelne Anlagen auch unabhängig von der Größe ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht |
+| Große Anlagen über Filr senden | ja, als Links im Text, einzelne Anlagen auch unabhängig von der Größe ([4.2](#mail-filr)); Dateien aus Filr anhängen oder Anlagen in Filr speichern fehlt; die Filr-Vorgaben der Client-Optionen gelten nicht. Dateien mit abgelaufenem Link löscht Evolution einmal am Tag |
 | Telefonnachrichten senden und empfangen | ja ([4.2](#mail-telefon)) |
 | S/MIME: signiert oder verschlüsselt senden und empfangen | ja, mit Evolutions eigenem S/MIME, dazu PGP ([4.2](#mail-krypto)) |
 | Sendeoptionen für Mail | ja: Privat, Klassifizierung, Kategorien, „Antwort angefordert“, Verfallsdatum, verzögerte Zustellung, verborgener Betreff und Rückmeldung beim Löschen ([4.2](#mail-sendeoptionen)); Priorität und „Lesebestätigung anfordern“ (Rückmeldung beim Öffnen, [4.2](#mail-lesebestaetigung)) im Menü „Optionen“. Bei empfangenen Nachrichten stehen die Optionen über dem Text; einen verborgenen Betreff zeigt Evolution normal an. |

@@ -55,6 +55,7 @@
 #include "e-groupwise-share-accept.h"
 #include "e-groupwise-share-tab.h"
 
+#include "e-groupwise-filr.h"
 #include "e-groupwise-mail-ui.h"
 #include "e-groupwise-settings-window.h"
 #include "e-groupwise-rule-runner.h"
@@ -1526,6 +1527,8 @@ start_services (EShellView *shell_view)
 	e_groupwise_events_port_start (shell);
 	/* What the events say about calendars and lists: refresh those */
 	e_groupwise_calendar_events_start (shell);
+	/* Files in Filr whose links have expired */
+	e_groupwise_filr_cleanup_start (registry);
 	/* The rules of the client's events, for accounts that want it */
 	e_groupwise_rule_runner_start (registry);
 	/* New meetings, tasks and memos go to the main account by default */

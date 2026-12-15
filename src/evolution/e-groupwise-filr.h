@@ -52,6 +52,11 @@ gboolean	e_groupwise_filr_store_password_sync
  * from working, for the user; NULL: nothing */
 const gchar *	e_groupwise_filr_policy_problem	(const EGwFilrInfo *info);
 
+/* Filr keeps a file after its link has expired: shortly after the start
+ * and then once a day, while online, the files of all GroupWise accounts
+ * with Filr whose links have all expired are deleted there, quietly */
+void		e_groupwise_filr_cleanup_start	(ESourceRegistry *registry);
+
 G_END_DECLS
 
 #endif /* E_GROUPWISE_FILR_H */

@@ -700,3 +700,137 @@ e_gw_filr_file_free (EGwFilrFile *file)
 	g_free (file->url);
 	g_free (file);
 }
+
+/* TRUE when the entry has links and all of them have expired at @now */
+static gboolean
+links_expired_sync (EGwFilr *filr,
+		    const gchar *entry_id,
+		    gint64 now,
+		    GCancellable *cancellable,
+		    GError **error)
+{
+	JsonParser *parser = NULL;
+	JsonNode *node;
+	JsonArray *shares;
+	gchar *escaped, *path;
+	gboolean expired = FALSE;
+	guint ii;
+
+	escaped = g_uri_escape_string (entry_id, NULL, FALSE);
+	path = g_strdup_printf ("/folder_entries/%s/shares", escaped);
+	g_free (escaped);
+	if (!request_sync (filr, SOUP_METHOD_GET, path, NULL, NULL, 0, NULL, &parser, cancellable, error)) {
+		g_free (path);
+		return FALSE;
+	}
+	g_free (path);
+
+	node = json_object_get_member (parser_object (parser), "items");
+	shares = node && JSON_NODE_HOLDS_ARRAY (node) ? json_node_get_array (node) : NULL;
+	for (ii = 0; shares && ii < json_array_get_length (shares); ii++) {
+		JsonNode *element = json_array_get_element (shares, ii);
+		gint64 expires = JSON_NODE_HOLDS_OBJECT (element) ?
+			get_time (json_node_get_object (element), "expiration") : 0;
+
+		/* one that does not expire, or not yet, keeps the file */
+		expired = expires > 0 && expires <= now;
+		if (!expired)
+			break;
+	}
+	g_object_unref (parser);
+
+	return expired;
+}
+
+#define LIST_PAGE 100
+
+gboolean
+e_gw_filr_remove_expired_sync (EGwFilr *filr,
+			       const gchar *folder_id,
+			       gint64 now,
+			       guint *out_removed,
+			       GCancellable *cancellable,
+			       GError **error)
+{
+	GPtrArray *expired;
+	gchar *escaped;
+	gint64 first = 0, total = 0;
+	gboolean success = TRUE;
+	guint ii, removed = 0;
+
+	g_return_val_if_fail (filr != NULL, FALSE);
+	g_return_val_if_fail (folder_id != NULL, FALSE);
+
+	/* What to delete is collected first: deleting while paging through
+	 * the folder would move the pages */
+	expired = g_ptr_array_new_with_free_func (g_free);
+	escaped = g_uri_escape_string (folder_id, NULL, FALSE);
+	do {
+		JsonParser *parser = NULL;
+		JsonNode *node;
+		JsonArray *items;
+		gchar *path;
+		guint length;
+
+		path = g_strdup_printf ("/folders/%s/library_children?first=%" G_GINT64_FORMAT "&count=%d",
+			escaped, first, LIST_PAGE);
+		success = request_sync (filr, SOUP_METHOD_GET, path, NULL, NULL, 0, NULL, &parser, cancellable, error);
+		g_free (path);
+		if (!success)
+			break;
+
+		total = get_int (parser_object (parser), "total");
+		node = json_object_get_member (parser_object (parser), "items");
+		items = node && JSON_NODE_HOLDS_ARRAY (node) ? json_node_get_array (node) : NULL;
+		length = items ? json_array_get_length (items) : 0;
+		for (ii = 0; ii < length && success; ii++) {
+			JsonNode *element = json_array_get_element (items, ii);
+			JsonObject *item = JSON_NODE_HOLDS_OBJECT (element) ? json_node_get_object (element) : NULL;
+			gchar *type = dup_member (item, "doc_type");
+			gchar *file_id = dup_member (item, "id");
+			gchar *entry_id = dup_member (get_object (item, "owning_entity"), "id");
+			GError *local_error = NULL;
+
+			if (g_strcmp0 (type, "file") == 0 && file_id && entry_id) {
+				if (links_expired_sync (filr, entry_id, now, cancellable, &local_error))
+					g_ptr_array_add (expired, g_steal_pointer (&file_id));
+				else if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+					success = FALSE;
+				if (local_error)
+					g_debug ("filr: links of entry %s: %s", entry_id, local_error->message);
+			}
+			if (!success)
+				g_propagate_error (error, local_error);
+			else
+				g_clear_error (&local_error);
+			g_free (entry_id);
+			g_free (file_id);
+			g_free (type);
+		}
+		g_object_unref (parser);
+		first += length;
+		if (!length)
+			break;
+	} while (success && first < total);
+	g_free (escaped);
+
+	for (ii = 0; success && ii < expired->len; ii++) {
+		GError *local_error = NULL;
+
+		if (e_gw_filr_delete_sync (filr, expired->pdata[ii], cancellable, &local_error)) {
+			removed++;
+		} else if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+			g_propagate_error (error, local_error);
+			success = FALSE;
+		} else {
+			g_debug ("filr: expired file %s stays: %s", (const gchar *) expired->pdata[ii], local_error->message);
+			g_clear_error (&local_error);
+		}
+	}
+	g_ptr_array_unref (expired);
+
+	if (out_removed)
+		*out_removed = removed;
+
+	return success;
+}
