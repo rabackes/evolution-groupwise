@@ -9,10 +9,15 @@ RUN pacman -Syu --noconfirm \
     && pacman -Scc --noconfirm </dev/null
 
 COPY packaging/arch/PKGBUILD /tmp/PKGBUILD
+# Refresh the package database first: on a cached image this layer's database
+# can be older than what the rolling mirrors still carry, so a plain
+# "pacman -S" would try to fetch versions that have already rotated off the
+# mirror (404). "-Syu" syncs the database and brings the base packages in step
+# with the dependencies about to be installed.
 RUN bash -c '\
     cd /tmp \
     && source PKGBUILD \
-    && pacman -S --noconfirm --needed "${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}" \
+    && pacman -Syu --noconfirm --needed "${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}" \
     && pacman -Scc --noconfirm \
     ' </dev/null
 

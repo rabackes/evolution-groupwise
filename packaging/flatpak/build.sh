@@ -24,6 +24,10 @@ set -eu
 id=org.gnome.Evolution.Extension.evolution-groupwise
 here=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(git -C "$here" rev-parse --show-toplevel)
+# Run from the repository root: the working-tree snapshot below copies the
+# index via "git rev-parse --git-path index", which prints a path relative to
+# the repository, so the script must be able to resolve it from here.
+cd "$repo_root"
 version=$(sed -n 's/^project(evolution-groupwise VERSION \([0-9.]*\).*/\1/p' "$repo_root/CMakeLists.txt")
 date=$(git -C "$repo_root" log -1 --format=%cs HEAD)
 
