@@ -1,3 +1,17 @@
+evolution-groupwise (1.3.0) trixie; urgency=medium
+
+  * GroupWise post offices with Advanced Authentication (a second factor
+    besides the password) are supported. Evolution detects it and switches
+    the account's login method by itself; a single confirmation covers the
+    whole account (mail, calendars, address books, settings).
+  * Logins within the server's grace period are silent, without a window; a
+    session that has expired re-authenticates on its own when a calendar,
+    the contacts or the settings are next opened.
+  * Post offices without Advanced Authentication keep logging in with the
+    password alone, unchanged.
+
+ -- Rainer Backes <rbackes@bond.de>  Wed, 17 Dec 2026 14:00:00 +0100
+
 evolution-groupwise (1.2.0) trixie; urgency=medium
 
   * Large attachments can be sent as links to an OpenText Filr server

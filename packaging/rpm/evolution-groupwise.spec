@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        1.2.0
+Version:        1.3.0
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -101,6 +101,17 @@ line tool.
 %endif
 
 %changelog
+* Wed Dec 17 2026 Rainer Backes <rbackes@bond.de> - 1.3.0-0
+- GroupWise post offices with Advanced Authentication (a second factor
+  besides the password) are supported. Evolution detects it and switches
+  the account's login method by itself; a single confirmation covers the
+  whole account (mail, calendars, address books, settings).
+- Logins within the server's grace period are silent, without a window; a
+  session that has expired re-authenticates on its own when a calendar,
+  the contacts or the settings are next opened.
+- Post offices without Advanced Authentication keep logging in with the
+  password alone, unchanged.
+
 * Tue Dec 15 2026 Rainer Backes <rbackes@bond.de> - 1.2.0-0
 - Large attachments can be sent as links to an OpenText Filr server
   (GroupWise Settings, Filr tab): on sending above the account's limit,
