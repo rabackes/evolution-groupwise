@@ -272,6 +272,22 @@ The figures are the state when the window was opened. For a proxy account, they 
 
 > **Passwords from a directory service:** If your GroupWise system checks passwords against a directory service (LDAP), change the password there; GroupWise then refuses the change here, and the dialog shows the server’s message.
 
+## Advanced Authentication (AAF)
+
+If your GroupWise system requires a **second factor** besides the password (Advanced Authentication, AAF – for example a confirmation in an app, a one-time code or a push notification), Evolution copes with it. You need not set anything up: Evolution notices by itself, while logging in, that the server asks for the second factor, and switches the account’s authentication method automatically. Accounts without AAF keep logging in with the password alone, as before.
+
+How it works:
+
+- **On the first login after startup**, Evolution opens a window with your Access Manager’s login page and takes you through the second factor – just like in a browser. Once confirmed, **the whole account is connected with a single login**: mail, calendars, address books and the GroupWise settings. So **one** second factor is enough, not one per folder or calendar.
+
+- **The password** is the first factor as usual; Evolution remembers it in the keyring. Only the second factor goes through the login window.
+
+- **Silent follow-up logins:** If your Access Manager confirmed you shortly before (many systems grant a grace period for this), Evolution logs in without a window. You then notice at most a short delay.
+
+- **Self-healing:** If the session expires after a longer break and you then open a calendar, the contacts or the GroupWise settings, Evolution logs in again on its own – silently while the grace period lasts, otherwise again with the window and the second factor.
+
+> **Note:** The login page runs in a window of Evolution. Its certificate must be known to your system; if it comes from a private certificate authority, that authority must be installed in the system. Logins without a second factor (password only) are not affected.
+
 ## Notification
 
 The **Notification** tab shows how Evolution learns about changes in the mailbox, and checks whether the server’s immediate reports arrive. Both ways are switched on in the account options (see above); the tab itself changes no setting of the server.
@@ -971,6 +987,8 @@ Double-clicking the message **Shared Address Book Notification: …** in the Mai
 
 - **Wrong password**: Evolution asks again. You can change a password stored in the keyring in the account settings.
 
+- **Second factor (AAF)**: If a window with the login page opens while logging in, confirm the second factor as in a browser (see chapter 3, “Advanced Authentication”). A short delay when opening a calendar, the contacts or the GroupWise settings is normal – Evolution then logs in again in the background. If a message appears that further authentication is required, confirm it; the window follows right after.
+
 - **Server on a different post office**: the POA forwards the login to the right POA by itself.
 
 ## Diagnostic Output
@@ -1030,6 +1048,7 @@ This overview sets the functions of the GroupWise Client for Windows against tho
 | GroupWise address book, frequent contacts, personal address books; name completion and address selection | yes, also creating, renaming and deleting ([chapter 7](#adressbuecher)) |
 | Rules including out of office; running rules manually | yes; nested rules in particular are shown only ([chapter 3](#regeln)) |
 | Checking mailbox size; changing the password | yes, “Mailbox and Password” tab ([chapter 3](#postfach)); deleting or archiving by size does not exist there |
+| Login with a second factor (Advanced Authentication, AAF) | yes; a single confirmation covers the whole account ([chapter 3](#aaf)) |
 | Proxy: granting rights, working as a proxy in another mailbox | yes, as proxy accounts ([4.8](#mail-proxy)) |
 | Shared folders, calendars and address books: sharing and accepting | yes ([4.9](#mail-freigabe), [5.8](#kal-freigabe), [chapter 7](#adr-freigabe)) |
 | Caching mode | corresponds to Evolution’s offline operation ([4.7](#mail-offline)) |

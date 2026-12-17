@@ -532,6 +532,31 @@ Web, Mobilgeräte), brauchen es ebenfalls. Den Knopf gibt es nur bei Ihrem eigen
 gegen einen Verzeichnisdienst (LDAP), ändern Sie das Passwort dort; GroupWise lehnt die Änderung hier dann
 ab, und der Dialog zeigt die Meldung des Servers.</div>
 
+<h2 id="aaf">Erweiterte Authentifizierung (AAF)</h2>
+<p>Verlangt Ihr GroupWise-System neben dem Passwort einen <b>zweiten Faktor</b> (Advanced Authentication,
+AAF – etwa eine Bestätigung per App, ein Einmalkennwort oder eine Push-Meldung), kommt Evolution damit
+zurecht. Sie müssen nichts einrichten: Evolution erkennt beim Anmelden selbst, dass der Server den zweiten
+Faktor verlangt, und stellt die Anmeldeart des Kontos automatisch um. Konten ohne AAF melden sich wie bisher
+allein mit dem Passwort an.</p>
+<p>So läuft es ab:</p>
+<ul>
+<li><b>Beim ersten Anmelden nach dem Start</b> öffnet Evolution ein Fenster mit der Anmeldeseite Ihres
+Access Managers und führt Sie durch den zweiten Faktor – genau wie im Browser. Nach dem Bestätigen wird
+<b>das ganze Konto mit einer einzigen Anmeldung</b> verbunden: Mail, Kalender, Adressbücher und die
+GroupWise-Einstellungen. <b>Ein</b> zweiter Faktor genügt also, nicht einer je Ordner oder Kalender.</li>
+<li><b>Das Passwort</b> ist dabei der erste Faktor wie gewohnt; Evolution merkt es sich im Schlüsselbund.
+Nur der zweite Faktor läuft über das Anmeldefenster.</li>
+<li><b>Stille Folge-Anmeldungen:</b> Hat Ihr Access Manager Sie kurz zuvor bestätigt (viele Systeme
+gewähren dafür eine Schonfrist), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine
+kurze Verzögerung.</li>
+<li><b>Selbstheilung:</b> Läuft die Sitzung nach längerer Pause ab und Sie öffnen danach einen Kalender,
+die Kontakte oder die GroupWise-Einstellungen, meldet sich Evolution von selbst erneut an – still, solange
+die Schonfrist gilt, sonst wieder mit Fenster und zweitem Faktor.</li>
+</ul>
+<div class="note"><b>Hinweis:</b> Die Anmeldeseite läuft in einem Fenster von Evolution. Deren Zertifikat
+muss Ihr System kennen; stammt es von einer eigenen Zertifizierungsstelle, muss diese im System hinterlegt
+sein. Anmeldungen ohne zweiten Faktor (nur Passwort) sind davon nicht betroffen.</div>
+
 <h2 id="benachrichtigung">Benachrichtigung</h2>
 <p>Die Registerkarte <b>Benachrichtigung</b> zeigt, wie Evolution von Änderungen im Postfach erfährt, und
 prüft, ob die Sofort-Meldungen des Servers ankommen. Eingeschaltet werden beide Wege in den Kontooptionen
@@ -1734,6 +1759,12 @@ Kontaktansicht. Ein nur zum Lesen freigegebenes Adressbuch ist in Evolution schr
 		und die Hintergrunddienste neu (<code>evolution --force-shutdown</code>).</li>
 	<li><b>Falsches Passwort</b>: Evolution fragt erneut. Ein im Schlüsselbund gespeichertes Passwort können
 		Sie in den Kontoeinstellungen ändern.</li>
+	<li><b>Zweiter Faktor (AAF)</b>: Öffnet sich beim Anmelden ein Fenster mit der Anmeldeseite, bestätigen
+		Sie den zweiten Faktor wie im Browser (siehe <a href="#aaf">Kapitel 3, „Erweiterte
+		Authentifizierung“</a>). Eine kurze Verzögerung beim Öffnen von Kalender, Kontakten oder den
+		GroupWise-Einstellungen ist normal – Evolution meldet sich dann im Hintergrund neu an. Kommt dabei
+		eine Meldung, dass eine weitere Authentifizierung nötig ist, bestätigen Sie sie; das Fenster folgt
+		gleich darauf.</li>
 	<li><b>Server auf einem anderen Post Office</b>: Der POA leitet die Anmeldung von selbst an den richtigen
 		POA weiter.</li>
 </ul>
@@ -1814,6 +1845,8 @@ fortgeschrieben.</p>
 	<tr><td>Mailbox-Größe überprüfen; Passwort ändern</td>
 		<td>ja, Registerkarte „Postfach und Passwort“ (<a href="#postfach">Kapitel 3</a>); Löschen oder
 		Archivieren nach Größe gibt es dort nicht</td></tr>
+	<tr><td>Anmeldung mit zweitem Faktor (Advanced Authentication, AAF)</td>
+		<td>ja; eine einzige Bestätigung gilt für das ganze Konto (<a href="#aaf">Kapitel 3</a>)</td></tr>
 	<tr><td>Proxy: Rechte vergeben, als Proxy in einem anderen Postfach arbeiten</td>
 		<td>ja, als Proxy-Konten (<a href="#mail-proxy">4.8</a>)</td></tr>
 	<tr><td>Freigegebene Ordner, Kalender und Adressbücher: freigeben und annehmen</td>

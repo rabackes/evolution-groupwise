@@ -517,6 +517,30 @@ button only appears for your own account.</p>
 against a directory service (LDAP), change the password there; GroupWise then refuses the change here, and
 the dialog shows the server’s message.</div>
 
+<h2 id="aaf">Advanced Authentication (AAF)</h2>
+<p>If your GroupWise system requires a <b>second factor</b> besides the password (Advanced Authentication,
+AAF – for example a confirmation in an app, a one-time code or a push notification), Evolution copes with
+it. You need not set anything up: Evolution notices by itself, while logging in, that the server asks for
+the second factor, and switches the account’s authentication method automatically. Accounts without AAF keep
+logging in with the password alone, as before.</p>
+<p>How it works:</p>
+<ul>
+<li><b>On the first login after startup</b>, Evolution opens a window with your Access Manager’s login
+page and takes you through the second factor – just like in a browser. Once confirmed, <b>the whole account
+is connected with a single login</b>: mail, calendars, address books and the GroupWise settings. So <b>one</b>
+second factor is enough, not one per folder or calendar.</li>
+<li><b>The password</b> is the first factor as usual; Evolution remembers it in the keyring. Only the
+second factor goes through the login window.</li>
+<li><b>Silent follow-up logins:</b> If your Access Manager confirmed you shortly before (many systems grant
+a grace period for this), Evolution logs in without a window. You then notice at most a short delay.</li>
+<li><b>Self-healing:</b> If the session expires after a longer break and you then open a calendar, the
+contacts or the GroupWise settings, Evolution logs in again on its own – silently while the grace period
+lasts, otherwise again with the window and the second factor.</li>
+</ul>
+<div class="note"><b>Note:</b> The login page runs in a window of Evolution. Its certificate must be known
+to your system; if it comes from a private certificate authority, that authority must be installed in the
+system. Logins without a second factor (password only) are not affected.</div>
+
 <h2 id="benachrichtigung">Notification</h2>
 <p>The <b>Notification</b> tab shows how Evolution learns about changes in the mailbox, and checks whether
 the server’s immediate reports arrive. Both ways are switched on in the account options (see above); the
@@ -1653,6 +1677,11 @@ Evolution.</p>
 		services (<code>evolution --force-shutdown</code>).</li>
 	<li><b>Wrong password</b>: Evolution asks again. You can change a password stored in the keyring in the
 		account settings.</li>
+	<li><b>Second factor (AAF)</b>: If a window with the login page opens while logging in, confirm the
+		second factor as in a browser (see <a href="#aaf">chapter 3, “Advanced Authentication”</a>). A short
+		delay when opening a calendar, the contacts or the GroupWise settings is normal – Evolution then logs
+		in again in the background. If a message appears that further authentication is required, confirm it;
+		the window follows right after.</li>
 	<li><b>Server on a different post office</b>: the POA forwards the login to the right POA by
 		itself.</li>
 </ul>
@@ -1735,6 +1764,8 @@ April 2026) and reflects the state of <b>version 1.2.0</b>; it is kept up to dat
 	<tr><td>Checking mailbox size; changing the password</td>
 		<td>yes, “Mailbox and Password” tab (<a href="#postfach">chapter 3</a>); deleting or archiving by
 		size does not exist there</td></tr>
+	<tr><td>Login with a second factor (Advanced Authentication, AAF)</td>
+		<td>yes; a single confirmation covers the whole account (<a href="#aaf">chapter 3</a>)</td></tr>
 	<tr><td>Proxy: granting rights, working as a proxy in another mailbox</td>
 		<td>yes, as proxy accounts (<a href="#mail-proxy">4.8</a>)</td></tr>
 	<tr><td>Shared folders, calendars and address books: sharing and accepting</td>

@@ -272,6 +272,22 @@ Die Zahlen sind der Stand beim Öffnen des Fensters. Bei einem Proxy-Konto besch
 
 > **Passwörter aus einem Verzeichnisdienst:** Prüft Ihr GroupWise-System die Passwörter gegen einen Verzeichnisdienst (LDAP), ändern Sie das Passwort dort; GroupWise lehnt die Änderung hier dann ab, und der Dialog zeigt die Meldung des Servers.
 
+## Erweiterte Authentifizierung (AAF)
+
+Verlangt Ihr GroupWise-System neben dem Passwort einen **zweiten Faktor** (Advanced Authentication, AAF – etwa eine Bestätigung per App, ein Einmalkennwort oder eine Push-Meldung), kommt Evolution damit zurecht. Sie müssen nichts einrichten: Evolution erkennt beim Anmelden selbst, dass der Server den zweiten Faktor verlangt, und stellt die Anmeldeart des Kontos automatisch um. Konten ohne AAF melden sich wie bisher allein mit dem Passwort an.
+
+So läuft es ab:
+
+- **Beim ersten Anmelden nach dem Start** öffnet Evolution ein Fenster mit der Anmeldeseite Ihres Access Managers und führt Sie durch den zweiten Faktor – genau wie im Browser. Nach dem Bestätigen wird **das ganze Konto mit einer einzigen Anmeldung** verbunden: Mail, Kalender, Adressbücher und die GroupWise-Einstellungen. **Ein** zweiter Faktor genügt also, nicht einer je Ordner oder Kalender.
+
+- **Das Passwort** ist dabei der erste Faktor wie gewohnt; Evolution merkt es sich im Schlüsselbund. Nur der zweite Faktor läuft über das Anmeldefenster.
+
+- **Stille Folge-Anmeldungen:** Hat Ihr Access Manager Sie kurz zuvor bestätigt (viele Systeme gewähren dafür eine Schonfrist), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine kurze Verzögerung.
+
+- **Selbstheilung:** Läuft die Sitzung nach längerer Pause ab und Sie öffnen danach einen Kalender, die Kontakte oder die GroupWise-Einstellungen, meldet sich Evolution von selbst erneut an – still, solange die Schonfrist gilt, sonst wieder mit Fenster und zweitem Faktor.
+
+> **Hinweis:** Die Anmeldeseite läuft in einem Fenster von Evolution. Deren Zertifikat muss Ihr System kennen; stammt es von einer eigenen Zertifizierungsstelle, muss diese im System hinterlegt sein. Anmeldungen ohne zweiten Faktor (nur Passwort) sind davon nicht betroffen.
+
 ## Benachrichtigung
 
 Die Registerkarte **Benachrichtigung** zeigt, wie Evolution von Änderungen im Postfach erfährt, und prüft, ob die Sofort-Meldungen des Servers ankommen. Eingeschaltet werden beide Wege in den Kontooptionen (siehe oben); die Registerkarte selbst ändert keine Einstellung des Servers.
@@ -971,6 +987,8 @@ Ein Doppelklick auf die Nachricht **Benachrichtigung über freigegebenes Adressb
 
 - **Falsches Passwort**: Evolution fragt erneut. Ein im Schlüsselbund gespeichertes Passwort können Sie in den Kontoeinstellungen ändern.
 
+- **Zweiter Faktor (AAF)**: Öffnet sich beim Anmelden ein Fenster mit der Anmeldeseite, bestätigen Sie den zweiten Faktor wie im Browser (siehe Kapitel 3, „Erweiterte Authentifizierung“). Eine kurze Verzögerung beim Öffnen von Kalender, Kontakten oder den GroupWise-Einstellungen ist normal – Evolution meldet sich dann im Hintergrund neu an. Kommt dabei eine Meldung, dass eine weitere Authentifizierung nötig ist, bestätigen Sie sie; das Fenster folgt gleich darauf.
+
 - **Server auf einem anderen Post Office**: Der POA leitet die Anmeldung von selbst an den richtigen POA weiter.
 
 ## Diagnose-Ausgaben
@@ -1030,6 +1048,7 @@ Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen 
 | GroupWise-Adressbuch, Häufige Kontakte, persönliche Adressbücher; Namensergänzung und Adressauswahl | ja, auch anlegen, umbenennen und löschen ([Kapitel 7](#adressbuecher)) |
 | Regeln einschließlich Abwesenheit; Regeln manuell ausführen | ja; besonders verschachtelte Regeln nur anzeigen ([Kapitel 3](#regeln)) |
 | Mailbox-Größe überprüfen; Passwort ändern | ja, Registerkarte „Postfach und Passwort“ ([Kapitel 3](#postfach)); Löschen oder Archivieren nach Größe gibt es dort nicht |
+| Anmeldung mit zweitem Faktor (Advanced Authentication, AAF) | ja; eine einzige Bestätigung gilt für das ganze Konto ([Kapitel 3](#aaf)) |
 | Proxy: Rechte vergeben, als Proxy in einem anderen Postfach arbeiten | ja, als Proxy-Konten ([4.8](#mail-proxy)) |
 | Freigegebene Ordner, Kalender und Adressbücher: freigeben und annehmen | ja ([4.9](#mail-freigabe), [5.8](#kal-freigabe), [Kapitel 7](#adr-freigabe)) |
 | Caching-Modus | entspricht dem Offline-Betrieb von Evolution ([4.7](#mail-offline)) |
