@@ -36,6 +36,11 @@ typedef enum {
 	E_GW_ERROR_EMPTY = 1002,		/* empty or unparsable response, retried */
 	E_GW_ERROR_NO_PASSWORD = 1003,
 	E_GW_ERROR_NOT_LOGGED_IN = 1004,
+	E_GW_ERROR_ADVANCED_AUTH_REQUIRED = 1005,	/* the post office answered the
+							 * password login with an OAuth2
+							 * redirect, but no token function
+							 * is set (a back-end process that
+							 * cannot run the second factor) */
 	E_GW_ERROR_INVALID_PASSWORD = 53273,	/* 0xD019, sent without description */
 	E_GW_ERROR_UNKNOWN_USER = 53505,	/* not on this post office */
 	E_GW_ERROR_TOO_MANY_RECORDS = 53531,
@@ -46,6 +51,21 @@ typedef enum {
 } EGwError;
 
 GQuark		e_gw_error_quark		(void);
+
+/* The authentication method set on a GroupWise source once the post office is
+ * found to use Advanced Authentication: it routes the credentials prompt to
+ * the GroupWise Advanced-Authentication implementation in the user interface,
+ * which logs in (with the second factor) and shares the resulting session. */
+#define E_GW_AUTH_METHOD_AA		"GroupWise-AdvancedAuthentication"
+
+/* Named parameter that carries the Advanced-Authentication access token from
+ * the user interface (which runs the second factor, one push) to the back-end
+ * processes. Each back-end logs in with the token itself and so gets its OWN
+ * session: a single GroupWise session does not tolerate the concurrent,
+ * cursor-based reads of several back-ends (the cursors are session-global
+ * state), so the session cannot be shared; the short-lived access token can.
+ * Delivered next to E_SOURCE_CREDENTIAL_PASSWORD (the first factor). */
+#define E_GW_CRED_TOKEN			"GroupWise-Token"
 
 /* The response element of a successful call (e.g. <getItemsResponse>). */
 typedef struct _EGwResponse EGwResponse;
@@ -80,6 +100,33 @@ typedef gboolean (*EGwCertificateFunc)		(EGwConnection *cnc,
 void		e_gw_connection_set_certificate_func
 						(EGwConnection *cnc,
 						 EGwCertificateFunc func,
+						 gpointer user_data,
+						 GDestroyNotify destroy);
+
+/* Advanced Authentication (MFA): when the post office has Advanced
+ * Authentication enabled, the login with the password returns no session but
+ * an OAuth2 redirect, i.e. @endpoint (the OSP grant endpoint), @clientid and
+ * @userid (an OSP-signed assertion of the password login). This function
+ * fetches an access token for the second factor by opening
+ *   @endpoint?response_type=token&client_id=@clientid&parameters=@userid&redirect_uri=https://localGWClient
+ * (e.g. in a browser dialog where the user confirms the second factor), and
+ * returning the token found in the redirect's fragment. The returned string is
+ * what goes into the AdvancedAuthentication login, i.e. the fragment with the
+ * access token first: "<access_token>&token_type=Bearer&expires_in=...&iss=...".
+ * Return NULL (and may set @error) to fail the login; the string is freed by
+ * the caller. Called in the request thread. Without a function an Advanced
+ * Authentication login is refused (the login then fails as before). */
+typedef gchar * (*EGwAaTokenFunc)		(EGwConnection *cnc,
+						 const gchar *endpoint,
+						 const gchar *clientid,
+						 const gchar *userid,
+						 const gchar *username,
+						 gpointer user_data,
+						 GError **error);
+
+void		e_gw_connection_set_aa_token_func
+						(EGwConnection *cnc,
+						 EGwAaTokenFunc func,
 						 gpointer user_data,
 						 GDestroyNotify destroy);
 
@@ -166,6 +213,38 @@ gboolean	e_gw_connection_login_sync	(EGwConnection *cnc,
 						 const gchar *password,
 						 GCancellable *cancellable,
 						 GError **error);
+/* Logs in with an Advanced-Authentication access token (the second factor the
+ * user interface already ran, one push). No password is kept, so this
+ * connection does not log in again by itself; a lost session travels up so the
+ * data server re-prompts and the user interface supplies a fresh token. Each
+ * back-end calls this to get its OWN session (see E_GW_CRED_TOKEN). */
+gboolean	e_gw_connection_login_aa_token_sync
+						(EGwConnection *cnc,
+						 const gchar *user,
+						 const gchar *token,
+						 GCancellable *cancellable,
+						 GError **error);
+
+/* Process-global cache for the Advanced-Authentication access token: the user
+ * interface puts the token it obtained (one push), the in-process camel mail
+ * store gets it to log in without a second prompt. Only valid within the same
+ * process; the token is returned only inside its short validity window. The
+ * returned string is owned by the caller (wipe and free it). */
+void		e_gw_connection_aa_token_cache_put
+						(const gchar *host,
+						 const gchar *user,
+						 const gchar *token);
+gchar *		e_gw_connection_aa_token_cache_get
+						(const gchar *host,
+						 const gchar *user);
+/* Blocks until a matching token is cached (the user interface completed the
+ * prompt) or @timeout_ms elapses or @cancellable is cancelled; NULL on
+ * timeout/cancel. The returned string is owned by the caller. */
+gchar *		e_gw_connection_aa_token_cache_wait
+						(const gchar *host,
+						 const gchar *user,
+						 guint timeout_ms,
+						 GCancellable *cancellable);
 void		e_gw_connection_logout_sync	(EGwConnection *cnc,
 						 GCancellable *cancellable);
 gboolean	e_gw_connection_is_logged_in	(EGwConnection *cnc);

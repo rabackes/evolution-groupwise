@@ -111,6 +111,19 @@ e_groupwise_ui_lookup_password_sync (ESourceRegistry *registry,
 	return password;
 }
 
+static gboolean
+source_uses_aa (ESource *source)
+{
+	ESourceAuthentication *auth;
+
+	if (!source || !e_source_has_extension (source, E_SOURCE_EXTENSION_AUTHENTICATION))
+		return FALSE;
+
+	auth = e_source_get_extension (source, E_SOURCE_EXTENSION_AUTHENTICATION);
+
+	return g_strcmp0 (e_source_authentication_get_method (auth), E_GW_AUTH_METHOD_AA) == 0;
+}
+
 static EGwConnection *
 connect_account_sync (ESourceRegistry *registry,
 		      ESource *account_source,
@@ -119,11 +132,13 @@ connect_account_sync (ESourceRegistry *registry,
 		      GError **error)
 {
 	CamelGroupwiseSettings *settings;
+	CamelNetworkSettings *network;
 	ENamedParameters *credentials;
 	ESourceAuthenticationResult result = E_SOURCE_AUTHENTICATION_ERROR;
-	ESource *collection;
+	ESource *collection, *cred_source;
 	EGwConnection *cnc;
-	gchar *password, *proxy;
+	gchar *password, *proxy, *aa_host, *aa_user, *aa_token;
+	gboolean had_token;
 
 	collection = e_source_registry_find_extension (registry, account_source, E_SOURCE_EXTENSION_COLLECTION);
 	password = e_groupwise_ui_lookup_password_sync (registry, account_source, cancellable);
@@ -146,11 +161,52 @@ connect_account_sync (ESourceRegistry *registry,
 	e_named_parameters_set (credentials, E_SOURCE_CREDENTIAL_PASSWORD, password);
 	e_util_safe_free_string (password);
 
+	cred_source = collection ? collection : account_source;
+
+	/* Advanced Authentication: add the access token the user interface
+	 * obtained (one push), so this connection logs in with it like the
+	 * back-ends and mail store do. Runs in the Evolution UI process, so the
+	 * in-process token cache is shared. Without a (fresh) token the login
+	 * falls back to the password, which an AA post office refuses. */
+	network = CAMEL_NETWORK_SETTINGS (settings);
+	aa_host = camel_network_settings_dup_host (network);
+	aa_user = camel_network_settings_dup_user (network);
+	aa_token = e_gw_connection_aa_token_cache_get (aa_host, aa_user);
+	had_token = aa_token != NULL;
+
+	if (aa_token) {
+		e_named_parameters_set (credentials, E_GW_CRED_TOKEN, aa_token);
+		e_util_safe_free_string (aa_token);
+	}
+
 	/* A proxy account: the settings of the other mailbox, in a proxy login.
 	 * The trust in the server certificate is kept in the collection. */
 	proxy = camel_groupwise_settings_dup_proxy (settings);
-	cnc = e_gw_backend_connect_sync (registry, collection ? collection : account_source, settings, proxy, credentials, &result,
+	cnc = e_gw_backend_connect_sync (registry, cred_source, settings, proxy, credentials, &result,
 		NULL, NULL, cancellable, error);
+
+	/* No usable token and Advanced Authentication is in play: ask the
+	 * credentials prompter to run the second factor (one push, or silent
+	 * under grace), wait for the token it caches, then try once more. This
+	 * is the fallback when the settings are opened long after the last
+	 * login, with the token already expired. */
+	if (!cnc && !had_token && result == E_SOURCE_AUTHENTICATION_REJECTED && source_uses_aa (cred_source)) {
+		g_clear_error (error);
+		if (e_source_invoke_credentials_required_sync (cred_source,
+			E_SOURCE_CREDENTIALS_REASON_REQUIRED, NULL, 0, NULL, cancellable, NULL)) {
+			aa_token = e_gw_connection_aa_token_cache_wait (aa_host, aa_user, 120000, cancellable);
+			if (aa_token) {
+				e_named_parameters_set (credentials, E_GW_CRED_TOKEN, aa_token);
+				e_util_safe_free_string (aa_token);
+				result = E_SOURCE_AUTHENTICATION_ERROR;
+				cnc = e_gw_backend_connect_sync (registry, cred_source, settings, proxy, credentials, &result,
+					NULL, NULL, cancellable, error);
+			}
+		}
+	}
+
+	g_free (aa_host);
+	g_free (aa_user);
 	e_named_parameters_free (credentials);
 	g_object_unref (settings);
 	g_clear_object (&collection);

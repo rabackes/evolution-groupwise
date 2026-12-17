@@ -429,8 +429,25 @@ camel_groupwise_store_open_proxy_connection_sync (CamelGroupwiseStore *store,
 	e_gw_connection_set_certificate_func (cnc, groupwise_store_accept_certificate, service, NULL);
 	e_gw_connection_set_proxy (cnc, proxy);
 	if (!e_gw_connection_login_sync (cnc, user, password, cancellable, &local_error)) {
-		propagate_gw_error (error, local_error);
-		g_clear_object (&cnc);
+		gchar *token = NULL;
+
+		/* Advanced Authentication: use the token the user interface already
+		 * obtained (one push), the same way the main store does. */
+		if (g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_ADVANCED_AUTH_REQUIRED))
+			token = e_gw_connection_aa_token_cache_get (host, user);
+
+		if (token) {
+			g_clear_error (&local_error);
+			if (!e_gw_connection_login_aa_token_sync (cnc, user, token, cancellable, &local_error)) {
+				propagate_gw_error (error, local_error);
+				g_clear_object (&cnc);
+			}
+			memset (token, 0, strlen (token));
+			g_free (token);
+		} else {
+			propagate_gw_error (error, local_error);
+			g_clear_object (&cnc);
+		}
 	}
 
 	g_free (host);
@@ -476,19 +493,46 @@ groupwise_store_authenticate_sync (CamelService *service,
 	e_gw_connection_set_proxy (cnc, proxy);
 
 	if (!e_gw_connection_login_sync (cnc, user, password, cancellable, &local_error)) {
-		g_object_unref (cnc);
-		g_free (host);
-		g_free (user);
-		g_free (proxy);
+		gboolean aa = g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_ADVANCED_AUTH_REQUIRED);
+		gboolean recovered = FALSE;
 
-		g_debug ("authenticate: login failed: %s", local_error->message);
-		if (g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_INVALID_PASSWORD)) {
-			g_error_free (local_error);
-			return CAMEL_AUTHENTICATION_REJECTED;
+		/* Advanced Authentication: the first-factor password is not enough.
+		 * The user interface already ran the second factor (one push) and
+		 * stashed the access token in this process; log in with it to get
+		 * our own session (the mail store runs in the Evolution UI process,
+		 * so the token cache is shared with the credentials prompter). */
+		if (aa) {
+			gchar *token = e_gw_connection_aa_token_cache_get (host, user);
+
+			g_clear_error (&local_error);
+			if (token) {
+				recovered = e_gw_connection_login_aa_token_sync (cnc, user, token, cancellable, &local_error);
+				memset (token, 0, strlen (token));
+				g_free (token);
+				if (!recovered)
+					g_clear_error (&local_error);	/* stale token: re-prompt */
+			}
 		}
 
-		propagate_gw_error (error, local_error);
-		return CAMEL_AUTHENTICATION_ERROR;
+		if (!recovered) {
+			g_object_unref (cnc);
+			g_free (host);
+			g_free (user);
+			g_free (proxy);
+
+			/* No (valid) token yet, or a wrong first-factor password:
+			 * REJECTED makes Evolution re-prompt the collection. For AA
+			 * that runs Advanced Authentication and refills the token
+			 * cache, so the next attempt succeeds without a second push. */
+			if (aa || g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_INVALID_PASSWORD)) {
+				g_clear_error (&local_error);
+				return CAMEL_AUTHENTICATION_REJECTED;
+			}
+
+			g_debug ("authenticate: login failed: %s", local_error ? local_error->message : "?");
+			propagate_gw_error (error, local_error);
+			return CAMEL_AUTHENTICATION_ERROR;
+		}
 	}
 
 	g_free (host);

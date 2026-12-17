@@ -4,7 +4,7 @@ pkg_get_variable(EVOLUTION_PREFIX evolution-shell-3.0 prefix)
 file(RELATIVE_PATH _evolution_moduledir_rel "${EVOLUTION_PREFIX}" "${EVOLUTION_MODULEDIR}")
 set(GW_EVOLUTION_MODULEDIR "${CMAKE_INSTALL_PREFIX}/${_evolution_moduledir_rel}")
 
-add_library(module-groupwise-configuration MODULE module-groupwise-configuration.c e-groupwise-source-config.c)
+add_library(module-groupwise-configuration MODULE module-groupwise-configuration.c e-groupwise-source-config.c e-groupwise-credentials-prompter-impl-aa.c)
 set_target_properties(module-groupwise-configuration PROPERTIES PREFIX "")
 
 # The mail view actions use the EUIManager of Evolution 3.56 (before: GtkUIManager)
@@ -19,6 +19,6 @@ if(EVOLUTION_SHELL_VERSION VERSION_GREATER_EQUAL 3.55.1)
 else()
 	message(STATUS "Evolution ${EVOLUTION_SHELL_VERSION}: no GroupWise actions in the mail view (need 3.56)")
 endif()
-target_link_libraries(module-groupwise-configuration PRIVATE egroupwise-eds PkgConfig::EVOLUTION_MAIL PkgConfig::EVOLUTION_SHELL PkgConfig::EVOLUTION_CALENDAR PkgConfig::EBOOK)
+target_link_libraries(module-groupwise-configuration PRIVATE egroupwise-eds PkgConfig::EVOLUTION_MAIL PkgConfig::EVOLUTION_SHELL PkgConfig::EVOLUTION_CALENDAR PkgConfig::EBOOK PkgConfig::EDATASERVERUI PkgConfig::WEBKIT2GTK)
 
 install(TARGETS module-groupwise-configuration LIBRARY DESTINATION "${GW_EVOLUTION_MODULEDIR}")

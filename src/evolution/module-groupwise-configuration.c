@@ -36,6 +36,7 @@
 #include <mail/e-mail-config-receiving-page.h>
 #include <mail/e-mail-config-service-backend.h>
 
+#include "e-groupwise-credentials-prompter-impl-aa.h"
 #include "e-groupwise-mail-ui.h"
 #include "e-groupwise-name-selector.h"
 #include "e-groupwise-new-item.h"
@@ -297,6 +298,8 @@ e_module_load (GTypeModule *type_module)
 
 	e_mail_config_groupwise_backend_register_type (type_module);
 	e_groupwise_source_config_type_register (type_module);
+	/* The Advanced-Authentication credentials prompter (GroupWise MFA) */
+	e_groupwise_credentials_prompter_impl_aa_type_register (type_module);
 #ifdef GW_HAVE_MAIL_UI
 	e_groupwise_mail_ui_type_register (type_module);
 	e_groupwise_name_selector_type_register (type_module);

@@ -103,6 +103,34 @@ accept_certificate (EGwConnection *cnc,
 	return trusted;
 }
 
+/* Switches the GroupWise source (or its collection) to the Advanced-
+ * Authentication method, so the next credentials prompt is served by the
+ * implementation in the user interface. Best effort: a failure only means the
+ * login stays unresolved and the user is asked again. */
+static void
+e_gw_backend_ensure_aa_method (ESourceRegistry *registry,
+			       ESource *source)
+{
+	ESource *auth_source = NULL;
+	ESourceAuthentication *auth_ext;
+
+	if (e_source_has_extension (source, E_SOURCE_EXTENSION_AUTHENTICATION))
+		auth_source = g_object_ref (source);
+	else if (registry)
+		auth_source = e_source_registry_find_extension (registry, source, E_SOURCE_EXTENSION_AUTHENTICATION);
+
+	if (!auth_source)
+		return;
+
+	auth_ext = e_source_get_extension (auth_source, E_SOURCE_EXTENSION_AUTHENTICATION);
+	if (g_strcmp0 (e_source_authentication_get_method (auth_ext), E_GW_AUTH_METHOD_AA) != 0) {
+		e_source_authentication_set_method (auth_ext, E_GW_AUTH_METHOD_AA);
+		e_source_write_sync (auth_source, NULL, NULL);
+	}
+
+	g_object_unref (auth_source);
+}
+
 EGwConnection *
 e_gw_backend_connect_sync (ESourceRegistry *registry,
 			   ESource *source,
@@ -119,19 +147,54 @@ e_gw_backend_connect_sync (ESourceRegistry *registry,
 	EGwConnection *cnc;
 	TrustData *trust;
 	GError *local_error = NULL;
-	const gchar *password;
+	const gchar *password, *token;
+	gboolean logged_in;
 	gchar *host, *user;
 
 	g_return_val_if_fail (out_result != NULL, NULL);
 
+	host = camel_network_settings_dup_host (network);
+	user = camel_network_settings_dup_user (network);
+
+	/* Advanced Authentication: the user interface ran the second factor
+	 * (one push) and shares the access token here; this back-end logs in
+	 * with it to get its OWN session (a single session cannot be shared
+	 * across back-ends because the cursors are session-global state). */
+	token = credentials ? e_named_parameters_get (credentials, E_GW_CRED_TOKEN) : NULL;
+	if (token && *token) {
+		cnc = e_gw_connection_new (host, camel_network_settings_get_port (network),
+			camel_network_settings_get_security_method (network) != CAMEL_NETWORK_SECURITY_METHOD_NONE);
+
+		trust = g_new0 (TrustData, 1);
+		trust->registry = registry ? g_object_ref (registry) : NULL;
+		trust->source = g_object_ref (source);
+		trust->host = g_strdup (host);
+		e_gw_connection_set_certificate_func (cnc, accept_certificate, trust, (GDestroyNotify) trust_data_free);
+		e_gw_connection_set_proxy (cnc, proxy);
+
+		if (e_gw_connection_login_aa_token_sync (cnc, user, token, cancellable, &local_error)) {
+			*out_result = E_SOURCE_AUTHENTICATION_ACCEPTED;
+		} else {
+			/* The token is spent or expired. REJECTED (not REQUIRED) so the
+			 * data server really prompts our implementation for a fresh
+			 * token instead of silently re-supplying the stale one. */
+			*out_result = E_SOURCE_AUTHENTICATION_REJECTED;
+			g_clear_error (&local_error);
+			g_clear_object (&cnc);
+		}
+
+		g_free (host);
+		g_free (user);
+		return cnc;
+	}
+
 	password = credentials ? e_named_parameters_get (credentials, E_SOURCE_CREDENTIAL_PASSWORD) : NULL;
 	if (!password || !*password) {
 		*out_result = E_SOURCE_AUTHENTICATION_REQUIRED;
+		g_free (host);
+		g_free (user);
 		return NULL;
 	}
-
-	host = camel_network_settings_dup_host (network);
-	user = camel_network_settings_dup_user (network);
 
 	cnc = e_gw_connection_new (host, camel_network_settings_get_port (network),
 		camel_network_settings_get_security_method (network) != CAMEL_NETWORK_SECURITY_METHOD_NONE);
@@ -143,8 +206,23 @@ e_gw_backend_connect_sync (ESourceRegistry *registry,
 	e_gw_connection_set_certificate_func (cnc, accept_certificate, trust, (GDestroyNotify) trust_data_free);
 	e_gw_connection_set_proxy (cnc, proxy);
 
-	if (e_gw_connection_login_sync (cnc, user, password, cancellable, &local_error)) {
+	logged_in = e_gw_connection_login_sync (cnc, user, password, cancellable, &local_error);
+	if (logged_in) {
 		*out_result = E_SOURCE_AUTHENTICATION_ACCEPTED;
+	} else if (g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_ADVANCED_AUTH_REQUIRED)) {
+		/* The post office uses Advanced Authentication. Switch this
+		 * source to the Advanced-Authentication method so the next
+		 * credentials prompt is handled by the user interface, which
+		 * can run the second factor and share the session. */
+		e_gw_backend_ensure_aa_method (registry, source);
+		/* REJECTED (not REQUIRED): the stored password alone cannot log in
+		 * (the post office wants the second factor), so the data server
+		 * must prompt our implementation instead of re-supplying the
+		 * password in a loop. Our implementation runs the second factor
+		 * and returns a session. */
+		*out_result = E_SOURCE_AUTHENTICATION_REJECTED;
+		g_clear_error (&local_error);
+		g_clear_object (&cnc);
 	} else {
 		gchar *pem = NULL;
 		GTlsCertificateFlags errors = 0;

@@ -70,6 +70,10 @@ struct _EGwConnection {
 	EGwCertificateFunc certificate_func;
 	gpointer certificate_data;
 	GDestroyNotify certificate_destroy;
+
+	EGwAaTokenFunc aa_token_func;		/* Advanced Authentication (MFA) token provider */
+	gpointer aa_token_data;
+	GDestroyNotify aa_token_destroy;
 	GTlsCertificate *accepted_certificate;
 	gchar *refused_pem;
 	GTlsCertificateFlags refused_errors;
@@ -623,6 +627,7 @@ static EGwResponse *
 post_request_once (EGwConnection *cnc,
 	      const gchar *action,
 	      const gchar *inner_xml,
+	      const gchar *raw_body,
 	      gboolean with_session,
 	      EGwResponse **failed_response,
 	      GCancellable *cancellable,
@@ -636,12 +641,18 @@ post_request_once (EGwConnection *cnc,
 	gint64 code = 0;
 	gchar *description = NULL;
 
-	envelope = g_string_new (ENVELOPE_START);
-	if (with_session && cnc->session)
-		e_gw_xml_add_leaf (envelope, "session", cnc->session);
-	g_string_append (envelope, ENVELOPE_BODY);
-	g_string_append_printf (envelope, "<%sRequest>%s</%sRequest>", action, inner_xml ? inner_xml : "", action);
-	g_string_append (envelope, ENVELOPE_END);
+	if (raw_body) {
+		/* A complete, ready-made envelope (used for the Advanced
+		 * Authentication login, which needs the modern namespaces). */
+		envelope = g_string_new (raw_body);
+	} else {
+		envelope = g_string_new (ENVELOPE_START);
+		if (with_session && cnc->session)
+			e_gw_xml_add_leaf (envelope, "session", cnc->session);
+		g_string_append (envelope, ENVELOPE_BODY);
+		g_string_append_printf (envelope, "<%sRequest>%s</%sRequest>", action, inner_xml ? inner_xml : "", action);
+		g_string_append (envelope, ENVELOPE_END);
+	}
 	payload = g_string_free_to_bytes (envelope);
 	soap_action = g_strconcat (action, "Request", NULL);
 
@@ -751,7 +762,7 @@ post_request (EGwConnection *cnc,
 
 	for (attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 		g_clear_error (&local_error);
-		response = post_request_once (cnc, action, inner_xml, with_session, failed_response, cancellable, &local_error);
+		response = post_request_once (cnc, action, inner_xml, NULL, with_session, failed_response, cancellable, &local_error);
 
 		if (response || !g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_EMPTY) ||
 		    g_cancellable_is_cancelled (cancellable))
@@ -767,6 +778,76 @@ post_request (EGwConnection *cnc,
 
 	if (local_error)
 		g_propagate_error (error, local_error);
+
+	return response;
+}
+
+/* The Advanced Authentication (MFA) login: a second login that carries the
+ * OAuth2 access token obtained for the second factor. GroupWise Web sends
+ * this with the modern SOAP namespaces, so a ready-made envelope is used
+ * (raw_body) instead of the connection's usual one. SSL is already on from
+ * the preceding password login. The token is secret and is wiped afterwards. */
+static EGwResponse *
+post_aa_login (EGwConnection *cnc,
+	       const gchar *username,
+	       const gchar *token,
+	       GCancellable *cancellable,
+	       GError **error)
+{
+	GString *body;
+	gchar *esc_user, *esc_token;
+	EGwResponse *response = NULL;
+	GError *local_error = NULL;
+	guint attempt;
+	const gchar *version;
+
+	esc_user = g_markup_escape_text (username ? username : "", -1);
+	esc_token = g_markup_escape_text (token ? token : "", -1);
+	version = g_getenv ("GROUPWISE_SOAP_VERSION");
+	if (!version)
+		version = E_GW_SOAP_VERSION;
+
+	body = g_string_new (
+		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+		"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+		"<SOAP-ENV:Header/><SOAP-ENV:Body>"
+		"<ns1:loginRequest xmlns:ns1=\"http://schemas.novell.com/2005/01/GroupWise/groupwise.wsdl\">"
+		"<ns1:auth xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"AdvancedAuthentication\">");
+	g_string_append_printf (body,
+		"<ns2:username xmlns:ns2=\"http://schemas.novell.com/2005/01/GroupWise/types\">%s</ns2:username>"
+		"<ns2:token xmlns:ns2=\"http://schemas.novell.com/2005/01/GroupWise/types\">%s</ns2:token>",
+		esc_user, esc_token);
+	g_string_append (body, "</ns1:auth>");
+	if (*version)
+		g_string_append_printf (body, "<ns1:version>%s</ns1:version>", version);
+	g_string_append_printf (body, "<ns1:application>%s</ns1:application>", APPLICATION);
+	g_string_append (body,
+		"<ns1:userid>true</ns1:userid><ns1:system>true</ns1:system>"
+		"</ns1:loginRequest></SOAP-ENV:Body></SOAP-ENV:Envelope>");
+
+	g_free (esc_user);
+
+	for (attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+		g_clear_error (&local_error);
+		response = post_request_once (cnc, "login", NULL, body->str, FALSE, NULL, cancellable, &local_error);
+		if (response || !g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_EMPTY) ||
+		    g_cancellable_is_cancelled (cancellable))
+			break;
+	}
+
+	/* The token is part of the request; do not leave it in freed memory */
+	memset (body->str, 0, body->len);
+	g_string_free (body, TRUE);
+	memset (esc_token, 0, strlen (esc_token));
+	g_free (esc_token);
+
+	if (local_error) {
+		g_debug ("AdvancedAuthentication login %s://%s:%u: error %d: %s", cnc->use_ssl ? "https" : "http",
+			cnc->host, cnc->port, local_error->code, local_error->message);
+		g_propagate_error (error, local_error);
+	} else {
+		g_debug ("AdvancedAuthentication login %s://%s:%u: ok", cnc->use_ssl ? "https" : "http", cnc->host, cnc->port);
+	}
 
 	return response;
 }
@@ -819,7 +900,7 @@ login_locked (EGwConnection *cnc,
 		 * with the password. A request without anything secret first
 		 * switches the connection to SSL then. */
 		if (!cnc->use_ssl) {
-			EGwResponse *probe = post_request_once (cnc, "getTimestamp", NULL, FALSE, NULL, cancellable, NULL);
+			EGwResponse *probe = post_request_once (cnc, "getTimestamp", NULL, NULL, FALSE, NULL, cancellable, NULL);
 
 			if (probe)
 				e_gw_response_free (probe);
@@ -866,6 +947,70 @@ login_locked (EGwConnection *cnc,
 
 	node = e_gw_response_get_node (response);
 	cnc->session = e_gw_xml_dup_text (node, "session");
+	if (!cnc->session || !*cnc->session) {
+		/* Advanced Authentication (MFA): the post office answers the
+		 * password login not with a session but with an OAuth2 redirect
+		 * (endpoint/clientid/userid). The token function fetches the
+		 * access token (second factor), then a second login carries it. */
+		gchar *clientid = e_gw_xml_dup_text (node, "data/clientid");
+		gchar *endpoint = e_gw_xml_dup_text (node, "data/endpoint");
+		gchar *userid = e_gw_xml_dup_text (node, "data/userid");
+
+		if (clientid && *clientid && endpoint && *endpoint && cnc->aa_token_func) {
+			GError *aa_error = NULL;
+			gchar *token;
+
+			e_gw_response_free (response);
+			response = NULL;
+
+			token = cnc->aa_token_func (cnc, endpoint, clientid, userid, cnc->login_user, cnc->aa_token_data, &aa_error);
+			if (!token) {
+				clear_user_info (cnc);
+				g_free (clientid);
+				g_free (endpoint);
+				g_free (userid);
+				if (aa_error)
+					g_propagate_error (error, aa_error);
+				else
+					g_set_error_literal (error, E_GW_ERROR, E_GW_ERROR_NOT_LOGGED_IN,
+						_("Advanced Authentication returned no token"));
+				return FALSE;
+			}
+
+			response = post_aa_login (cnc, cnc->login_user, token, cancellable, error);
+			memset (token, 0, strlen (token));
+			g_free (token);
+			g_free (clientid);
+			g_free (endpoint);
+			g_free (userid);
+
+			if (!response) {
+				clear_user_info (cnc);
+				return FALSE;
+			}
+			node = e_gw_response_get_node (response);
+			g_free (cnc->session);
+			cnc->session = e_gw_xml_dup_text (node, "session");
+		} else {
+			gboolean aa_wanted = clientid && *clientid && endpoint && *endpoint;
+
+			g_free (clientid);
+			g_free (endpoint);
+			g_free (userid);
+
+			if (aa_wanted) {
+				/* Advanced Authentication is needed but this
+				 * connection has no token function (a headless
+				 * back-end): report it so the caller can let the
+				 * user interface log in and share the session. */
+				g_set_error_literal (error, E_GW_ERROR, E_GW_ERROR_ADVANCED_AUTH_REQUIRED,
+					_("Advanced Authentication is required"));
+				clear_user_info (cnc);
+				e_gw_response_free (response);
+				return FALSE;
+			}
+		}
+	}
 	if (!cnc->session || !*cnc->session) {
 		g_set_error_literal (error, E_GW_ERROR, E_GW_ERROR_XML, _("The server returned no session"));
 		clear_user_info (cnc);
@@ -919,6 +1064,8 @@ e_gw_connection_finalize (GObject *object)
 	clear_credentials (cnc);
 	if (cnc->certificate_destroy)
 		cnc->certificate_destroy (cnc->certificate_data);
+	if (cnc->aa_token_destroy)
+		cnc->aa_token_destroy (cnc->aa_token_data);
 	g_clear_object (&cnc->accepted_certificate);
 	g_free (cnc->refused_pem);
 	g_free (cnc->proxy);
@@ -988,6 +1135,22 @@ e_gw_connection_set_certificate_func (EGwConnection *cnc,
 	cnc->certificate_func = func;
 	cnc->certificate_data = user_data;
 	cnc->certificate_destroy = destroy;
+}
+
+void
+e_gw_connection_set_aa_token_func (EGwConnection *cnc,
+				   EGwAaTokenFunc func,
+				   gpointer user_data,
+				   GDestroyNotify destroy)
+{
+	g_return_if_fail (E_IS_GW_CONNECTION (cnc));
+
+	if (cnc->aa_token_destroy)
+		cnc->aa_token_destroy (cnc->aa_token_data);
+
+	cnc->aa_token_func = func;
+	cnc->aa_token_data = user_data;
+	cnc->aa_token_destroy = destroy;
 }
 
 void
@@ -1158,6 +1321,166 @@ e_gw_connection_login_sync (EGwConnection *cnc,
 	g_rec_mutex_unlock (&cnc->lock);
 
 	return success;
+}
+
+/* --- Process-global Advanced-Authentication token cache -----------------
+ * The user interface runs the second factor once (one push) and stashes the
+ * resulting short-lived access token here, so the in-process camel mail store
+ * can log in with it too without a second prompt. Only the user-interface
+ * process ever puts a token; the data-server factories get theirs through the
+ * credentials channel instead, so their cache stays empty. A token is handed
+ * out only inside its validity window. */
+static GMutex gw_aa_cache_lock;
+static GCond gw_aa_cache_cond;		/* signalled whenever a token is put */
+static gchar *gw_aa_cache_key;		/* "host\nuser" the token belongs to */
+static gchar *gw_aa_cache_token;
+static gint64 gw_aa_cache_stamp_us;	/* g_get_monotonic_time() when put */
+
+#define GW_AA_TOKEN_MAX_AGE_US (110 * G_USEC_PER_SEC)	/* token lives ~120 s */
+
+static gchar *
+gw_aa_cache_key_new (const gchar *host,
+		     const gchar *user)
+{
+	return g_strdup_printf ("%s\n%s", host ? host : "", user ? user : "");
+}
+
+static void
+gw_aa_cache_clear_token (void)
+{
+	if (gw_aa_cache_token) {
+		memset (gw_aa_cache_token, 0, strlen (gw_aa_cache_token));
+		g_free (gw_aa_cache_token);
+		gw_aa_cache_token = NULL;
+	}
+	g_clear_pointer (&gw_aa_cache_key, g_free);
+}
+
+void
+e_gw_connection_aa_token_cache_put (const gchar *host,
+				    const gchar *user,
+				    const gchar *token)
+{
+	g_mutex_lock (&gw_aa_cache_lock);
+	gw_aa_cache_clear_token ();
+	if (token && *token) {
+		gw_aa_cache_key = gw_aa_cache_key_new (host, user);
+		gw_aa_cache_token = g_strdup (token);
+		gw_aa_cache_stamp_us = g_get_monotonic_time ();
+		g_cond_broadcast (&gw_aa_cache_cond);
+	}
+	g_mutex_unlock (&gw_aa_cache_lock);
+}
+
+gchar *
+e_gw_connection_aa_token_cache_get (const gchar *host,
+				    const gchar *user)
+{
+	gchar *key, *token = NULL;
+
+	g_mutex_lock (&gw_aa_cache_lock);
+	key = gw_aa_cache_key_new (host, user);
+	if (gw_aa_cache_token && gw_aa_cache_key &&
+	    g_strcmp0 (key, gw_aa_cache_key) == 0 &&
+	    g_get_monotonic_time () - gw_aa_cache_stamp_us < GW_AA_TOKEN_MAX_AGE_US)
+		token = g_strdup (gw_aa_cache_token);
+	else if (gw_aa_cache_token)
+		gw_aa_cache_clear_token ();	/* expired or for another user */
+	g_free (key);
+	g_mutex_unlock (&gw_aa_cache_lock);
+
+	return token;
+}
+
+gchar *
+e_gw_connection_aa_token_cache_wait (const gchar *host,
+				     const gchar *user,
+				     guint timeout_ms,
+				     GCancellable *cancellable)
+{
+	gchar *key, *token = NULL;
+	gint64 deadline = g_get_monotonic_time () + (gint64) timeout_ms * 1000;
+
+	g_mutex_lock (&gw_aa_cache_lock);
+	key = gw_aa_cache_key_new (host, user);
+
+	while (!g_cancellable_is_cancelled (cancellable)) {
+		if (gw_aa_cache_token && gw_aa_cache_key &&
+		    g_strcmp0 (key, gw_aa_cache_key) == 0 &&
+		    g_get_monotonic_time () - gw_aa_cache_stamp_us < GW_AA_TOKEN_MAX_AGE_US) {
+			token = g_strdup (gw_aa_cache_token);
+			break;
+		}
+		/* Wait for the next put (user interface completing the prompt),
+		 * but wake up regularly so cancellation is honoured. */
+		if (!g_cond_wait_until (&gw_aa_cache_cond, &gw_aa_cache_lock,
+			MIN (deadline, g_get_monotonic_time () + 250 * 1000)) &&
+		    g_get_monotonic_time () >= deadline)
+			break;	/* timed out */
+	}
+
+	g_free (key);
+	g_mutex_unlock (&gw_aa_cache_lock);
+
+	return token;
+}
+
+gboolean
+e_gw_connection_login_aa_token_sync (EGwConnection *cnc,
+				     const gchar *user,
+				     const gchar *token,
+				     GCancellable *cancellable,
+				     GError **error)
+{
+	EGwResponse *response;
+	xmlNode *node;
+
+	g_return_val_if_fail (E_IS_GW_CONNECTION (cnc), FALSE);
+
+	if (!token || !*token) {
+		g_set_error_literal (error, E_GW_ERROR, E_GW_ERROR_NOT_LOGGED_IN, _("No authentication token"));
+		return FALSE;
+	}
+
+	g_rec_mutex_lock (&cnc->lock);
+
+	clear_user_info (cnc);
+	clear_credentials (cnc);
+
+	/* No password is kept: the second factor was already run in the user
+	 * interface. The relogin guard (call_sync) checks login_password, which
+	 * stays NULL, so this connection never logs in by itself; a lost session
+	 * travels up and the data server asks for a fresh token. */
+	cnc->login_user = g_strdup (user);
+
+	response = post_aa_login (cnc, user, token, cancellable, error);
+	if (!response) {
+		clear_credentials (cnc);
+		g_rec_mutex_unlock (&cnc->lock);
+		return FALSE;
+	}
+
+	node = e_gw_response_get_node (response);
+	cnc->session = e_gw_xml_dup_text (node, "session");
+	if (!cnc->session || !*cnc->session) {
+		g_set_error_literal (error, E_GW_ERROR, E_GW_ERROR_XML, _("The server returned no session"));
+		clear_user_info (cnc);
+		clear_credentials (cnc);
+		e_gw_response_free (response);
+		g_rec_mutex_unlock (&cnc->lock);
+		return FALSE;
+	}
+
+	cnc->user_name = e_gw_xml_dup_text (node, "userinfo/name");
+	cnc->user_email = e_gw_xml_dup_text (node, "userinfo/email");
+	cnc->user_id = e_gw_xml_dup_text (node, "userinfo/userid");
+	cnc->user_uuid = e_gw_xml_dup_text (node, "userinfo/uuid");
+	cnc->server_version = e_gw_xml_dup_text (node, "gwVersion");
+
+	e_gw_response_free (response);
+	g_rec_mutex_unlock (&cnc->lock);
+
+	return TRUE;
 }
 
 void
