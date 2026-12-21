@@ -10,7 +10,7 @@
 #
 
 Name:           evolution-groupwise
-Version:        1.3.0
+Version:        1.3.1
 Release:        0
 Summary:        GroupWise mailboxes in Evolution
 License:        LGPL-2.1-or-later
@@ -101,6 +101,16 @@ line tool.
 %endif
 
 %changelog
+* Mon Dec 21 2026 Rainer Backes <rbackes@bond.de> - 1.3.1-0
+- With Advanced Authentication, logins no longer trigger the smartphone
+  push of the default chain by themselves: the identity provider's
+  window shows the chain chooser first, as in GroupWise Web and the
+  GroupWise client (1.3.0 sent one push per login, a push storm for
+  accounts with a smartphone chain).
+- One second factor covers the whole account again: right after it, all
+  GroupWise calendars, task/memo lists and address books of the account
+  are connected, so opening one later no longer asks again.
+
 * Wed Dec 17 2026 Rainer Backes <rbackes@bond.de> - 1.3.0-0
 - GroupWise post offices with Advanced Authentication (a second factor
   besides the password) are supported. Evolution detects it and switches

@@ -13,7 +13,7 @@ Benutzerhandbuch
 
 GroupWise-Postfächer in Evolution: E-Mail, Adressbücher, Kalender, Aufgaben und Notizen über die SOAP-Schnittstelle des GroupWise Post Office Agent.
 
-Version 1.3.0 · Dezember 2026 bond Software Entwicklung GmbH Lizenz: GNU Lesser General Public License 2.1 oder neuer
+Version 1.3.1 · Dezember 2026 bond Software Entwicklung GmbH Lizenz: GNU Lesser General Public License 2.1 oder neuer
 
 # 1 Überblick
 
@@ -73,14 +73,14 @@ In diesem Handbuch stehen die Bezeichnungen von Evolution; wo es der Klarheit di
 Für openSUSE und Fedora gibt es RPM-Pakete, für Debian und Ubuntu ein .deb-Paket. Installieren Sie das Paket mit der Paketverwaltung Ihres Systems, zum Beispiel unter openSUSE:
 
 ```
-sudo zypper install ./evolution-groupwise-1.3.0-0.x86_64.rpm \
-                    ./evolution-groupwise-lang-1.3.0-0.noarch.rpm
+sudo zypper install ./evolution-groupwise-1.3.1-0.x86_64.rpm \
+                    ./evolution-groupwise-lang-1.3.1-0.noarch.rpm
 ```
 
 oder unter Debian/Ubuntu:
 
 ```
-sudo apt install ./evolution-groupwise_1.3.0_amd64.deb
+sudo apt install ./evolution-groupwise_1.3.1_amd64.deb
 ```
 
 Das Paket `evolution-groupwise-lang` enthält die deutsche Übersetzung (zurzeit; weitere Sprachen folgen). Starten Sie danach Evolution und die Hintergrunddienste neu, am einfachsten durch Ab- und Anmelden oder mit:
@@ -91,12 +91,12 @@ evolution --force-shutdown
 
 ## Installation als Flatpak
 
-Auf jeder Distribution läuft die Flatpak-Fassung. Sie ist eine Erweiterung für das Evolution von [Flathub](https://flathub.org/apps/org.gnome.Evolution): Evolution selbst kommt von Flathub und wird dort aktualisiert; die Erweiterung liegt als Datei `evolution-groupwise-1.3.0.flatpak` beim Release. Installieren Sie beides für Ihren Benutzer, zuerst Evolution, dann die Erweiterung:
+Auf jeder Distribution läuft die Flatpak-Fassung. Sie ist eine Erweiterung für das Evolution von [Flathub](https://flathub.org/apps/org.gnome.Evolution): Evolution selbst kommt von Flathub und wird dort aktualisiert; die Erweiterung liegt als Datei `evolution-groupwise-1.3.1.flatpak` beim Release. Installieren Sie beides für Ihren Benutzer, zuerst Evolution, dann die Erweiterung:
 
 ```
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.gnome.Evolution
-flatpak install --user ./evolution-groupwise-1.3.0.flatpak
+flatpak install --user ./evolution-groupwise-1.3.1.flatpak
 ```
 
 Starten Sie dann Evolution aus dem Anwendungsmenü oder mit `flatpak run org.gnome.Evolution`. Entfernen lässt sich die Erweiterung mit `flatpak uninstall --user org.gnome.Evolution.Extension.evolution-groupwise`.
@@ -1024,7 +1024,7 @@ gw-cli items ORDNER-ID 20
 
 # 10 Vergleich mit dem GroupWise-Client
 
-Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen von Evolution mit evolution-groupwise gegenüber. Sie folgt dem Aufbau des *GroupWise Client User Guide* (GroupWise 26, April 2026) und gibt den Stand von **Version 1.3.0** wieder; sie wird mit jeder Version fortgeschrieben.
+Diese Übersicht stellt die Funktionen des GroupWise-Clients für Windows denen von Evolution mit evolution-groupwise gegenüber. Sie folgt dem Aufbau des *GroupWise Client User Guide* (GroupWise 26, April 2026) und gibt den Stand von **Version 1.3.1** wieder; sie wird mit jeder Version fortgeschrieben.
 
 ## Vorhanden
 
