@@ -79,11 +79,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def dispatch(self, action: str, body: str) -> str:
-        if action == "login" and 'type="types:Proxy"' in body:
+        if action == "login" and 'xsi:type="Proxy"' in body:
             if PASSWORD not in body:
                 return err(action, 53505, "Invalid password")
             state["proxy_logins"] = state.get("proxy_logins", 0) + 1
-            state["proxy_email"] = re.search(r"<types:proxy>(.*?)</types:proxy>", body).group(1)
+            state["proxy_email"] = re.search(r"<ns2:proxy>(.*?)</ns2:proxy>", body).group(1)
             if state["proxy_email"] == "zugriff@example.com":
                 state["proxy_logins"] -= 1
                 return err(action, 59945, "")
@@ -95,10 +95,13 @@ class Handler(BaseHTTPRequestHandler):
                               "<email>anna.mueller@example.com</email><uuid>U1</uuid><appointment><read>1</read></appointment>"
                               + mail_right + "</entry>")
         if action == "login":
+            # the modern login form, as GroupWise Web sends it (Evolution names
+            # itself like it, or an AA post office pushes the second factor)
+            assert 'xsi:type="PlainText"' in body and "<ns1:application>gwsoap.js</ns1:application>" in body, body[:0]
             # like a GroupWise 26 POA: 0xD019 / 0xD101 without description
-            if "<types:username>" + USER + "</types:username>" not in body:
+            if "<ns2:username>" + USER + "</ns2:username>" not in body:
                 return err(action, 53505, "")
-            if "<types:password>" + PASSWORD + "</types:password>" not in body:
+            if "<ns2:password>" + PASSWORD + "</ns2:password>" not in body:
                 return err(action, 53273, "")
             return ok(action, "<session>SESSION123</session><userinfo><name>User One</name>"
                               "<email>u1@phantom.com</email><userid>u1</userid><uuid>ME1</uuid></userinfo><gwVersion>18.4</gwVersion>")

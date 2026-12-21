@@ -38,6 +38,8 @@
 
 #include <libedataserver/libedataserver.h>
 #include <libedataserverui/libedataserverui.h>
+#include <libecal/libecal.h>
+#include <libebook/libebook.h>
 
 #include "e-gw-connection.h"
 
@@ -67,6 +69,7 @@ typedef struct _AaPrompt {
 	gboolean use_ssl;
 	gchar *user;
 	gchar *password;			/* first factor */
+	gchar *source_uid;			/* the source the prompt is for */
 
 	EGwConnection *cnc;
 	GCancellable *cancellable;
@@ -99,6 +102,7 @@ aa_prompt_free (AaPrompt *ap)
 	}
 	g_free (ap->host);
 	g_free (ap->user);
+	g_free (ap->source_uid);
 	if (ap->password) {
 		memset (ap->password, 0, strlen (ap->password));
 		g_free (ap->password);
@@ -177,6 +181,7 @@ typedef struct _TokenReq {
 	gchar *token;				/* result, owned by the login thread */
 
 	GMainLoop *loop;			/* nested loop while the grant is in flight */
+	guint reveal_id;			/* timeout that reveals the window */
 } TokenReq;
 
 static gboolean
@@ -219,16 +224,35 @@ aa_decide_policy_cb (WebKitWebView *web_view,
 	return FALSE;
 }
 
+/* A portal page has been showing for a second without redirecting to us: the
+ * user has to act, even if the page never finishes loading. */
+static gboolean
+aa_reveal_timeout_cb (gpointer user_data)
+{
+	TokenReq *req = user_data;
+
+	req->reveal_id = 0;
+	if (!req->token && req->ap->dialog && !gtk_widget_get_visible (req->ap->dialog))
+		gtk_widget_show_all (req->ap->dialog);
+
+	return G_SOURCE_REMOVE;
+}
+
 /* The grant page finished loading without having redirected to our local
- * client: the identity provider wants the user to act (sign in, confirm the
- * push), so reveal the window now. A silent grant redirects first, so this
- * never fires for it and no empty window flashes up. */
+ * client: the identity provider wants the user to act (sign in, choose a
+ * chain, confirm a push), so reveal the window now. A silent grant redirects
+ * first, so this never fires for it and no empty window flashes up. A page
+ * that keeps loading (e.g. long-polling for a push approval) is revealed a
+ * second after it was committed (aa_reveal_timeout_cb). */
 static void
 aa_load_changed_cb (WebKitWebView *web_view,
 		    WebKitLoadEvent load_event,
 		    gpointer user_data)
 {
 	TokenReq *req = user_data;
+
+	if (load_event == WEBKIT_LOAD_COMMITTED && !req->token && !req->reveal_id)
+		req->reveal_id = g_timeout_add (1000, aa_reveal_timeout_cb, req);
 
 	if (load_event == WEBKIT_LOAD_FINISHED && !req->token &&
 	    req->ap->dialog && !gtk_widget_get_visible (req->ap->dialog))
@@ -310,6 +334,10 @@ aa_show_grant_dialog_idle (gpointer user_data)
 	g_main_loop_run (req->loop);
 	g_main_loop_unref (req->loop);
 	req->loop = NULL;
+	if (req->reveal_id) {
+		g_source_remove (req->reveal_id);
+		req->reveal_id = 0;
+	}
 
 	ap->dialog = NULL;
 	gtk_widget_destroy (dialog);
@@ -376,6 +404,160 @@ aa_token_cb (EGwConnection *cnc,
 }
 
 /* ------------------------------------------------------------------ *
+ * Sharing one second factor across the account                        *
+ * ------------------------------------------------------------------ */
+
+/* Which token each source was last handed (its hash only, never the token):
+ * a source that asks again although it got the current token had it refused,
+ * so it must not get the same one once more (no prompt loop). */
+static GHashTable *aa_handed_tokens;	/* source uid -> GUINT token hash */
+
+static gboolean
+aa_note_token_handed (const gchar *source_uid,
+		      const gchar *token)
+{
+	guint hash = g_str_hash (token);
+
+	if (!source_uid)
+		return TRUE;
+	if (!aa_handed_tokens)
+		aa_handed_tokens = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+	if (GPOINTER_TO_UINT (g_hash_table_lookup (aa_handed_tokens, source_uid)) == hash)
+		return FALSE;
+	g_hash_table_insert (aa_handed_tokens, g_strdup (source_uid), GUINT_TO_POINTER (hash));
+
+	return TRUE;
+}
+
+/* The clients opened right after a second factor, kept for the life of
+ * Evolution: the data server closes a back-end (and its session) when its
+ * last client goes. */
+static GHashTable *aa_account_clients;	/* source uid -> EClient */
+
+static const gchar *
+aa_source_backend (ESource *source,
+		   const gchar *extension_name)
+{
+	if (!e_source_has_extension (source, extension_name))
+		return NULL;
+
+	return e_source_backend_get_backend_name (e_source_get_extension (source, extension_name));
+}
+
+static gboolean
+aa_source_is_account (ESourceRegistry *registry,
+		      ESource *source,
+		      const gchar *host,
+		      const gchar *user)
+{
+	ESource *with_auth;
+	ESourceAuthentication *auth_ext;
+	gchar *src_host, *src_user;
+	gboolean same;
+
+	with_auth = e_source_registry_find_extension (registry, source, E_SOURCE_EXTENSION_AUTHENTICATION);
+	if (!with_auth)
+		return FALSE;
+
+	auth_ext = e_source_get_extension (with_auth, E_SOURCE_EXTENSION_AUTHENTICATION);
+	src_host = e_source_authentication_dup_host (auth_ext);
+	src_user = e_source_authentication_dup_user (auth_ext);
+	same = src_host && src_user && host && user &&
+		g_ascii_strcasecmp (src_host, host) == 0 &&
+		g_ascii_strcasecmp (src_user, user) == 0 &&
+		g_strcmp0 (e_source_authentication_get_method (auth_ext), E_GW_AUTH_METHOD_AA) == 0;
+	g_free (src_host);
+	g_free (src_user);
+	g_object_unref (with_auth);
+
+	return same;
+}
+
+static void
+aa_client_connected_cb (GObject *source_object,
+			GAsyncResult *result,
+			gpointer user_data)
+{
+	gchar *tagged = user_data;		/* "B" or "C", then the uid */
+	const gchar *uid = tagged + 1;
+	GError *local_error = NULL;
+	EClient *client;
+
+	client = *tagged == 'B' ?
+		e_book_client_connect_finish (result, &local_error) :
+		e_cal_client_connect_finish (result, &local_error);
+
+	if (client) {
+		g_hash_table_replace (aa_account_clients, g_strdup (uid), client);
+	} else {
+		/* Not kept: a later opening by the user tries again */
+		g_hash_table_remove (aa_account_clients, uid);
+		g_debug ("GroupWise AA: could not open %s: %s", uid,
+			local_error ? local_error->message : "unknown error");
+		g_clear_error (&local_error);
+	}
+
+	g_free (tagged);
+}
+
+/* Right after a second factor: open every GroupWise calendar, task list,
+ * memo list and address book of the account, so each logs in with the fresh
+ * token (it is valid for about two minutes only) and keeps its own session.
+ * Without this, one the user opens later finds the token expired and has to
+ * ask for the second factor again. */
+static void
+aa_connect_account_sources (ECredentialsPrompterImpl *impl,
+			    const gchar *host,
+			    const gchar *user)
+{
+	static const struct {
+		const gchar *extension;
+		gboolean book;
+		ECalClientSourceType cal_type;
+	} kinds[] = {
+		{ E_SOURCE_EXTENSION_CALENDAR, FALSE, E_CAL_CLIENT_SOURCE_TYPE_EVENTS },
+		{ E_SOURCE_EXTENSION_TASK_LIST, FALSE, E_CAL_CLIENT_SOURCE_TYPE_TASKS },
+		{ E_SOURCE_EXTENSION_MEMO_LIST, FALSE, E_CAL_CLIENT_SOURCE_TYPE_MEMOS },
+		{ E_SOURCE_EXTENSION_ADDRESS_BOOK, TRUE, 0 }
+	};
+	ECredentialsPrompter *prompter;
+	ESourceRegistry *registry;
+	guint ii;
+
+	prompter = e_credentials_prompter_impl_get_credentials_prompter (impl);
+	registry = prompter ? e_credentials_prompter_get_registry (prompter) : NULL;
+	if (!registry)
+		return;
+
+	if (!aa_account_clients)
+		aa_account_clients = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+
+	for (ii = 0; ii < G_N_ELEMENTS (kinds); ii++) {
+		GList *sources, *link;
+
+		sources = e_source_registry_list_enabled (registry, kinds[ii].extension);
+		for (link = sources; link; link = g_list_next (link)) {
+			ESource *source = link->data;
+			const gchar *uid = e_source_get_uid (source);
+
+			if (g_strcmp0 (aa_source_backend (source, kinds[ii].extension), "groupwise") != 0 ||
+			    g_hash_table_contains (aa_account_clients, uid) ||
+			    !aa_source_is_account (registry, source, host, user))
+				continue;
+
+			/* Placeholder until connected, so a second grant does not
+			 * open it twice */
+			g_hash_table_insert (aa_account_clients, g_strdup (uid), g_object_new (G_TYPE_OBJECT, NULL));
+			if (kinds[ii].book)
+				e_book_client_connect (source, (guint32) -1, NULL, aa_client_connected_cb, g_strconcat ("B", uid, NULL));
+			else
+				e_cal_client_connect (source, kinds[ii].cal_type, (guint32) -1, NULL, aa_client_connected_cb, g_strconcat ("C", uid, NULL));
+		}
+		g_list_free_full (sources, g_object_unref);
+	}
+}
+
+/* ------------------------------------------------------------------ *
  * The login, run in a worker thread                                   *
  * ------------------------------------------------------------------ */
 
@@ -416,8 +598,11 @@ aa_login_done (GObject *source_object,
 		if (ap->password && *ap->password)
 			e_named_parameters_set (creds, E_SOURCE_CREDENTIAL_PASSWORD, ap->password);
 
+		aa_note_token_handed (ap->source_uid, ap->token);
 		e_credentials_prompter_impl_prompt_finish (ap->impl, ap->prompt_id, creds);
 		e_named_parameters_free (creds);
+
+		aa_connect_account_sources (ap->impl, ap->host, ap->user);
 	} else {
 		/* Cancel or failure: hand back nothing (the prompter stops) */
 		e_credentials_prompter_impl_prompt_finish (ap->impl, ap->prompt_id, NULL);
@@ -521,6 +706,7 @@ aa_process_prompt (ECredentialsPrompterImpl *prompter_impl,
 		ap->use_ssl = e_source_security_get_secure (sec);
 	}
 	ap->cancellable = g_cancellable_new ();
+	ap->source_uid = g_strdup (e_source_get_uid (cred_source));
 
 	/* First factor: use the delivered password, else ask once */
 	delivered = credentials ? e_named_parameters_get (credentials, E_SOURCE_CREDENTIAL_PASSWORD) : NULL;
@@ -533,6 +719,33 @@ aa_process_prompt (ECredentialsPrompterImpl *prompter_impl,
 		e_credentials_prompter_impl_prompt_finish (prompter_impl, prompt_id, NULL);
 		aa_prompt_free (ap);
 		return;
+	}
+
+	/* A second factor of this account completed moments ago (another
+	 * calendar or address book asked at the same time): share its token
+	 * instead of asking again. Only once per source and token: asking
+	 * again means the token was refused. */
+	{
+		gchar *cached = e_gw_connection_aa_token_cache_get (ap->host, ap->user);
+
+		if (cached && aa_note_token_handed (ap->source_uid, cached)) {
+			ENamedParameters *creds = e_named_parameters_new ();
+
+			e_named_parameters_set (creds, E_GW_CRED_TOKEN, cached);
+			e_named_parameters_set (creds, E_SOURCE_CREDENTIAL_PASSWORD, ap->password);
+			e_credentials_prompter_impl_prompt_finish (prompter_impl, prompt_id, creds);
+			e_named_parameters_free (creds);
+			memset (cached, 0, strlen (cached));
+			g_free (cached);
+			aa_prompt_free (ap);
+			return;
+		}
+		if (cached) {
+			/* refused for this source: it is spent, get a new one */
+			e_gw_connection_aa_token_cache_put (ap->host, ap->user, NULL);
+			memset (cached, 0, strlen (cached));
+			g_free (cached);
+		}
 	}
 
 	ap->cnc = e_gw_connection_new (ap->host, ap->port, ap->use_ssl);

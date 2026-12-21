@@ -48,7 +48,17 @@
  * firewall that drops the packets keeps each login waiting for the whole
  * DEFAULT_TIMEOUT (unreachable on the road, without VPN) */
 #define REACH_TIMEOUT 10
-#define APPLICATION "Evolution"
+/* The application named in the login. A post office with Advanced
+ * Authentication hands the second factor over to the client (OAuth2, the
+ * identity provider's page with its chain chooser) only for the clients it
+ * knows can do that, recognised by exactly this name: GroupWise Web's SOAP
+ * client. For any other name it runs the user's default chain itself, e.g. a
+ * smartphone push, and holds the login until the phone answers (tested on
+ * GroupWise 26.2: neither a prefix nor a substring of it counts). Evolution
+ * does the hand-over, so it has to name itself like that. Without Advanced
+ * Authentication the name makes no difference. $GROUPWISE_SOAP_APPLICATION
+ * sets another one, should a later post office decide differently. */
+#define APPLICATION "gwsoap.js"
 
 struct _EGwResponse {
 	xmlDoc *doc;
@@ -782,6 +792,97 @@ post_request (EGwConnection *cnc,
 	return response;
 }
 
+#define GW_NS_WSDL "http://schemas.novell.com/2005/01/GroupWise/groupwise.wsdl"
+#define GW_NS_TYPES "http://schemas.novell.com/2005/01/GroupWise/types"
+
+/* Sends a ready-made login envelope (modern namespaces), again on an empty
+ * answer like post_request(). On a GroupWise error the answer is handed out
+ * in failed_response (it may name the user's post office). */
+static EGwResponse *
+post_raw_login (EGwConnection *cnc,
+		const gchar *what,
+		const gchar *body,
+		EGwResponse **failed_response,
+		GCancellable *cancellable,
+		GError **error)
+{
+	EGwResponse *response = NULL;
+	GError *local_error = NULL;
+	guint attempt;
+
+	for (attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+		g_clear_error (&local_error);
+		if (failed_response && *failed_response)
+			g_clear_pointer (failed_response, e_gw_response_free);
+		response = post_request_once (cnc, "login", NULL, body, FALSE, failed_response, cancellable, &local_error);
+		if (response || !g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_EMPTY) ||
+		    g_cancellable_is_cancelled (cancellable))
+			break;
+	}
+
+	/* G_MESSAGES_DEBUG=evolution-groupwise; never shows request contents */
+	if (local_error) {
+		g_debug ("%s %s://%s:%u: error %d: %s", what, cnc->use_ssl ? "https" : "http",
+			cnc->host, cnc->port, local_error->code, local_error->message);
+		g_propagate_error (error, local_error);
+	} else {
+		g_debug ("%s %s://%s:%u: ok", what, cnc->use_ssl ? "https" : "http", cnc->host, cnc->port);
+	}
+
+	return response;
+}
+
+/* The tail every login request shares: API version, application, flags */
+static void
+append_login_tail (GString *body)
+{
+	/* The API version the POA answers in (without one: the oldest): the
+	 * one GroupWise 26 uses itself (GroupWise Web). $GROUPWISE_SOAP_VERSION
+	 * sets another one for experiments, an empty value sends none. */
+	const gchar *version = g_getenv ("GROUPWISE_SOAP_VERSION");
+	const gchar *application = g_getenv ("GROUPWISE_SOAP_APPLICATION");
+
+	if (!version)
+		version = E_GW_SOAP_VERSION;
+	if (*version)
+		e_gw_xml_add_leaf (body, "ns1:version", version);
+	e_gw_xml_add_leaf (body, "ns1:application", application && *application ? application : APPLICATION);
+	e_gw_xml_add_bool (body, "ns1:userid", TRUE);
+	e_gw_xml_add_bool (body, "ns1:system", TRUE);
+	g_string_append (body, "</ns1:loginRequest></SOAP-ENV:Body></SOAP-ENV:Envelope>");
+}
+
+/* The password (or proxy) login, in the modern SOAP namespaces as GroupWise
+ * Web sends it. Not in the connection's legacy NCSP envelope: a post office
+ * with Advanced Authentication takes a legacy client for one that cannot do
+ * the OAuth hand-over, so for a user with a smartphone chain it pushes that
+ * chain itself and holds the login until the phone answers. Every one of the
+ * several logins Evolution makes then sends a push, and the chain chooser of
+ * the identity provider is never offered. In the modern form the post office
+ * answers at once, with the hand-over data. The caller wipes the result. */
+static GString *
+build_password_login (EGwConnection *cnc)
+{
+	GString *body = g_string_new (
+		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+		"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+		"<SOAP-ENV:Header/><SOAP-ENV:Body>"
+		"<ns1:loginRequest xmlns:ns1=\"" GW_NS_WSDL "\">");
+
+	g_string_append_printf (body,
+		"<ns1:auth xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+		" xmlns:ns2=\"" GW_NS_TYPES "\" xsi:type=\"%s\">",
+		cnc->proxy ? "Proxy" : "PlainText");
+	e_gw_xml_add_leaf (body, "ns2:username", cnc->login_user);
+	e_gw_xml_add_leaf (body, "ns2:password", cnc->login_password);
+	if (cnc->proxy)
+		e_gw_xml_add_leaf (body, "ns2:proxy", cnc->proxy);
+	g_string_append (body, "</ns1:auth>");
+	append_login_tail (body);
+
+	return body;
+}
+
 /* The Advanced Authentication (MFA) login: a second login that carries the
  * OAuth2 access token obtained for the second factor. GroupWise Web sends
  * this with the modern SOAP namespaces, so a ready-made envelope is used
@@ -797,57 +898,32 @@ post_aa_login (EGwConnection *cnc,
 	GString *body;
 	gchar *esc_user, *esc_token;
 	EGwResponse *response = NULL;
-	GError *local_error = NULL;
-	guint attempt;
-	const gchar *version;
 
 	esc_user = g_markup_escape_text (username ? username : "", -1);
 	esc_token = g_markup_escape_text (token ? token : "", -1);
-	version = g_getenv ("GROUPWISE_SOAP_VERSION");
-	if (!version)
-		version = E_GW_SOAP_VERSION;
 
 	body = g_string_new (
 		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
 		"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\">"
 		"<SOAP-ENV:Header/><SOAP-ENV:Body>"
-		"<ns1:loginRequest xmlns:ns1=\"http://schemas.novell.com/2005/01/GroupWise/groupwise.wsdl\">"
+		"<ns1:loginRequest xmlns:ns1=\"" GW_NS_WSDL "\">"
 		"<ns1:auth xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"AdvancedAuthentication\">");
 	g_string_append_printf (body,
-		"<ns2:username xmlns:ns2=\"http://schemas.novell.com/2005/01/GroupWise/types\">%s</ns2:username>"
-		"<ns2:token xmlns:ns2=\"http://schemas.novell.com/2005/01/GroupWise/types\">%s</ns2:token>",
+		"<ns2:username xmlns:ns2=\"" GW_NS_TYPES "\">%s</ns2:username>"
+		"<ns2:token xmlns:ns2=\"" GW_NS_TYPES "\">%s</ns2:token>",
 		esc_user, esc_token);
 	g_string_append (body, "</ns1:auth>");
-	if (*version)
-		g_string_append_printf (body, "<ns1:version>%s</ns1:version>", version);
-	g_string_append_printf (body, "<ns1:application>%s</ns1:application>", APPLICATION);
-	g_string_append (body,
-		"<ns1:userid>true</ns1:userid><ns1:system>true</ns1:system>"
-		"</ns1:loginRequest></SOAP-ENV:Body></SOAP-ENV:Envelope>");
+	append_login_tail (body);
 
 	g_free (esc_user);
 
-	for (attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-		g_clear_error (&local_error);
-		response = post_request_once (cnc, "login", NULL, body->str, FALSE, NULL, cancellable, &local_error);
-		if (response || !g_error_matches (local_error, E_GW_ERROR, E_GW_ERROR_EMPTY) ||
-		    g_cancellable_is_cancelled (cancellable))
-			break;
-	}
+	response = post_raw_login (cnc, "AdvancedAuthentication login", body->str, NULL, cancellable, error);
 
 	/* The token is part of the request; do not leave it in freed memory */
 	memset (body->str, 0, body->len);
 	g_string_free (body, TRUE);
 	memset (esc_token, 0, strlen (esc_token));
 	g_free (esc_token);
-
-	if (local_error) {
-		g_debug ("AdvancedAuthentication login %s://%s:%u: error %d: %s", cnc->use_ssl ? "https" : "http",
-			cnc->host, cnc->port, local_error->code, local_error->message);
-		g_propagate_error (error, local_error);
-	} else {
-		g_debug ("AdvancedAuthentication login %s://%s:%u: ok", cnc->use_ssl ? "https" : "http", cnc->host, cnc->port);
-	}
 
 	return response;
 }
@@ -857,33 +933,14 @@ login_locked (EGwConnection *cnc,
 	      GCancellable *cancellable,
 	      GError **error)
 {
-	GString *inner;
+	GString *body;
 	EGwResponse *response = NULL;
 	gboolean redirected = FALSE;
 	xmlNode *node;
 
 	clear_user_info (cnc);
 
-	inner = g_string_new (cnc->proxy ? "<types:auth type=\"types:Proxy\">" : "<types:auth type=\"types:PlainText\">");
-	e_gw_xml_add_leaf (inner, "types:username", cnc->login_user);
-	e_gw_xml_add_leaf (inner, "types:password", cnc->login_password);
-	if (cnc->proxy)
-		e_gw_xml_add_leaf (inner, "types:proxy", cnc->proxy);
-	g_string_append (inner, "</types:auth>");
-	/* The API version the POA answers in (without one: the oldest): the
-	 * one GroupWise 26 uses itself (GroupWise Web). $GROUPWISE_SOAP_VERSION
-	 * sets another one for experiments, an empty value sends none. */
-	{
-		const gchar *version = g_getenv ("GROUPWISE_SOAP_VERSION");
-
-		if (!version)
-			version = E_GW_SOAP_VERSION;
-		if (*version)
-			e_gw_xml_add_leaf (inner, "version", version);
-	}
-	e_gw_xml_add_leaf (inner, "application", APPLICATION);
-	e_gw_xml_add_bool (inner, "userid", TRUE);
-	e_gw_xml_add_bool (inner, "system", TRUE);
+	body = build_password_login (cnc);
 
 	while (TRUE) {
 		EGwResponse *failed = NULL;
@@ -913,7 +970,7 @@ login_locked (EGwConnection *cnc,
 				g_debug ("%s:%u requires SSL: switched before the login", cnc->host, cnc->port);
 		}
 
-		response = post_request (cnc, "login", inner->str, FALSE, &failed, cancellable, &local_error);
+		response = post_raw_login (cnc, "login", body->str, &failed, cancellable, &local_error);
 		if (response)
 			break;
 
@@ -939,8 +996,8 @@ login_locked (EGwConnection *cnc,
 	}
 
 	/* The password is part of the request; do not leave it in freed memory */
-	memset (inner->str, 0, inner->len);
-	g_string_free (inner, TRUE);
+	memset (body->str, 0, body->len);
+	g_string_free (body, TRUE);
 
 	if (!response)
 		return FALSE;
