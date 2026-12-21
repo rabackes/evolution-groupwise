@@ -278,13 +278,15 @@ Verlangt Ihr GroupWise-System neben dem Passwort einen **zweiten Faktor** (Advan
 
 So läuft es ab:
 
-- **Beim ersten Anmelden nach dem Start** öffnet Evolution ein Fenster mit der Anmeldeseite Ihres Access Managers und führt Sie durch den zweiten Faktor – genau wie im Browser. Nach dem Bestätigen wird **das ganze Konto mit einer einzigen Anmeldung** verbunden: Mail, Kalender, Adressbücher und die GroupWise-Einstellungen. **Ein** zweiter Faktor genügt also, nicht einer je Ordner oder Kalender.
+- **Beim ersten Anmelden nach dem Start** öffnet Evolution ein Fenster mit der Anmeldeseite Ihres Access Managers und führt Sie durch den zweiten Faktor – genau wie im Browser. Nach dem Bestätigen wird **das ganze Konto mit einer einzigen Anmeldung** verbunden: Mail, Kalender, Aufgaben, Notizen, Adressbücher und die GroupWise-Einstellungen. Evolution öffnet dazu gleich alle GroupWise-Kalender und -Adressbücher des Kontos im Hintergrund, auch solche, die Sie erst später anklicken. **Ein** zweiter Faktor genügt also, nicht einer je Ordner oder Kalender.
+
+- **Auswahl der Anmeldeart:** Sind Ihnen mehrere Anmeldearten zugeordnet (etwa Einmalkennwort und Smartphone-App), zeigt das Fenster zuerst die Auswahl, wie GroupWise Web und der GroupWise-Client. Evolution löst keine Smartphone-Bestätigung aus, die Sie nicht gewählt haben.
 
 - **Das Passwort** ist dabei der erste Faktor wie gewohnt; Evolution merkt es sich im Schlüsselbund. Nur der zweite Faktor läuft über das Anmeldefenster.
 
-- **Stille Folge-Anmeldungen:** Hat Ihr Access Manager Sie kurz zuvor bestätigt (viele Systeme gewähren dafür eine Schonfrist), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine kurze Verzögerung.
+- **Stille Folge-Anmeldungen:** Besteht Ihre Anmeldung beim Access Manager noch (etwa direkt nach dem zweiten Faktor), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine kurze Verzögerung.
 
-- **Selbstheilung:** Läuft die Sitzung nach längerer Pause ab und Sie öffnen danach einen Kalender, die Kontakte oder die GroupWise-Einstellungen, meldet sich Evolution von selbst erneut an – still, solange die Schonfrist gilt, sonst wieder mit Fenster und zweitem Faktor.
+- **Selbstheilung:** Läuft die Sitzung nach längerer Pause ab und Sie öffnen danach einen Kalender, die Kontakte oder die GroupWise-Einstellungen, meldet sich Evolution von selbst erneut an – still, solange Ihre Anmeldung beim Access Manager besteht, sonst wieder mit Fenster und zweitem Faktor.
 
 > **Hinweis:** Die Anmeldeseite läuft in einem Fenster von Evolution. Deren Zertifikat muss Ihr System kennen; stammt es von einer eigenen Zertifizierungsstelle, muss diese im System hinterlegt sein. Anmeldungen ohne zweiten Faktor (nur Passwort) sind davon nicht betroffen.
 

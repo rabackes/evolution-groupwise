@@ -542,16 +542,21 @@ allein mit dem Passwort an.</p>
 <ul>
 <li><b>Beim ersten Anmelden nach dem Start</b> öffnet Evolution ein Fenster mit der Anmeldeseite Ihres
 Access Managers und führt Sie durch den zweiten Faktor – genau wie im Browser. Nach dem Bestätigen wird
-<b>das ganze Konto mit einer einzigen Anmeldung</b> verbunden: Mail, Kalender, Adressbücher und die
-GroupWise-Einstellungen. <b>Ein</b> zweiter Faktor genügt also, nicht einer je Ordner oder Kalender.</li>
+<b>das ganze Konto mit einer einzigen Anmeldung</b> verbunden: Mail, Kalender, Aufgaben, Notizen,
+Adressbücher und die GroupWise-Einstellungen. Evolution öffnet dazu gleich alle GroupWise-Kalender und
+-Adressbücher des Kontos im Hintergrund, auch solche, die Sie erst später anklicken. <b>Ein</b> zweiter
+Faktor genügt also, nicht einer je Ordner oder Kalender.</li>
+<li><b>Auswahl der Anmeldeart:</b> Sind Ihnen mehrere Anmeldearten zugeordnet (etwa Einmalkennwort und
+Smartphone-App), zeigt das Fenster zuerst die Auswahl, wie GroupWise Web und der GroupWise-Client. Evolution
+löst keine Smartphone-Bestätigung aus, die Sie nicht gewählt haben.</li>
 <li><b>Das Passwort</b> ist dabei der erste Faktor wie gewohnt; Evolution merkt es sich im Schlüsselbund.
 Nur der zweite Faktor läuft über das Anmeldefenster.</li>
-<li><b>Stille Folge-Anmeldungen:</b> Hat Ihr Access Manager Sie kurz zuvor bestätigt (viele Systeme
-gewähren dafür eine Schonfrist), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine
+<li><b>Stille Folge-Anmeldungen:</b> Besteht Ihre Anmeldung beim Access Manager noch (etwa direkt nach
+dem zweiten Faktor), meldet sich Evolution ohne Fenster an. Sie bemerken dann höchstens eine
 kurze Verzögerung.</li>
 <li><b>Selbstheilung:</b> Läuft die Sitzung nach längerer Pause ab und Sie öffnen danach einen Kalender,
 die Kontakte oder die GroupWise-Einstellungen, meldet sich Evolution von selbst erneut an – still, solange
-die Schonfrist gilt, sonst wieder mit Fenster und zweitem Faktor.</li>
+Ihre Anmeldung beim Access Manager besteht, sonst wieder mit Fenster und zweitem Faktor.</li>
 </ul>
 <div class="note"><b>Hinweis:</b> Die Anmeldeseite läuft in einem Fenster von Evolution. Deren Zertifikat
 muss Ihr System kennen; stammt es von einer eigenen Zertifizierungsstelle, muss diese im System hinterlegt

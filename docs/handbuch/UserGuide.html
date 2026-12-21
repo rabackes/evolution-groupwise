@@ -527,15 +527,20 @@ logging in with the password alone, as before.</p>
 <ul>
 <li><b>On the first login after startup</b>, Evolution opens a window with your Access Manager’s login
 page and takes you through the second factor – just like in a browser. Once confirmed, <b>the whole account
-is connected with a single login</b>: mail, calendars, address books and the GroupWise settings. So <b>one</b>
-second factor is enough, not one per folder or calendar.</li>
+is connected with a single login</b>: mail, calendars, tasks, memos, address books and the GroupWise
+settings. To this end Evolution opens all GroupWise calendars and address books of the account in the
+background right away, including those you only click later. So <b>one</b> second factor is enough, not one
+per folder or calendar.</li>
+<li><b>Choosing the method:</b> If several authentication methods are assigned to you (for example a
+one-time password and a smartphone app), the window shows the choice first, as GroupWise Web and the
+GroupWise client do. Evolution does not trigger a smartphone confirmation you did not choose.</li>
 <li><b>The password</b> is the first factor as usual; Evolution remembers it in the keyring. Only the
 second factor goes through the login window.</li>
-<li><b>Silent follow-up logins:</b> If your Access Manager confirmed you shortly before (many systems grant
-a grace period for this), Evolution logs in without a window. You then notice at most a short delay.</li>
+<li><b>Silent follow-up logins:</b> While your login at the Access Manager is still valid (for example
+right after the second factor), Evolution logs in without a window. You then notice at most a short delay.</li>
 <li><b>Self-healing:</b> If the session expires after a longer break and you then open a calendar, the
-contacts or the GroupWise settings, Evolution logs in again on its own – silently while the grace period
-lasts, otherwise again with the window and the second factor.</li>
+contacts or the GroupWise settings, Evolution logs in again on its own – silently while your login at the
+Access Manager is valid, otherwise again with the window and the second factor.</li>
 </ul>
 <div class="note"><b>Note:</b> The login page runs in a window of Evolution. Its certificate must be known
 to your system; if it comes from a private certificate authority, that authority must be installed in the

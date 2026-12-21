@@ -278,13 +278,15 @@ If your GroupWise system requires a **second factor** besides the password (Adva
 
 How it works:
 
-- **On the first login after startup**, Evolution opens a window with your Access Manager’s login page and takes you through the second factor – just like in a browser. Once confirmed, **the whole account is connected with a single login**: mail, calendars, address books and the GroupWise settings. So **one** second factor is enough, not one per folder or calendar.
+- **On the first login after startup**, Evolution opens a window with your Access Manager’s login page and takes you through the second factor – just like in a browser. Once confirmed, **the whole account is connected with a single login**: mail, calendars, tasks, memos, address books and the GroupWise settings. To this end Evolution opens all GroupWise calendars and address books of the account in the background right away, including those you only click later. So **one** second factor is enough, not one per folder or calendar.
+
+- **Choosing the method:** If several authentication methods are assigned to you (for example a one-time password and a smartphone app), the window shows the choice first, as GroupWise Web and the GroupWise client do. Evolution does not trigger a smartphone confirmation you did not choose.
 
 - **The password** is the first factor as usual; Evolution remembers it in the keyring. Only the second factor goes through the login window.
 
-- **Silent follow-up logins:** If your Access Manager confirmed you shortly before (many systems grant a grace period for this), Evolution logs in without a window. You then notice at most a short delay.
+- **Silent follow-up logins:** While your login at the Access Manager is still valid (for example right after the second factor), Evolution logs in without a window. You then notice at most a short delay.
 
-- **Self-healing:** If the session expires after a longer break and you then open a calendar, the contacts or the GroupWise settings, Evolution logs in again on its own – silently while the grace period lasts, otherwise again with the window and the second factor.
+- **Self-healing:** If the session expires after a longer break and you then open a calendar, the contacts or the GroupWise settings, Evolution logs in again on its own – silently while your login at the Access Manager is valid, otherwise again with the window and the second factor.
 
 > **Note:** The login page runs in a window of Evolution. Its certificate must be known to your system; if it comes from a private certificate authority, that authority must be installed in the system. Logins without a second factor (password only) are not affected.
 
